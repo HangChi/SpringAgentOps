@@ -63,6 +63,7 @@ Spring AI Demo
 - [平台 PRD](specs/000-platform/prd.md)：产品目标、用户、MVP、功能与非功能需求
 - [平台规格设计草案](specs/000-platform/spec.md)：SDD 方法、技术草案、质量门和实施顺序
 - [001 Trace Event Contract](specs/001-trace-event-contract/spec.md)：Trace/Span 模型、OpenTelemetry 映射与批量上报契约
+- [002 Spring Boot Starter](specs/002-spring-boot-starter/spec.md)：Spring AI Observation 采集、有界队列、内容保护与异步上报规格
 - [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
 - [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
 - [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
