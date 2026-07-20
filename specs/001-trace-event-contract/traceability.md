@@ -1,8 +1,8 @@
 # Trace Event Contract 追踪矩阵
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Draft
-- 更新日期：2026-07-20
+- 状态：Accepted
+- 更新日期：2026-07-21
 
 ## 1. 平台需求映射
 
@@ -75,4 +75,5 @@
 - Feature 功能需求：18/18 已映射到 Contract、Task 和 Planned Verification。
 - Feature 非功能/安全需求：6/6 已映射。
 - 平台 Trace/Security 相关需求均有 Feature 入口。
-- 自动化测试工具尚未初始化，因此 Planned Verification 不等同于已通过；以 `tasks.md` 与 checklists 为准。
+- 2026-07-21 自动化校验已通过：1 个正向扩展用例、16 个 Schema 负例、9 个语义负例、OpenAPI 3.1.1 外部引用、响应示例、CI 工作流、8 个 JSON/YAML 文件和本地 Markdown 链接均为 PASS。
+- 当前验证入口为 [`tools/contract-validation/validate_contracts.py`](../../tools/contract-validation/validate_contracts.py)，CI 入口为 [`.github/workflows/contracts.yml`](../../.github/workflows/contracts.yml)。

@@ -1,8 +1,8 @@
 # Trace Event Contract 澄清记录
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Proposed
-- 更新日期：2026-07-20
+- 状态：Accepted
+- 更新日期：2026-07-21
 
 本文件记录会影响契约或后续实现的决定。批准本 Feature 时，这些结论一并生效。
 
@@ -131,7 +131,7 @@ GZIP 压缩字节不同但解压后的规范请求体相同，视为相同请求
 - [OpenAPI Specification 3.1.1](https://spec.openapis.org/oas/v3.1.1.html)
 - [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12)
 
-## 尚需批准而非澄清的问题
+## 批准后保留给实现 Feature 的问题
 
-- ADR-0002 和 ADR-0003 当前仍为 Proposed；Contract Ready 前需由维护者接受或以替代 ADR 修改本计划。
-- 具体 Ingestion 静默窗口、数据库规范化摘要算法和能力端点属于后续实现 Feature，不阻塞线协议批准。
+- ADR-0002 和 ADR-0003 已于 2026-07-21 Accepted。
+- 具体 Ingestion 静默窗口、数据库规范化摘要算法和能力端点属于后续实现 Feature，不阻塞已批准的线协议。

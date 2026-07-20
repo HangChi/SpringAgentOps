@@ -1,7 +1,7 @@
 # Contract Ready Checklist
 
 - Feature：`001-trace-event-contract`
-- Gate 状态：Pending automated validation and approval
+- Gate 状态：Passed（2026-07-21）
 
 - [x] OpenAPI 使用 3.1.1 并声明 Draft 2020-12 dialect。
 - [x] OpenAPI 请求体外部引用唯一 JSON Schema。
@@ -14,20 +14,24 @@
 - [x] 有效请求、成功响应、部分响应和 409 示例已提供。
 - [x] JSON Schema 通过 Draft 2020-12 metaschema 校验。
 - [x] 有效请求示例通过 `$defs.TraceBatch` 校验。
-- [ ] OpenAPI 解析、lint 和外部 `$ref` 校验通过。
+- [x] OpenAPI 解析、lint 和外部 `$ref` 校验通过。
 - [x] 所有响应示例通过对应 response schema 校验。
-- [ ] 负向 fixtures 覆盖 pattern、required、limit、conditional 和 unknown fields。
-- [ ] 维护者批准 Contract Ready。
+- [x] 负向 fixtures 覆盖 pattern、format、required、limit、conditional、Attribute 类型和 unknown fields。
+- [x] 维护者批准 Contract Ready。
 
 ## 当前验证证据
 
-2026-07-20 使用 Python 3.12、jsonschema 4.19.2 和 PyYAML 6.0.1 完成：
+2026-07-21 使用 Python 3.12、jsonschema 4.26.0、openapi-spec-validator 0.9.0 和 PyYAML 6.0.3 完成：
 
 - Draft 2020-12 metaschema：PASS；
 - 有效 TraceBatch fixture（含 format checker）：PASS；
-- 时间、root membership、重复 Span ID、parent self-reference 和 Content 大小 smoke check：PASS；
-- OpenAPI YAML 解析、版本、路径、外部 ref 路径和规定 response 集合：PASS；
+- 1 个未知 namespaced Attribute 正向扩展用例：PASS；
+- 16 个 Schema 负例及预期 keyword/path：PASS；
+- 9 个语义负例及预期 code/path：PASS；
+- OpenAPI 3.1.1 lint、外部 `$ref`、安全方案、必需 Header 和规定 response 集合：PASS；
 - accepted/partial/idempotency response fixtures：PASS；
-- 8 个内存负向 smoke case：PASS。
+- GitHub Actions 工作流自检：PASS；
+- 8 个 JSON/YAML 文件解析：PASS；
+- 49 个 Markdown 本地链接：PASS。
 
-完整 OpenAPI lint/引用解析、持久化负向 fixtures 和 CI 命令仍未完成，因此 Gate 保持 Pending。
+统一入口：`python tools/contract-validation/validate_contracts.py`。依赖已精确锁定，GitHub Actions 对相关规格、工具与文档变更执行同一入口。

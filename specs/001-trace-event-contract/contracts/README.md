@@ -7,6 +7,7 @@
 - `trace.schema.json`：请求模型唯一事实源，JSON Schema Draft 2020-12。
 - `ingestion.openapi.yaml`：HTTP、鉴权、Header、状态码和响应，OpenAPI 3.1.1。
 - `opentelemetry-mapping.md`：OpenTelemetry Trace/GenAI 与 SpringAgentOps 的映射。
+- `test-vectors.json`：可移植的正向、Schema 负向和跨字段语义测试向量。
 - `examples/`：请求和响应 fixtures。
 
 ## 版本
@@ -49,3 +50,11 @@ CI 必须：
 5. 用 OpenAPI response schema 校验响应 fixture；
 6. 对故意无效 fixtures 断言预期 code/path；
 7. 运行跨字段语义 validator 测试。
+
+统一入口：
+
+```text
+python tools/contract-validation/validate_contracts.py
+```
+
+安装与验证范围见 [Contract Validation](../../../tools/contract-validation/README.md)。GitHub Actions 会在相关规格、校验工具或 Markdown 变化时自动执行同一入口。

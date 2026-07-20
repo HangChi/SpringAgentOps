@@ -1,7 +1,7 @@
 # Trace Event Contract Quick Start
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Draft
+- 状态：Accepted（服务端尚未实现）
 - 目的：演示契约，不表示服务端已经实现
 
 ## 1. 查看契约
@@ -99,14 +99,11 @@ Content-Encoding: gzip
 
 ## 8. 契约校验
 
-仓库引入 JSON Schema/OpenAPI 校验工具后，CI 必须执行等价命令：
+安装固定版本依赖并执行统一校验入口：
 
-```text
-validate trace.schema.json against Draft 2020-12 metaschema
-validate valid-trace-batch.json against $defs.TraceBatch
-parse and lint ingestion.openapi.yaml
-resolve every external $ref
-validate response examples against their schemas
+```powershell
+python -m pip install --requirement tools/contract-validation/requirements.txt
+python tools/contract-validation/validate_contracts.py
 ```
 
-具体工具和命令将在项目构建系统初始化后写入本文件；在此之前，契约可使用任何兼容 OpenAPI 3.1.1 与 JSON Schema Draft 2020-12 的标准工具验证。
+该命令校验 Schema、正负测试向量、跨字段语义、OpenAPI/外部引用、响应示例、基础 CI 和本地 Markdown 链接。环境隔离与跨平台命令见 [校验工具说明](../../tools/contract-validation/README.md)。

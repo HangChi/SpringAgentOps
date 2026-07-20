@@ -1,8 +1,8 @@
 # Trace Event Contract 技术计划
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Draft
-- 前置：`spec.md` 与 `clarification.md` 获批
+- 状态：Accepted
+- 前置：`spec.md` 与 `clarification.md` 已获批
 - 实现范围：契约与验证资产，不包含生产业务代码
 
 ## 1. 技术背景

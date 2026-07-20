@@ -1,0 +1,206 @@
+{
+  "positiveCases": [
+    {
+      "name": "unknown-namespaced-attribute-is-preserved",
+      "mutations": [
+        {"op": "add", "path": "/traces/0/spans/0/attributes/vendor.experimental.mode", "value": "safe"}
+      ]
+    }
+  ],
+  "schemaCases": [
+    {
+      "name": "timestamp-format-is-asserted",
+      "mutations": [
+        {"op": "replace", "path": "/sentAt", "value": "not-a-timestamp"}
+      ],
+      "expectedKeyword": "format",
+      "expectedPath": "/sentAt"
+    },
+    {
+      "name": "invalid-span-id",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/0/spanId", "value": "xyz"}
+      ],
+      "expectedKeyword": "pattern",
+      "expectedPath": "/traces/0/spans/0/spanId"
+    },
+    {
+      "name": "all-zero-trace-id",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/traceId", "value": "00000000000000000000000000000000"}
+      ],
+      "expectedKeyword": "pattern",
+      "expectedPath": "/traces/0/traceId"
+    },
+    {
+      "name": "captured-content-requires-value",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/0/input", "value": {"state": "CAPTURED"}}
+      ],
+      "expectedKeyword": "oneOf",
+      "expectedPath": "/traces/0/spans/0/input"
+    },
+    {
+      "name": "not-captured-content-forbids-value",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/0/input", "value": {"state": "NOT_CAPTURED", "value": ""}}
+      ],
+      "expectedKeyword": "oneOf",
+      "expectedPath": "/traces/0/spans/0/input"
+    },
+    {
+      "name": "tool-operation-must-be-execute-tool",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/2/attributes/gen_ai.operation.name", "value": "chat"}
+      ],
+      "expectedKeyword": "const",
+      "expectedPath": "/traces/0/spans/2/attributes/gen_ai.operation.name"
+    },
+    {
+      "name": "model-requires-request-model",
+      "mutations": [
+        {"op": "remove", "path": "/traces/0/spans/1/attributes/gen_ai.request.model"}
+      ],
+      "expectedKeyword": "required",
+      "expectedPath": "/traces/0/spans/1/attributes"
+    },
+    {
+      "name": "retrieval-requires-retrieval-operation",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/0/type", "value": "RETRIEVAL"}
+      ],
+      "expectedKeyword": "required",
+      "expectedPath": "/traces/0/spans/0/attributes"
+    },
+    {
+      "name": "unknown-span-core-field",
+      "mutations": [
+        {"op": "add", "path": "/traces/0/spans/0/unexpected", "value": "x"}
+      ],
+      "expectedKeyword": "additionalProperties",
+      "expectedPath": "/traces/0/spans/0"
+    },
+    {
+      "name": "error-status-requires-error-object",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/0/status/code", "value": "ERROR"}
+      ],
+      "expectedKeyword": "required",
+      "expectedPath": "/traces/0/spans/0"
+    },
+    {
+      "name": "non-error-status-forbids-error-object",
+      "mutations": [
+        {"op": "add", "path": "/traces/0/spans/0/error", "value": {"type": "ExampleError"}}
+      ],
+      "expectedKeyword": "not",
+      "expectedPath": "/traces/0/spans/0"
+    },
+    {
+      "name": "calculated-cost-requires-price-version",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/estimatedCost", "value": {"status": "CALCULATED", "amount": 0.1, "currency": "USD"}}
+      ],
+      "expectedKeyword": "oneOf",
+      "expectedPath": "/traces/0/estimatedCost"
+    },
+    {
+      "name": "unavailable-cost-forbids-calculated-fields",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/estimatedCost", "value": {"status": "UNAVAILABLE", "reason": "PRICE_UNKNOWN", "amount": 0}}
+      ],
+      "expectedKeyword": "oneOf",
+      "expectedPath": "/traces/0/estimatedCost"
+    },
+    {
+      "name": "trace-count-limit",
+      "builder": "traceCountOverLimit",
+      "expectedKeyword": "maxItems",
+      "expectedPath": "/traces"
+    },
+    {
+      "name": "attribute-count-limit",
+      "builder": "attributeCountOverLimit",
+      "expectedKeyword": "maxProperties",
+      "expectedPath": "/traces/0/spans/0/attributes"
+    },
+    {
+      "name": "attribute-value-type-limit",
+      "mutations": [
+        {"op": "add", "path": "/traces/0/spans/0/attributes/vendor.object", "value": {"nested": true}}
+      ],
+      "expectedKeyword": "anyOf",
+      "expectedPath": "/traces/0/spans/0/attributes/vendor.object"
+    }
+  ],
+  "semanticCases": [
+    {
+      "name": "trace-end-before-start",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/endedAt", "value": "2026-07-20T09:59:59.999Z"}
+      ],
+      "expectedCode": "INVALID_TRACE_TIME_RANGE",
+      "expectedPath": "/traces/0/endedAt"
+    },
+    {
+      "name": "span-end-before-start",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/1/endedAt", "value": "2026-07-20T10:00:00.001Z"}
+      ],
+      "expectedCode": "INVALID_SPAN_TIME_RANGE",
+      "expectedPath": "/traces/0/spans/1/endedAt"
+    },
+    {
+      "name": "complete-root-must-be-present",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/rootSpanId", "value": "1111111111111111"}
+      ],
+      "expectedCode": "ROOT_SPAN_NOT_IN_ENVELOPE",
+      "expectedPath": "/traces/0/rootSpanId"
+    },
+    {
+      "name": "span-cannot-parent-itself",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/1/parentSpanId", "value": "b7ad6b7169203331"}
+      ],
+      "expectedCode": "SPAN_SELF_PARENT",
+      "expectedPath": "/traces/0/spans/1/parentSpanId"
+    },
+    {
+      "name": "span-id-must-be-unique-in-envelope",
+      "mutations": [
+        {"op": "replace", "path": "/traces/0/spans/1/spanId", "value": "00f067aa0ba902b7"}
+      ],
+      "expectedCode": "DUPLICATE_SPAN_ID_IN_TRACE",
+      "expectedPath": "/traces/0/spans/1/spanId"
+    },
+    {
+      "name": "resource-credential-name-is-case-insensitive",
+      "mutations": [
+        {"op": "add", "path": "/resource/attributes/Authorization", "value": "Bearer secret"}
+      ],
+      "expectedCode": "SENSITIVE_RESOURCE_ATTRIBUTE",
+      "expectedPath": "/resource/attributes/Authorization"
+    },
+    {
+      "name": "single-content-value-limit",
+      "mutations": [
+        {"op": "generatedContent", "path": "/traces/0/spans/0/input", "length": 65536}
+      ],
+      "expectedCode": "CONTENT_LIMIT_EXCEEDED",
+      "expectedPath": "/traces/0/spans/0/input/value"
+    },
+    {
+      "name": "batch-content-total-limit",
+      "builder": "batchContentOverLimit",
+      "expectedCode": "BATCH_CONTENT_LIMIT_EXCEEDED",
+      "expectedPath": "/traces"
+    },
+    {
+      "name": "batch-span-total-limit",
+      "builder": "batchSpanCountOverLimit",
+      "expectedCode": "BATCH_SPAN_LIMIT_EXCEEDED",
+      "expectedPath": "/traces"
+    }
+  ]
+}

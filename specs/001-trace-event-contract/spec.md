@@ -1,10 +1,11 @@
 # Feature Specification：Trace Event Contract
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Draft
+- 状态：Accepted（Contract Ready）
 - 目标版本：v0.0.1
-- 负责人：未分配
+- 负责人：项目维护者
 - 创建日期：2026-07-20
+- 批准日期：2026-07-21
 - 依赖：项目宪法、平台 PRD、ADR-0002、ADR-0003
 
 ## 1. 目的

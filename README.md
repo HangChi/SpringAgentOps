@@ -3,7 +3,7 @@
 面向 Spring AI 开发者、GitHub 开源项目维护者和企业 AI 团队的开源 Agent 可观测、评测与回归检查平台。
 
 > [!IMPORTANT]
-> 项目目前处于规格与项目基线阶段，尚未提供可运行版本。首个 [Trace Event Contract](specs/001-trace-event-contract/spec.md) 已形成 Draft，必须通过 Specification、Architecture 和 Contract 三个质量关卡后，才能开始 Starter、Ingestion API 和 Trace Console 的实现。
+> 项目目前处于规格与项目基线阶段，尚未提供可运行服务。首个 [Trace Event Contract](specs/001-trace-event-contract/spec.md) 已于 2026-07-21 达到 Contract Ready；其机器契约、正负测试向量与基础 CI 已可作为 Starter 和 Ingestion API 后续规格的稳定输入。
 
 SpringAgentOps 不创建新的 Agent 编排框架。它关注 Agent 上线后的工程问题：还原执行链路、定位失败、重复评测、比较版本，并在 Pull Request 合并前识别质量、延迟、成本和安全回归。
 
@@ -70,7 +70,7 @@ Spring AI Demo
 
 ## 当前状态
 
-当前正在完成 Milestone 0（项目基线）并评审首个 Feature。已形成的文档属于评审稿；契约自动校验、CI、Docker Compose 和 License 仍需后续工作。
+Milestone 0 的项目基线与首个 Feature 已完成。契约自动校验和基础 CI 已落地；下一阶段是为 Spring Boot Starter 与 Trace Ingestion 建立独立 Feature 规格，并以 SDD + TDD 逐个纵向切片实现。Docker Compose 和 License 仍需后续决策或工作。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。

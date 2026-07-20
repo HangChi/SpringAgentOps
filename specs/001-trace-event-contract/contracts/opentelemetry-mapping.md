@@ -1,8 +1,8 @@
 # OpenTelemetry 映射
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Draft
-- 核对日期：2026-07-20
+- 状态：Accepted
+- 核对日期：2026-07-21
 
 ## 1. 兼容策略
 

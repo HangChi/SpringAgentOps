@@ -1,8 +1,8 @@
 # ADR-0003：MVP 采用 PostgreSQL-first TraceStore
 
-- 状态：Proposed
-- 日期：2026-07-20
-- 决策者：待项目维护者评审
+- 状态：Accepted
+- 日期：2026-07-21
+- 决策者：项目维护者
 
 ## 背景
 

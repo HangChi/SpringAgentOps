@@ -1,7 +1,7 @@
 # Trace Event Contract 数据模型
 
 - Feature ID：`001-trace-event-contract`
-- 状态：Draft
+- 状态：Accepted
 - 模型层级：线协议与规范化领域输入，不是数据库表设计
 
 ## 1. 对象关系
