@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/schemas/trace/1.0.0/trace.schema.json",
+  "title": "SpringAgentOps Trace Event Contract",
+  "description": "Schema for SpringAgentOps trace ingestion batch version 1.0.0.",
+  "$ref": "#/$defs/TraceBatch",
+  "$defs": {
+    "TraceId": {
+      "type": "string",
+      "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+      "description": "16-byte OpenTelemetry-compatible trace identifier encoded as lowercase hexadecimal."
+    },
+    "SpanId": {
+      "type": "string",
+      "pattern": "^(?!0{16}$)[0-9a-f]{16}$",
+      "description": "8-byte OpenTelemetry-compatible span identifier encoded as lowercase hexadecimal."
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with timezone. UTC Z is recommended; up to nanosecond precision is preserved."
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "AttributeKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,255}$"
+    },
+    "AttributeString": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "AttributeValue": {
+      "anyOf": [
+        { "$ref": "#/$defs/AttributeString" },
+        { "type": "boolean" },
+        {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        { "type": "number" },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/AttributeString" }
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "boolean" }
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          }
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "number" }
+        }
+      ]
+    },
+    "Attributes": {
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": { "$ref": "#/$defs/AttributeKey" },
+      "properties": {
+        "gen_ai.operation.name": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.provider.name": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.request.model": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.response.model": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.agent.id": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.agent.name": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.agent.version": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.tool.name": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.tool.call.id": { "$ref": "#/$defs/AttributeString" },
+        "gen_ai.usage.input_tokens": { "type": "integer", "minimum": 0 },
+        "gen_ai.usage.output_tokens": { "type": "integer", "minimum": 0 },
+        "gen_ai.usage.reasoning.output_tokens": { "type": "integer", "minimum": 0 },
+        "error.type": { "$ref": "#/$defs/AttributeString" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/AttributeValue" }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "$ref": "#/$defs/Name" },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_+-]{0,31}$"
+        },
+        "semanticConventionVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "Resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["serviceName", "environment", "attributes"],
+      "properties": {
+        "serviceName": { "$ref": "#/$defs/Name" },
+        "serviceNamespace": { "$ref": "#/$defs/Name" },
+        "serviceInstanceId": { "$ref": "#/$defs/Name" },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$"
+        },
+        "attributes": {
+          "$ref": "#/$defs/Attributes",
+          "not": {
+            "anyOf": [
+              { "required": ["service.name"] },
+              { "required": ["service.namespace"] },
+              { "required": ["service.instance.id"] },
+              { "required": ["deployment.environment.name"] },
+              { "required": ["authorization"] },
+              { "required": ["cookie"] },
+              { "required": ["apiKey"] }
+            ]
+          }
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": ["UNSET", "OK", "ERROR"]
+        }
+      }
+    },
+    "Content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["NOT_CAPTURED", "CAPTURED"]
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(?:;.*)?$"
+        },
+        "value": true
+      },
+      "oneOf": [
+        {
+          "properties": { "state": { "const": "NOT_CAPTURED" } },
+          "not": { "required": ["value"] }
+        },
+        {
+          "properties": { "state": { "const": "CAPTURED" } },
+          "required": ["value"]
+        }
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "stackTrace": { "$ref": "#/$defs/Content" }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "timestamp", "attributes"],
+      "properties": {
+        "name": { "$ref": "#/$defs/Name" },
+        "timestamp": { "$ref": "#/$defs/Timestamp" },
+        "attributes": { "$ref": "#/$defs/Attributes" }
+      }
+    },
+    "Link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traceId", "spanId", "attributes"],
+      "properties": {
+        "traceId": { "$ref": "#/$defs/TraceId" },
+        "spanId": { "$ref": "#/$defs/SpanId" },
+        "traceFlags": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{2}$"
+        },
+        "attributes": { "$ref": "#/$defs/Attributes" }
+      }
+    },
+    "CalculatedCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "amount", "currency", "priceVersion"],
+      "properties": {
+        "status": { "const": "CALCULATED" },
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "priceVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "UnavailableCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "const": "UNAVAILABLE" },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Z][A-Z0-9_]{0,127}$"
+        }
+      }
+    },
+    "EstimatedCost": {
+      "oneOf": [
+        { "$ref": "#/$defs/CalculatedCost" },
+        { "$ref": "#/$defs/UnavailableCost" }
+      ]
+    },
+    "Span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spanId",
+        "type",
+        "kind",
+        "name",
+        "startedAt",
+        "endedAt",
+        "status",
+        "attributes",
+        "events",
+        "links"
+      ],
+      "properties": {
+        "spanId": { "$ref": "#/$defs/SpanId" },
+        "parentSpanId": { "$ref": "#/$defs/SpanId" },
+        "traceFlags": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{2}$"
+        },
+        "traceState": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "type": {
+          "type": "string",
+          "enum": ["AGENT", "MODEL", "TOOL", "RETRIEVAL", "EVALUATOR", "CUSTOM"]
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["INTERNAL", "CLIENT", "SERVER", "PRODUCER", "CONSUMER"]
+        },
+        "name": { "$ref": "#/$defs/Name" },
+        "startedAt": { "$ref": "#/$defs/Timestamp" },
+        "endedAt": { "$ref": "#/$defs/Timestamp" },
+        "status": { "$ref": "#/$defs/Status" },
+        "attributes": { "$ref": "#/$defs/Attributes" },
+        "events": {
+          "type": "array",
+          "maxItems": 128,
+          "items": { "$ref": "#/$defs/Event" }
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/Link" }
+        },
+        "input": { "$ref": "#/$defs/Content" },
+        "output": { "$ref": "#/$defs/Content" },
+        "error": { "$ref": "#/$defs/Error" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "properties": { "code": { "const": "ERROR" } },
+                "required": ["code"]
+              }
+            }
+          },
+          "then": { "required": ["error"] },
+          "else": { "not": { "required": ["error"] } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "MODEL" } } },
+          "then": {
+            "properties": {
+              "attributes": {
+                "required": ["gen_ai.operation.name", "gen_ai.request.model"]
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "TOOL" } } },
+          "then": {
+            "properties": {
+              "attributes": {
+                "required": ["gen_ai.operation.name", "gen_ai.tool.name"],
+                "properties": {
+                  "gen_ai.operation.name": { "const": "execute_tool" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "RETRIEVAL" } } },
+          "then": {
+            "properties": {
+              "attributes": {
+                "required": ["gen_ai.operation.name"],
+                "properties": {
+                  "gen_ai.operation.name": { "const": "retrieval" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TraceEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traceId",
+        "startedAt",
+        "endedAt",
+        "status",
+        "completion",
+        "attributes",
+        "spans"
+      ],
+      "properties": {
+        "traceId": { "$ref": "#/$defs/TraceId" },
+        "rootSpanId": { "$ref": "#/$defs/SpanId" },
+        "startedAt": { "$ref": "#/$defs/Timestamp" },
+        "endedAt": { "$ref": "#/$defs/Timestamp" },
+        "status": { "$ref": "#/$defs/Status" },
+        "completion": {
+          "type": "string",
+          "enum": ["IN_PROGRESS", "COMPLETE"]
+        },
+        "attributes": { "$ref": "#/$defs/Attributes" },
+        "estimatedCost": { "$ref": "#/$defs/EstimatedCost" },
+        "spans": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/Span" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "completion": { "const": "COMPLETE" } } },
+          "then": { "required": ["rootSpanId"] }
+        }
+      ]
+    },
+    "TraceBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "sentAt", "source", "resource", "traces"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "sentAt": { "$ref": "#/$defs/Timestamp" },
+        "source": { "$ref": "#/$defs/Source" },
+        "resource": { "$ref": "#/$defs/Resource" },
+        "traces": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/TraceEnvelope" }
+        }
+      }
+    }
+  }
+}

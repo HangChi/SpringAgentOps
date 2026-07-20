@@ -1,0 +1,43 @@
+{
+  "requestId": "019f80b2-4a8e-75a6-9510-cf09d96341e0",
+  "schemaVersion": "1.0.0",
+  "summary": {
+    "acceptedTraces": 1,
+    "duplicateTraces": 0,
+    "rejectedTraces": 0,
+    "acceptedSpans": 3,
+    "duplicateSpans": 0,
+    "rejectedSpans": 0
+  },
+  "traces": [
+    {
+      "index": 0,
+      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "status": "ACCEPTED",
+      "acceptedSpans": 3,
+      "duplicateSpans": 0,
+      "rejectedSpans": 0,
+      "spans": [
+        {
+          "index": 0,
+          "spanId": "00f067aa0ba902b7",
+          "status": "ACCEPTED",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "spanId": "b7ad6b7169203331",
+          "status": "ACCEPTED",
+          "errors": []
+        },
+        {
+          "index": 2,
+          "spanId": "3c2f159ae72e4f10",
+          "status": "ACCEPTED",
+          "errors": []
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

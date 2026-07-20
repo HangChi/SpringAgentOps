@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "1.0.0",
+  "sentAt": "2026-07-20T10:00:01.250Z",
+  "source": {
+    "name": "springagentops-spring-boot-starter",
+    "version": "0.0.1",
+    "language": "java",
+    "semanticConventionVersion": "gen-ai-development-2026-07-20"
+  },
+  "resource": {
+    "serviceName": "customer-support-agent",
+    "serviceNamespace": "support",
+    "serviceInstanceId": "customer-support-agent-7f9c8",
+    "environment": "development",
+    "attributes": {
+      "service.version": "1.3.0",
+      "host.arch": "amd64"
+    }
+  },
+  "traces": [
+    {
+      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "rootSpanId": "00f067aa0ba902b7",
+      "startedAt": "2026-07-20T10:00:00.000Z",
+      "endedAt": "2026-07-20T10:00:01.000Z",
+      "status": {
+        "code": "OK"
+      },
+      "completion": "COMPLETE",
+      "attributes": {
+        "springagentops.agent.version": "checkout-assistant-v3"
+      },
+      "estimatedCost": {
+        "status": "UNAVAILABLE",
+        "reason": "PRICE_NOT_CONFIGURED"
+      },
+      "spans": [
+        {
+          "spanId": "00f067aa0ba902b7",
+          "traceFlags": "01",
+          "type": "AGENT",
+          "kind": "INTERNAL",
+          "name": "invoke_agent checkout-assistant",
+          "startedAt": "2026-07-20T10:00:00.000Z",
+          "endedAt": "2026-07-20T10:00:01.000Z",
+          "status": {
+            "code": "OK"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent",
+            "gen_ai.agent.name": "checkout-assistant",
+            "gen_ai.agent.version": "3.0.0"
+          },
+          "events": [],
+          "links": [],
+          "input": {
+            "state": "NOT_CAPTURED"
+          },
+          "output": {
+            "state": "NOT_CAPTURED"
+          }
+        },
+        {
+          "spanId": "b7ad6b7169203331",
+          "parentSpanId": "00f067aa0ba902b7",
+          "traceFlags": "01",
+          "type": "MODEL",
+          "kind": "CLIENT",
+          "name": "chat gpt-4.1-mini",
+          "startedAt": "2026-07-20T10:00:00.050Z",
+          "endedAt": "2026-07-20T10:00:00.650Z",
+          "status": {
+            "code": "OK"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "openai",
+            "gen_ai.request.model": "gpt-4.1-mini",
+            "gen_ai.response.model": "gpt-4.1-mini-2026-04-14",
+            "gen_ai.usage.input_tokens": 128,
+            "gen_ai.usage.output_tokens": 42
+          },
+          "events": [],
+          "links": [],
+          "input": {
+            "state": "NOT_CAPTURED"
+          },
+          "output": {
+            "state": "NOT_CAPTURED"
+          }
+        },
+        {
+          "spanId": "3c2f159ae72e4f10",
+          "parentSpanId": "00f067aa0ba902b7",
+          "traceFlags": "01",
+          "type": "TOOL",
+          "kind": "INTERNAL",
+          "name": "execute_tool inventory_lookup",
+          "startedAt": "2026-07-20T10:00:00.700Z",
+          "endedAt": "2026-07-20T10:00:00.900Z",
+          "status": {
+            "code": "OK"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "inventory_lookup",
+            "gen_ai.tool.call.id": "call_019f80b1"
+          },
+          "events": [],
+          "links": [],
+          "input": {
+            "state": "NOT_CAPTURED"
+          },
+          "output": {
+            "state": "NOT_CAPTURED"
+          }
+        }
+      ]
+    }
+  ]
+}

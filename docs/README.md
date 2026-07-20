@@ -23,6 +23,12 @@
 - [安全策略](../SECURITY.md)
 - [ADR 索引](../adr/README.md)
 
+## Feature 规格
+
+| Feature | 目标 | 状态 |
+|---|---|---|
+| [001-trace-event-contract](../specs/001-trace-event-contract/spec.md) | 统一 Trace/Span 模型、OTel 映射、Schema、幂等与批量上报契约 | Draft / Gate review pending |
+
 ## 事实源优先级
 
 发生冲突时按以下顺序处理：

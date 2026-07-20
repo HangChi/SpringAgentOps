@@ -1,0 +1,70 @@
+{
+  "requestId": "019f80b4-41f8-7df0-9c91-8cb650fb36c6",
+  "schemaVersion": "1.0.0",
+  "summary": {
+    "acceptedTraces": 1,
+    "duplicateTraces": 0,
+    "rejectedTraces": 1,
+    "acceptedSpans": 3,
+    "duplicateSpans": 0,
+    "rejectedSpans": 1
+  },
+  "traces": [
+    {
+      "index": 0,
+      "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "status": "ACCEPTED",
+      "acceptedSpans": 3,
+      "duplicateSpans": 0,
+      "rejectedSpans": 0,
+      "spans": [
+        {
+          "index": 0,
+          "spanId": "00f067aa0ba902b7",
+          "status": "ACCEPTED",
+          "errors": []
+        },
+        {
+          "index": 1,
+          "spanId": "b7ad6b7169203331",
+          "status": "ACCEPTED",
+          "errors": []
+        },
+        {
+          "index": 2,
+          "spanId": "3c2f159ae72e4f10",
+          "status": "ACCEPTED",
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "index": 1,
+      "status": "REJECTED",
+      "acceptedSpans": 0,
+      "duplicateSpans": 0,
+      "rejectedSpans": 1,
+      "spans": [
+        {
+          "index": 0,
+          "status": "REJECTED",
+          "errors": [
+            {
+              "code": "INVALID_SPAN_ID",
+              "message": "spanId must be a non-zero 16-character lowercase hexadecimal value",
+              "path": "/traces/1/spans/0/spanId"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "TRACE_HAS_NO_ACCEPTED_SPANS",
+          "message": "the trace contains no acceptable span",
+          "path": "/traces/1/spans"
+        }
+      ]
+    }
+  ]
+}

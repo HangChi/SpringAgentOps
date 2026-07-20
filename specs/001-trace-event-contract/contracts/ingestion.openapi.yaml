@@ -1,0 +1,361 @@
+openapi: 3.1.1
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: SpringAgentOps Trace Ingestion API
+  version: 1.0.0
+  summary: Versioned batch ingestion contract for completed Agent trace spans.
+  description: |
+    Contract for the first SpringAgentOps trace ingestion endpoint.
+    The authenticated Project is derived from X-SpringAgentOps-Api-Key and
+    cannot be selected by the request body. A structurally valid batch is
+    validated item-by-item so one rejected trace does not roll back valid traces.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: Trace Ingestion
+    description: Machine-to-machine Agent telemetry ingestion.
+paths:
+  /api/v1/ingestion/traces:batch:
+    post:
+      tags: [Trace Ingestion]
+      operationId: ingestTraceBatch
+      summary: Ingest a batch of trace envelopes
+      description: |
+        Accepts one Resource and between 1 and 100 trace envelopes. All spans
+        in contract version 1.0.0 are immutable and already ended. The server
+        applies compressed and decompressed size limits, request-level
+        idempotency, item-level idempotency, and redaction before persistence.
+
+        HTTP 202 means every item was accepted or was an exact duplicate.
+        HTTP 207 means the envelope was processed but at least one trace or span
+        was semantically rejected. HTTP 400/409/413 mean no new item was processed.
+      security:
+        - projectApiKey: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ContentEncoding'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./trace.schema.json
+            examples:
+              validBatch:
+                summary: Completed Agent trace with MODEL and TOOL spans
+                externalValue: ./examples/valid-trace-batch.json
+      responses:
+        '202':
+          description: Every trace/span was accepted or was an exact duplicate.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionResponse'
+              examples:
+                accepted:
+                  externalValue: ./examples/accepted-response.json
+        '207':
+          description: Batch envelope was processed and at least one item was rejected.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionResponse'
+              examples:
+                partial:
+                  externalValue: ./examples/partial-response.json
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The Idempotency-Key was already bound to a different payload.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                idempotencyConflict:
+                  externalValue: ./examples/idempotency-conflict.json
+        '413':
+          description: Compressed payload exceeds 2 MiB or decompressed payload exceeds 10 MiB.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Content-Type or Content-Encoding is not supported.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: The authenticated Project exceeded its ingestion rate or quota.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          description: Ingestion is temporarily unavailable and the unchanged request can be retried.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    projectApiKey:
+      type: apiKey
+      in: header
+      name: X-SpringAgentOps-Api-Key
+      description: |
+        Project-scoped ingestion key. The raw key is never included in logs,
+        response bodies, examples, or browser storage.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Project-scoped request idempotency key. Retained for at least 24 hours.
+        Reuse the same key only with the exact same uncompressed payload.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._:-]{16,128}$'
+      example: 019f80b0-5d94-7c70-bb18-01cc624eae11
+    ContentEncoding:
+      name: Content-Encoding
+      in: header
+      required: false
+      description: Omit for identity encoding or set to gzip.
+      schema:
+        type: string
+        enum: [gzip]
+  headers:
+    RequestId:
+      description: Correlation identifier for this HTTP request.
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    IngestionSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - acceptedTraces
+        - duplicateTraces
+        - rejectedTraces
+        - acceptedSpans
+        - duplicateSpans
+        - rejectedSpans
+      properties:
+        acceptedTraces:
+          type: integer
+          minimum: 0
+        duplicateTraces:
+          type: integer
+          minimum: 0
+        rejectedTraces:
+          type: integer
+          minimum: 0
+        acceptedSpans:
+          type: integer
+          minimum: 0
+        duplicateSpans:
+          type: integer
+          minimum: 0
+        rejectedSpans:
+          type: integer
+          minimum: 0
+    ItemError:
+      type: object
+      additionalProperties: false
+      required: [code, message, path]
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: '^[A-Z][A-Z0-9_]{0,127}$'
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        path:
+          type: string
+          maxLength: 1024
+          description: RFC 6901 JSON Pointer. Empty string points to the item root.
+    SpanResult:
+      type: object
+      additionalProperties: false
+      required: [index, status, errors]
+      properties:
+        index:
+          type: integer
+          minimum: 0
+        spanId:
+          type: string
+          pattern: '^(?!0{16}$)[0-9a-f]{16}$'
+          description: Omitted only when the submitted identifier could not be parsed safely.
+        status:
+          type: string
+          enum: [ACCEPTED, DUPLICATE, REJECTED]
+        errors:
+          type: array
+          maxItems: 32
+          items:
+            $ref: '#/components/schemas/ItemError'
+    TraceResult:
+      type: object
+      additionalProperties: false
+      required:
+        - index
+        - status
+        - acceptedSpans
+        - duplicateSpans
+        - rejectedSpans
+        - spans
+        - errors
+      properties:
+        index:
+          type: integer
+          minimum: 0
+        traceId:
+          type: string
+          pattern: '^(?!0{32}$)[0-9a-f]{32}$'
+          description: Omitted only when the submitted identifier could not be parsed safely.
+        status:
+          type: string
+          enum: [ACCEPTED, DUPLICATE, PARTIAL, REJECTED]
+        acceptedSpans:
+          type: integer
+          minimum: 0
+        duplicateSpans:
+          type: integer
+          minimum: 0
+        rejectedSpans:
+          type: integer
+          minimum: 0
+        spans:
+          type: array
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/SpanResult'
+        errors:
+          type: array
+          maxItems: 32
+          items:
+            $ref: '#/components/schemas/ItemError'
+    IngestionResponse:
+      type: object
+      additionalProperties: false
+      required: [requestId, schemaVersion, summary, traces]
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        schemaVersion:
+          const: 1.0.0
+        summary:
+          $ref: '#/components/schemas/IngestionSummary'
+        traces:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/TraceResult'
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, message, requestId, errors]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+          pattern: '^[A-Z][A-Z0-9_]{0,127}$'
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        requestId:
+          type: string
+          format: uuid
+        errors:
+          type: array
+          maxItems: 32
+          items:
+            $ref: '#/components/schemas/ItemError'
+  responses:
+    BadRequest:
+      description: JSON, batch envelope, or schema version cannot be processed; no trace was processed.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Project API Key is missing, invalid, or revoked.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Unexpected server error. Details and stack traces are not exposed.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

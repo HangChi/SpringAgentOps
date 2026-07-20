@@ -1,0 +1,9 @@
+{
+  "type": "https://springagentops.io/problems/idempotency-key-reused",
+  "title": "Idempotency key reused",
+  "status": 409,
+  "code": "IDEMPOTENCY_KEY_REUSED",
+  "message": "The Idempotency-Key is already bound to a different request payload",
+  "requestId": "019f80b5-5db8-7259-9902-4a4692963c47",
+  "errors": []
+}

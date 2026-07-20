@@ -3,7 +3,7 @@
 面向 Spring AI 开发者、GitHub 开源项目维护者和企业 AI 团队的开源 Agent 可观测、评测与回归检查平台。
 
 > [!IMPORTANT]
-> 项目目前处于规格与项目基线阶段，尚未提供可运行版本。当前目标是先批准 Trace 事件契约，再开始 Starter、Ingestion API 和 Trace Console 的实现。
+> 项目目前处于规格与项目基线阶段，尚未提供可运行版本。首个 [Trace Event Contract](specs/001-trace-event-contract/spec.md) 已形成 Draft，必须通过 Specification、Architecture 和 Contract 三个质量关卡后，才能开始 Starter、Ingestion API 和 Trace Console 的实现。
 
 SpringAgentOps 不创建新的 Agent 编排框架。它关注 Agent 上线后的工程问题：还原执行链路、定位失败、重复评测、比较版本，并在 Pull Request 合并前识别质量、延迟、成本和安全回归。
 
@@ -62,6 +62,7 @@ Spring AI Demo
 
 - [平台 PRD](specs/000-platform/prd.md)：产品目标、用户、MVP、功能与非功能需求
 - [平台规格设计草案](specs/000-platform/spec.md)：SDD 方法、技术草案、质量门和实施顺序
+- [001 Trace Event Contract](specs/001-trace-event-contract/spec.md)：Trace/Span 模型、OpenTelemetry 映射与批量上报契约
 - [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
 - [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
 - [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
@@ -69,7 +70,7 @@ Spring AI Demo
 
 ## 当前状态
 
-当前正在完成 Milestone 0（项目基线）。已形成的文档属于评审稿；CI、Docker Compose、License 和首个 Feature 契约仍需后续工作。
+当前正在完成 Milestone 0（项目基线）并评审首个 Feature。已形成的文档属于评审稿；契约自动校验、CI、Docker Compose 和 License 仍需后续工作。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。
