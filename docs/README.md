@@ -31,6 +31,7 @@
 | [002-spring-boot-starter](../specs/002-spring-boot-starter/spec.md) | Spring AI Observation 采集、有界队列、内容保护与异步上报 | Draft / Specification review |
 | [003-trace-ingestion](../specs/003-trace-ingestion/spec.md) | Trace Batch 认证、校验、脱敏、幂等与部分成功边界 | Draft / Specification review |
 | [004-trace-storage](../specs/004-trace-storage/spec.md) | PostgreSQL TraceStore、ContentStore、并发幂等与保留清理 | Draft / Specification review |
+| [005-trace-query-api](../specs/005-trace-query-api/spec.md) | Trace 列表、详情、Content 按需加载与 Project 隔离查询 | Draft / Specification review |
 
 ## 事实源优先级
 
