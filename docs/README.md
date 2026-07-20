@@ -35,6 +35,7 @@
 | [006-react-trace-console](../specs/006-react-trace-console/spec.md) | Trace 列表、执行树、瀑布图与按需 Content 交互 | Draft / Specification review |
 | [007-dataset-management](../specs/007-dataset-management/spec.md) | Dataset 版本、Test Case、JSONL 导入导出与不可变性 | Draft / Specification review |
 | [008-evaluation-runner](../specs/008-evaluation-runner/spec.md) | Evaluation Suite、异步 Run、恢复、取消与 Agent endpoint 安全 | Draft / Specification review |
+| [009-built-in-evaluators](../specs/009-built-in-evaluators/spec.md) | 九类确定性 Evaluator、结果契约与版本化 | Draft / Specification review |
 
 ## 事实源优先级
 
