@@ -30,6 +30,7 @@
 | [001-trace-event-contract](../specs/001-trace-event-contract/spec.md) | 统一 Trace/Span 模型、OTel 映射、Schema、幂等与批量上报契约 | Accepted / Contract Ready |
 | [002-spring-boot-starter](../specs/002-spring-boot-starter/spec.md) | Spring AI Observation 采集、有界队列、内容保护与异步上报 | Draft / Specification review |
 | [003-trace-ingestion](../specs/003-trace-ingestion/spec.md) | Trace Batch 认证、校验、脱敏、幂等与部分成功边界 | Draft / Specification review |
+| [004-trace-storage](../specs/004-trace-storage/spec.md) | PostgreSQL TraceStore、ContentStore、并发幂等与保留清理 | Draft / Specification review |
 
 ## 事实源优先级
 
