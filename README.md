@@ -71,7 +71,7 @@ Spring AI Demo
 
 ## 当前状态
 
-Milestone 0 的项目基线与首个 Feature 已完成。契约自动校验和基础 CI 已落地；下一阶段是为 Spring Boot Starter 与 Trace Ingestion 建立独立 Feature 规格，并以 SDD + TDD 逐个纵向切片实现。Docker Compose 和 License 仍需后续决策或工作。
+Milestone 0 的项目基线与 `001` Contract Ready 已完成，`002–015` 的独立 Feature 规格集已建立。下一阶段是按质量门评审并批准 `002 Spring Boot Starter`，随后以 SDD + TDD 逐个纵向切片实现；不得一次并行实现全部 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。

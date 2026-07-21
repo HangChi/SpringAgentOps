@@ -41,6 +41,7 @@
 | [012-github-app](../specs/012-github-app/spec.md) | GitHub App 安装、仓库绑定、Webhook 验签与 Delivery 幂等 | Draft / Specification review |
 | [013-pr-check-run](../specs/013-pr-check-run/spec.md) | PR 触发、Evaluation 编排与 GitHub Check Run 结果 | Draft / Specification review |
 | [014-security-hardening](../specs/014-security-hardening/spec.md) | 身份、Project/RBAC、API Key、策略、审计与安全发布门 | Draft / Security review |
+| [015-open-source-documentation](../specs/015-open-source-documentation/spec.md) | Compose、Quick Start、运维、贡献、发布与 docs-as-code | Draft / Specification review |
 
 ## 事实源优先级
 
