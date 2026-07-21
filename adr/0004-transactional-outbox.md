@@ -10,7 +10,7 @@ Trace 接收后的派生处理、Evaluation Run、通知和 GitHub Check 更新�
 
 ## 决策
 
-业务状态与 Outbox 记录在同一个 PostgreSQL 事务中提交。后台 Worker 使用可恢复的领取/租约机制处理记录，消费者必须幂等，并记录尝试次数、下一次执行时间和最终失败原因。
+业务状态与 Outbox 记录在同一个 InnoDB 事务中提交。后台 Worker 使用可恢复的领取/租约机制处理记录，并通过 `SELECT ... FOR UPDATE SKIP LOCKED` 或经集成测试证明等价的原子机制领取队列记录。消费者必须幂等，并记录尝试次数、下一次执行时间和最终失败原因；若部署 MySQL 复制，必须使用 row-based replication，避免 `SKIP LOCKED` 与 statement-based replication 的不安全组合。
 
 Outbox 不是无限重试队列。每类任务必须定义最大尝试、退避、超时、取消和人工恢复语义。
 

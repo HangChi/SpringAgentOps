@@ -6,7 +6,7 @@ ADR 记录跨 Feature、难以逆转或影响公共契约/部署的架构选择�
 |---|---|---|
 | [0001](0001-modular-monolith.md) | MVP 采用 Spring Boot 模块化单体 | Accepted |
 | [0002](0002-opentelemetry-event-model.md) | Trace 模型优先映射 OpenTelemetry | Accepted |
-| [0003](0003-postgresql-first-trace-store.md) | MVP 使用 PostgreSQL TraceStore 并保留替换接口 | Accepted |
+| [0003](0003-mysql-first-trace-store.md) | MVP 使用 MySQL 8.0+ 普通 InnoDB 表实现 TraceStore 并保留替换接口 | Accepted |
 | [0004](0004-transactional-outbox.md) | 可靠异步工作采用 Transactional Outbox + Worker | Proposed |
 
 ## 状态

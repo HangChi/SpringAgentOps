@@ -30,7 +30,7 @@ M1 Trace 接入与可视化
 Spring AI Demo
   → Spring Boot Starter
   → Ingestion API
-  → PostgreSQL
+  → MySQL 8.0+
   → Trace Query API
   → React Trace Console
 ```
@@ -39,7 +39,7 @@ Spring AI Demo
 
 - 后端：Spring Boot 模块化单体、Spring Modulith、Spring Security、Spring Data JPA
 - 前端：React、TypeScript、Vite、TanStack Query
-- 存储：PostgreSQL；大型内容通过可替换的对象存储接口管理
+- 存储：MySQL 8.0+（InnoDB）；大型内容通过可替换的对象存储接口管理
 - 集成：Spring Boot Starter、Java SDK、REST Ingestion API、OpenTelemetry 语义约定
 - 异步处理：领域事件、Transactional Outbox、后台 Worker
 - 契约：OpenAPI、JSON Schema、事件 Schema
