@@ -3,7 +3,7 @@
 **Date:** 2026-07-21
 **Feature:** `002-spring-boot-starter`
 **Task:** T020 RED
-**Status:** Approved for written review
+**Status:** Approved
 
 ## Goal
 
@@ -76,7 +76,8 @@ The single public-behavior test will require:
 - the emitted Span has `type = MODEL`;
 - trace ID, span ID, start time, end time, and non-error status are present;
 - `gen_ai.operation.name` and `gen_ai.request.model` are present;
-- available input, output, and total token counts are preserved;
+- available input and output token counts are preserved; Spring AI's total is
+  not exported under an unapproved `gen_ai.usage.total_tokens` attribute;
 - prompt and completion content are represented as `NOT_CAPTURED`, not copied
   into attributes;
 - no record is emitted before the Observation has stopped.
