@@ -79,8 +79,10 @@ public final class ChatModelObservationHandler
 
         if (context.getResponse() != null) {
             ChatResponseMetadata metadata = context.getResponse().getMetadata();
-            attributes.put("gen_ai.response.model", metadata.getModel());
-            addUsage(attributes, metadata.getUsage());
+            if (metadata != null) {
+                putIfPresent(attributes, "gen_ai.response.model", metadata.getModel());
+                addUsage(attributes, metadata.getUsage());
+            }
         }
         return attributes;
     }
@@ -94,7 +96,7 @@ public final class ChatModelObservationHandler
     }
 
     private static void putIfPresent(Map<String, Object> attributes, String name, Object value) {
-        if (value != null) {
+        if (value != null && (!(value instanceof String text) || !text.isBlank())) {
             attributes.put(name, value);
         }
     }

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
@@ -98,6 +99,71 @@ final class CompletedChatModelObservationProducesModelSpanTest {
         assertThat(span.at("/input/state").asText()).isEqualTo("NOT_CAPTURED");
         assertThat(span.at("/output/state").asText()).isEqualTo("NOT_CAPTURED");
         assertThat(span.toString()).doesNotContain("secret prompt", "secret completion");
+    }
+
+    @Test
+    void missingOptionalResponseMetadataIsOmitted() {
+        List<CompletedSpanRecord> records = new ArrayList<>();
+        ObservationRegistry registry = ObservationRegistry.create();
+        registry.observationConfig().observationHandler(new ChatModelObservationHandler(
+                records::add, deterministicIds(), Clock.fixed(OBSERVED_AT, ZoneOffset.UTC)));
+
+        DefaultChatOptions options = new DefaultChatOptions();
+        options.setModel("gpt-4.1-mini");
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt("secret prompt", options))
+                .provider("openai")
+                .build();
+        Observation observation = ChatModelObservationDocumentation.CHAT_MODEL_OPERATION
+                .observation(
+                        null,
+                        new DefaultChatModelObservationConvention(),
+                        () -> context,
+                        registry)
+                .start();
+        context.setResponse(new ChatResponse(
+                List.of(new Generation(new AssistantMessage("secret completion"))),
+                ChatResponseMetadata.builder()
+                        .id("response-2")
+                        .usage(missingUsage())
+                        .build()));
+
+        observation.stop();
+
+        assertThat(records).hasSize(1);
+        byte[] payload = new TraceBatchJsonSerializer("springagentops-java", "0.0.1")
+                .serialize(
+                        OBSERVED_AT.plusSeconds(1),
+                        new ResourceIdentity("checkout-api", "test", Map.of()),
+                        records.get(0));
+        var span = TraceSchemaAssertions.assertValid(payload).at("/traces/0/spans/0");
+
+        assertThat(span.at("/attributes/gen_ai.operation.name").asText()).isEqualTo("chat");
+        assertThat(span.at("/attributes/gen_ai.request.model").asText())
+                .isEqualTo("gpt-4.1-mini");
+        assertThat(span.at("/attributes/gen_ai.response.model").isMissingNode()).isTrue();
+        assertThat(span.at("/attributes/gen_ai.usage.input_tokens").isMissingNode()).isTrue();
+        assertThat(span.at("/attributes/gen_ai.usage.output_tokens").isMissingNode()).isTrue();
+        assertThat(span.toString()).doesNotContain("secret prompt", "secret completion");
+    }
+
+    private static Usage missingUsage() {
+        return new Usage() {
+            @Override
+            public Integer getPromptTokens() {
+                return null;
+            }
+
+            @Override
+            public Integer getCompletionTokens() {
+                return null;
+            }
+
+            @Override
+            public Object getNativeUsage() {
+                return null;
+            }
+        };
     }
 
     private static TelemetryIdGenerator deterministicIds() {
