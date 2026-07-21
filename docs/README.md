@@ -37,6 +37,7 @@
 | [008-evaluation-runner](../specs/008-evaluation-runner/spec.md) | Evaluation Suite、异步 Run、恢复、取消与 Agent endpoint 安全 | Draft / Specification review |
 | [009-built-in-evaluators](../specs/009-built-in-evaluators/spec.md) | 九类确定性 Evaluator、结果契约与版本化 | Draft / Specification review |
 | [010-baseline-comparison](../specs/010-baseline-comparison/spec.md) | Baseline channel、同版本比较、指标与 Case 差异 | Draft / Specification review |
+| [011-quality-gate](../specs/011-quality-gate/spec.md) | 版本化质量规则、确定结论与可解释失败 | Draft / Specification review |
 
 ## 事实源优先级
 
