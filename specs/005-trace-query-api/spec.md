@@ -22,7 +22,7 @@
 - **FR-TQ-009** cursor 与过滤条件绑定且有完整性保护，禁止跨查询重用导致漏权或错页。
 - **NFR-TQ-PERF-001** 不含 Content 的列表 P95 <500 ms，详情 P95 <1 s，在约定规模数据集验证。
 - **NFR-TQ-SEC-001** Content response 禁止缓存到 shared cache，日志不含内容；覆盖 IDOR 与 opaque reference。
-- **NFR-TQ-TEST-001** 公开 HTTP 行为按纵向 TDD 实现，使用 PostgreSQL Testcontainers 与授权 fake。
+- **NFR-TQ-TEST-001** 公开 HTTP 行为按纵向 TDD 实现，使用 MySQL 8.0 Testcontainers 与授权 fake，并验证 Project/时间复合索引访问路径。
 
 ## 验收
 

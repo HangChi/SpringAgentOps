@@ -21,7 +21,7 @@
 - **FR-DS-008** 所有变更写追加式审计摘要，不能把敏感 case 内容写入普通日志/审计 diff。
 - **FR-DS-009** 支持 case 上限、文件大小、行长度、JSON 深度和 tags/metadata 限制。
 - **NFR-DS-SEC-001** 强制 Project scope，导出防越权；未来 CSV 不在范围，避免公式注入。
-- **NFR-DS-TEST-001** CRUD/version/import/export 通过 HTTP + PostgreSQL 纵向 TDD 验证。
+- **NFR-DS-TEST-001** CRUD/version/import/export 通过 HTTP + MySQL 8.0 Testcontainers 纵向 TDD 验证。
 
 ## 验收
 

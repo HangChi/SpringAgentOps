@@ -12,7 +12,7 @@
 
 ## 范围
 
-包含 API Key 认证适配、GZIP/大小防护、Schema 与语义两级校验、请求/Span 幂等协调、服务端脱敏、202/207/错误响应、限流入口、指标和审计事件。非目标：数据库表/分区、Trace 查询、ContentStore 实现、Starter 和 Console。
+包含 API Key 认证适配、GZIP/大小防护、Schema 与语义两级校验、请求/Span 幂等协调、服务端脱敏、202/207/错误响应、限流入口、指标和审计事件。非目标：数据库 Schema 或物理存储策略、Trace 查询、ContentStore 实现、Starter 和 Console；持久化只通过 Trace Storage 公开端口协作。
 
 ## 功能需求
 
@@ -49,4 +49,4 @@
 
 ## 非目标与完成条件
 
-本 Feature 不决定 PostgreSQL schema 和静默完成窗口。完成需四个 Gate、001 provider contract、HTTP/并发/安全集成测试及模块边界测试通过。
+本 Feature 不决定数据库 Schema、索引/分区策略和静默完成窗口。完成需四个 Gate、001 provider contract、HTTP/并发/安全集成测试及模块边界测试通过。

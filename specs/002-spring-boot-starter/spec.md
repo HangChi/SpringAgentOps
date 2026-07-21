@@ -40,7 +40,7 @@
 ### 3.2 非目标
 
 - 实现 Ingestion API、Project API Key 服务端校验或限流；
-- 实现 Trace/Span 幂等落库、PostgreSQL、ContentStore 或 Outbox；
+- 实现 Trace/Span 幂等落库、MySQL、ContentStore 或 Outbox；
 - 实现 Trace Query API、Console、Dataset 或 Evaluation；
 - 提供原生 OTLP receiver/exporter；
 - 拦截任意第三方 Agent 框架或自定义业务方法；
