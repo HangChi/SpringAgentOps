@@ -56,8 +56,39 @@
                 <targetPath>contracts/002</targetPath>
                 <includes>
                     <include>public-api.json</include>
+                    <include>compatibility-matrix.json</include>
                 </includes>
             </testResource>
         </testResources>
     </build>
+
+    <profiles>
+        <profile>
+            <id>starter-acceptance</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>**/*AcceptanceIT.java</include>
+                            </includes>
+                            <systemPropertyVariables>
+                                <springagentops.repository-root>${maven.multiModuleProjectDirectory}</springagentops.repository-root>
+                            </systemPropertyVariables>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
