@@ -36,17 +36,25 @@ public final class ChatModelObservationHandler
 
     @Override
     public void onStart(ChatModelObservationContext context) {
-        context.put(CAPTURE_STATE_KEY, new CaptureState(
+        TelemetryFailureBoundary.run(() -> context.put(CAPTURE_STATE_KEY, new CaptureState(
                 idGenerator.newTraceId(),
                 idGenerator.newSpanId(),
-                clock.instant()));
+                clock.instant())));
     }
 
     @Override
     public void onStop(ChatModelObservationContext context) {
+        TelemetryFailureBoundary.run(() -> recordCompletedSpan(context));
+    }
+
+    private void recordCompletedSpan(ChatModelObservationContext context) {
         CaptureState state = context.getRequired(CAPTURE_STATE_KEY);
         String requestModel = context.getRequest().getOptions().getModel();
+        ObservationStatusMapper.MappedStatus status = ObservationStatusMapper.from(context);
         Map<String, Object> attributes = attributes(context, requestModel);
+        if (status.errorType() != null) {
+            attributes.put("error.type", status.errorType());
+        }
 
         sink.accept(new CompletedSpanRecord(
                 state.traceId(),
@@ -58,7 +66,8 @@ public final class ChatModelObservationHandler
                 "chat " + requestModel,
                 state.startedAt(),
                 clock.instant(),
-                "OK",
+                status.code(),
+                status.errorType(),
                 attributes,
                 "NOT_CAPTURED",
                 "NOT_CAPTURED"));

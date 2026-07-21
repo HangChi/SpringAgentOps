@@ -30,6 +30,7 @@ import org.springframework.ai.chat.prompt.DefaultChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 final class CompletedChatModelObservationProducesModelSpanTest {
 
@@ -145,6 +146,38 @@ final class CompletedChatModelObservationProducesModelSpanTest {
         assertThat(span.at("/attributes/gen_ai.usage.input_tokens").isMissingNode()).isTrue();
         assertThat(span.at("/attributes/gen_ai.usage.output_tokens").isMissingNode()).isTrue();
         assertThat(span.toString()).doesNotContain("secret prompt", "secret completion");
+    }
+
+    @Test
+    void telemetrySinkFailureDoesNotEscapeCompletedChatObservation() {
+        ObservationRegistry registry = ObservationRegistry.create();
+        registry.observationConfig().observationHandler(new ChatModelObservationHandler(
+                record -> {
+                    throw new IllegalStateException("telemetry sink failure");
+                },
+                deterministicIds(),
+                Clock.fixed(OBSERVED_AT, ZoneOffset.UTC)));
+
+        DefaultChatOptions options = new DefaultChatOptions();
+        options.setModel("gpt-4.1-mini");
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt("secret prompt", options))
+                .provider("openai")
+                .build();
+        Observation observation = ChatModelObservationDocumentation.CHAT_MODEL_OPERATION
+                .observation(
+                        null,
+                        new DefaultChatModelObservationConvention(),
+                        () -> context,
+                        registry)
+                .start();
+        context.setResponse(new ChatResponse(
+                List.of(new Generation(new AssistantMessage("secret completion"))),
+                ChatResponseMetadata.builder()
+                        .model("gpt-4.1-mini-2026-04-14")
+                        .build()));
+
+        assertThatCode(observation::stop).doesNotThrowAnyException();
     }
 
     private static Usage missingUsage() {

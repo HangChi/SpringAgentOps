@@ -82,6 +82,9 @@ public final class TraceBatchJsonSerializer {
         span.put("startedAt", record.startedAt().toString());
         span.put("endedAt", record.endedAt().toString());
         span.set("status", status(record.status()));
+        if (record.errorType() != null) {
+            span.set("error", JSON.createObjectNode().put("type", record.errorType()));
+        }
         span.set("attributes", JSON.valueToTree(record.attributes()));
         span.set("events", JSON.createArrayNode());
         span.set("links", JSON.createArrayNode());

@@ -24,9 +24,9 @@
 
 ## Slice 3：TOOL 与错误隔离
 
-- [ ] **T030 RED** 编写 `FailedToolPreservesBusinessExceptionTest`。需求：FR-ST-005、NFR-ST-REL-001。
-- [ ] **T031 GREEN** 实现 Tool mapping 和最外层 telemetry failure boundary。依赖：T030。
-- [ ] **T032 REFACTOR** 统一 status/error mapping，不记录异常 message。
+- [x] **T030 RED** 编写 `FailedToolPreservesBusinessExceptionTest`。需求：FR-ST-005、NFR-ST-REL-001。
+- [x] **T031 GREEN** 实现 Tool mapping 和最外层 telemetry failure boundary。依赖：T030。
+- [x] **T032 REFACTOR** 统一 status/error mapping，不记录异常 message。
 
 ## Slice 4：内容安全
 
