@@ -1,7 +1,7 @@
 # Trace Storage Readiness
 
 - Specification：Ready for review。
-- Architecture：Pending ADR-0003/0004 and data lifecycle review。
+- Architecture：ADR-0003 Accepted；ADR-0004 and data lifecycle review pending。
 - Contract：Ports defined；API signature/Flyway schema validation pending。
 - Implementation：Not ready。
 
