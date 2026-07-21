@@ -8,7 +8,7 @@
 - **目标版本**：SpringAgentOps v0.1.0
 - **开发方式**：Specification-Driven Development
 - **产品形态**：开源、自托管、面向开发者的 AI Agent 工程平台
-- **核心技术栈**：Spring Boot、Spring AI、React、TypeScript、PostgreSQL、OpenTelemetry
+- **核心技术栈**：Spring Boot、Spring AI、React、TypeScript、MySQL 8.0+、OpenTelemetry
 - **许可证建议**：Apache License 2.0
 
 ------
@@ -1134,7 +1134,7 @@ GitHub Webhook 必须进行签名验证。
 
 ### NFR-DEPLOY-003
 
-用户必须能够使用 PostgreSQL 和本地文件存储启动 MVP。
+用户必须能够使用 MySQL 8.0+ 和本地文件存储启动 MVP。
 
 ### NFR-DEPLOY-004
 
@@ -1289,7 +1289,7 @@ Evaluation Run 引用的 Trace 在删除后，评测结果摘要必须仍可查�
 Spring AI Demo
 → Spring Boot Starter
 → Ingestion API
-→ PostgreSQL
+→ MySQL 8.0+
 → Trace Query API
 → React Trace Console
 ```
@@ -1398,13 +1398,14 @@ Trace、Evaluation、GitHub 和治理能力同时开发，可能导致迟迟无�
 
 ### 风险
 
-PostgreSQL 可能在高数据量下出现查询和存储压力。
+普通 MySQL Trace/Span 表可能在高数据量下出现表/索引规模、查询和保留清理压力。
 
 ### 应对
 
-- MVP 使用分区表
-- 提供数据保留策略
+- MVP 使用普通 InnoDB 表、Project/时间复合索引和有界查询
+- 提供可恢复的有界批次数据保留策略
 - 大字段存储到对象存储
+- 监控表/索引规模、查询延迟和清理 backlog；持续超出 SLO 时基于基准测试与新 ADR 评估分区、归档或 ClickHouse
 - 预留 TraceStore 接口
 - 后续支持 ClickHouse
 

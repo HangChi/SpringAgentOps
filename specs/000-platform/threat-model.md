@@ -7,7 +7,7 @@
 
 ## 1. 范围与安全目标
 
-范围包括 React Console、Spring Boot 应用、Starter/SDK、Ingestion API、Evaluation Runner、PostgreSQL、Content Store 和 GitHub App 集成。
+范围包括 React Console、Spring Boot 应用、Starter/SDK、Ingestion API、Evaluation Runner、MySQL 8.0+、Content Store 和 GitHub App 集成。
 
 安全目标：
 
@@ -45,7 +45,7 @@
    └─ Outbound HTTPS ───────────▶ [Untrusted Agent Endpoint]
 
 [Application]
-   ├─ JDBC ─────────────────────▶ [PostgreSQL]
+   ├─ JDBC ─────────────────────▶ [MySQL 8.0+ / InnoDB]
    └─ ContentStore API ─────────▶ [File/S3 Storage]
 ```
 

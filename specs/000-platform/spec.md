@@ -411,7 +411,7 @@ SpringAgentOps
 │ Policy    Audit      Notification            │
 └──────────┬───────────────┬───────────────────┘
            │               │
-     PostgreSQL       Object Storage
+     MySQL 8.0+       Object Storage
            │
 ┌──────────▼───────────────────────────────────┐
 │               Ingestion APIs                 │
@@ -431,7 +431,7 @@ SpringAgentOps
 - Spring Modulith
 - Spring Security
 - Spring Data JPA
-- PostgreSQL
+- MySQL 8.0+
 - Flyway
 - React
 - TypeScript
@@ -459,15 +459,15 @@ Transactional Outbox
 
 第一版：
 
-- PostgreSQL：项目、评测、Prompt、GitHub 配置
-- PostgreSQL 分区表：Trace 和 Span
+- MySQL 8.0+ InnoDB 普通表：项目、评测、Prompt、GitHub 配置
+- MySQL 8.0+ InnoDB 普通表：Trace 和 Span；数据库唯一约束保证跨时间幂等，Project/时间复合索引支撑有界查询与保留清理
 - S3 兼容对象存储：大型输入输出和评测附件
 
 后续提供：
 
 ```java
 TraceStore
-├── PostgreSqlTraceStore
+├── MySqlTraceStore
 └── ClickHouseTraceStore
 ```
 
@@ -898,7 +898,7 @@ spring-agentops/
 ├── adr/
 │   ├── 0001-modular-monolith.md
 │   ├── 0002-opentelemetry-event-model.md
-│   ├── 0003-postgresql-first-trace-store.md
+│   ├── 0003-mysql-first-trace-store.md
 │   └── 0004-transactional-outbox.md
 │
 ├── backend/
@@ -1143,7 +1143,7 @@ AI Coding Agent 每次只能执行一个已经批准的 Feature。
 Spring AI Demo
   → Starter
   → Ingestion API
-  → PostgreSQL
+  → MySQL 8.0+
   → Trace API
   → React Trace 页面
 ```

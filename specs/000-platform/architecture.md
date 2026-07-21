@@ -15,7 +15,7 @@
 - Trace 列表 P95 目标小于 500 ms，详情 P95 目标小于 1 s（不含大型内容字段）。
 - 异步任务状态可持久化，服务重启后可以继续或明确失败。
 - 内容默认不采集，开启后必须在持久化前脱敏。
-- 默认部署只需要 PostgreSQL 与本地文件存储，并提供健康/就绪检查。
+- 默认部署只需要 MySQL 8.0+ 与本地文件存储，并提供健康/就绪检查。
 
 ## 2. 系统上下文
 
@@ -30,7 +30,7 @@ Spring AI App / Other Agent / CI Runner
 │ GitHub module ◀──── Webhook / Checks API ──────▶│ GitHub
 └───────────────┬─────────────────┬───────────────┘
                 ▼                 ▼
-           PostgreSQL      ContentStore interface
+           MySQL 8.0+      ContentStore interface
                                   │
                          Local file / S3-compatible
 ```
@@ -45,7 +45,7 @@ Spring AI App / Other Agent / CI Runner
 |---|---|---|
 | React Console | 项目、Trace、Dataset、Evaluation、Comparison、集成和设置 UI | REST、SSE |
 | Spring Boot Application | 模块化单体，承载业务 API、Webhook、认证授权和后台 Worker | HTTPS REST、Webhook、SSE |
-| PostgreSQL | 事务数据、Outbox、评测状态、分区 Trace/Span | JDBC |
+| MySQL 8.0+ | InnoDB 事务数据、Outbox、评测状态和普通表 Trace/Span | JDBC |
 | Content Store | 大型输入输出与附件；通过接口替换实现 | 内部接口 |
 
 Docker Compose 是 MVP 基线。默认 Content Store 使用本地文件实现；S3 兼容实现作为可选适配器。该口径需在首个涉及大字段的 Feature 中最终批准。
@@ -117,12 +117,13 @@ Webhook
 
 ## 6. 数据架构
 
-- PostgreSQL 普通表保存 Project、Environment、API Key 摘要、Dataset、Evaluation、Policy、GitHub 和 Audit 数据。
-- Trace/Span 使用按时间分区的 PostgreSQL 表，查询必须带 Project 条件和合理时间范围。
+- MySQL 8.0+ 普通 InnoDB 表保存 Project、Environment、API Key 摘要、Dataset、Evaluation、Policy、GitHub 和 Audit 数据。
+- Trace/Span 使用普通 InnoDB 表，并通过数据库唯一约束维持跨时间业务键幂等；查询必须带 Project 条件和合理时间范围，并命中以 `project_id` 与时间/业务标识组成的复合索引。
 - 大型内容不进入列表接口，按需通过 Content Store 加载。
 - `TraceStore` 与 `ContentStore` 均通过应用接口隔离实现；MVP 不要求 ClickHouse。
 - 数据库变更全部由 Flyway 管理，不允许启动时自动改写生产 Schema。
-- Trace 内容与元数据采用不同保留周期；删除内容时同步删除对象，Evaluation 摘要独立保留。
+- Trace 内容与元数据采用不同保留周期；普通表按主键或时间游标执行有界批次清理，删除内容时最终删除关联对象，Evaluation 摘要独立保留。
+- MVP 不启用物理分区；只有表/索引规模、查询延迟或清理成本持续超过 SLO 时，才基于基准测试和新 ADR 评估 MySQL 身份表/分区数据表拆分、归档或 ClickHouse。
 
 ## 7. API 与版本策略
 
@@ -146,7 +147,7 @@ Webhook
 平台自身输出结构化日志、指标和 OpenTelemetry Trace，但不得递归采集秘密或完整 Agent 内容。至少监控：
 
 - Ingestion 接收/拒绝/部分成功率、队列丢弃率和批次大小；
-- Trace 查询延迟和分区规模；
+- Trace 查询延迟、表/索引规模和保留清理 backlog；
 - Evaluation 吞吐、队列等待、超时、取消和恢复；
 - Webhook 验签失败、重复投递和 Check Run 发布失败；
 - 脱敏命中、保留任务和对象清理失败。
