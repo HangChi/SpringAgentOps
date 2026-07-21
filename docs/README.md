@@ -40,6 +40,7 @@
 | [011-quality-gate](../specs/011-quality-gate/spec.md) | 版本化质量规则、确定结论与可解释失败 | Draft / Specification review |
 | [012-github-app](../specs/012-github-app/spec.md) | GitHub App 安装、仓库绑定、Webhook 验签与 Delivery 幂等 | Draft / Specification review |
 | [013-pr-check-run](../specs/013-pr-check-run/spec.md) | PR 触发、Evaluation 编排与 GitHub Check Run 结果 | Draft / Specification review |
+| [014-security-hardening](../specs/014-security-hardening/spec.md) | 身份、Project/RBAC、API Key、策略、审计与安全发布门 | Draft / Security review |
 
 ## 事实源优先级
 
