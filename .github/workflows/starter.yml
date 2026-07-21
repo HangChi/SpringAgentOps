@@ -1,0 +1,72 @@
+name: Starter Acceptance
+
+"on":
+  push:
+    paths:
+      - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
+      - "sdk/**"
+      - "specs/001-trace-event-contract/**"
+      - "specs/002-spring-boot-starter/**"
+      - ".github/workflows/starter.yml"
+  pull_request:
+    paths:
+      - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
+      - "sdk/**"
+      - "specs/001-trace-event-contract/**"
+      - "specs/002-spring-boot-starter/**"
+      - ".github/workflows/starter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starter-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    name: Spring AI ${{ matrix.spring-ai }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        spring-ai: ["1.1.0", "1.1.7"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run compatibility cell
+        run: ./mvnw --batch-mode --no-transfer-progress -Dspring-ai.version=${{ matrix.spring-ai }} test
+
+  runnable-acceptance:
+    name: Runnable acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run full Starter acceptance
+        run: ./mvnw --batch-mode --no-transfer-progress -Pstarter-acceptance verify
