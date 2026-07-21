@@ -8,6 +8,7 @@ import java.util.Objects;
 
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
+import io.micrometer.tracing.Tracer;
 import io.springagentops.sdk.ContentCandidate;
 import io.springagentops.sdk.TelemetryIdGenerator;
 import io.springagentops.sdk.internal.CaptureContent;
@@ -22,15 +23,15 @@ public final class ToolCallingObservationHandler
             + ".captureState";
 
     private final CompletedSpanSink sink;
-    private final TelemetryIdGenerator idGenerator;
     private final Clock clock;
     private final ObservationContentMapper contentMapper;
+    private final ObservationTraceContextExtractor traceContextExtractor;
 
     public ToolCallingObservationHandler(
             CompletedSpanSink sink,
             TelemetryIdGenerator idGenerator,
             Clock clock) {
-        this(sink, idGenerator, clock, ObservationContentMapper.disabled());
+        this(sink, idGenerator, clock, ObservationContentMapper.disabled(), Tracer.NOOP);
     }
 
     public ToolCallingObservationHandler(
@@ -38,18 +39,36 @@ public final class ToolCallingObservationHandler
             TelemetryIdGenerator idGenerator,
             Clock clock,
             ObservationContentMapper contentMapper) {
+        this(sink, idGenerator, clock, contentMapper, Tracer.NOOP);
+    }
+
+    public ToolCallingObservationHandler(
+            CompletedSpanSink sink,
+            TelemetryIdGenerator idGenerator,
+            Clock clock,
+            Tracer tracer) {
+        this(sink, idGenerator, clock, ObservationContentMapper.disabled(), tracer);
+    }
+
+    public ToolCallingObservationHandler(
+            CompletedSpanSink sink,
+            TelemetryIdGenerator idGenerator,
+            Clock clock,
+            ObservationContentMapper contentMapper,
+            Tracer tracer) {
         this.sink = Objects.requireNonNull(sink, "sink");
-        this.idGenerator = Objects.requireNonNull(idGenerator, "idGenerator");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.contentMapper = Objects.requireNonNull(contentMapper, "contentMapper");
+        this.traceContextExtractor = new ObservationTraceContextExtractor(idGenerator, tracer);
     }
 
     @Override
     public void onStart(ToolCallingObservationContext context) {
-        TelemetryFailureBoundary.run(() -> context.put(CAPTURE_STATE_KEY, new CaptureState(
-                idGenerator.newTraceId(),
-                idGenerator.newSpanId(),
-                clock.instant())));
+        TelemetryFailureBoundary.run(() -> {
+            ObservationTraceContextExtractor.Snapshot traceContext =
+                    traceContextExtractor.capture(context);
+            context.put(CAPTURE_STATE_KEY, new CaptureState(traceContext, clock.instant()));
+        });
     }
 
     @Override
@@ -82,10 +101,10 @@ public final class ToolCallingObservationHandler
                 looksLikeJson(context.getToolCallResult())));
 
         sink.accept(new CompletedSpanRecord(
-                state.traceId(),
-                state.spanId(),
-                null,
-                "01",
+                state.traceContext().traceId(),
+                state.traceContext().spanId(),
+                state.traceContext().parentSpanId(),
+                state.traceContext().traceFlags(),
                 "TOOL",
                 "INTERNAL",
                 "execute_tool " + toolName,
@@ -121,6 +140,8 @@ public final class ToolCallingObservationHandler
                 || (trimmed.startsWith("[") && trimmed.endsWith("]"));
     }
 
-    private record CaptureState(String traceId, String spanId, Instant startedAt) {
+    private record CaptureState(
+            ObservationTraceContextExtractor.Snapshot traceContext,
+            Instant startedAt) {
     }
 }

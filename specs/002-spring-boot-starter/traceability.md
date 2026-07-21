@@ -11,7 +11,7 @@
 | FR-ST-003 | configuration | T011、T082 | `StarterPropertiesValidationTest` |
 | FR-ST-004 | observation-mapping | T020–022 | `CompletedChatModelExportsModelSpanTest` |
 | FR-ST-005 | observation-mapping | T030–032 | `FailedToolPreservesBusinessExceptionTest` |
-| FR-ST-006 | mapping；data model | T070–072 | `ConcurrentTraceContextIsolationTest` |
+| FR-ST-006 | mapping；data model | T070–072 | `ConcurrentTraceContextIsolationTest`、`SecureTelemetryIdGeneratorTest`、`TraceBatchAssemblerContractTest` |
 | FR-ST-007 | 001 schema | T003、T020 | `TracePayloadSchemaCompatibilityTest` |
 | FR-ST-008/009 | data model §4 | T050–052 | `BoundedQueueDropPolicyTest` |
 | FR-ST-010/011 | plan §8 | T060–063 | `TraceBatchAssemblerContractTest`、`BatchRetryKeepsBytesAndKeyTest`、`BatchTerminalResponseTest` |
@@ -27,4 +27,4 @@
 
 ## 验收覆盖
 
-AC-ST-001–012 均已映射到至少一个任务和公开行为测试；T060–T063 已逐个观察 RED 并达到 GREEN，其余未完成任务仍为 Planned。配置、公共 API、兼容矩阵和 Observation 映射机器契约已于 2026-07-21 验证通过。
+AC-ST-001–012 均已映射到至少一个任务和公开行为测试；T060–T063、T070–T072 已逐个观察 RED/GREEN 或完成特征化回归，其余未完成任务仍为 Planned。配置、公共 API、兼容矩阵和 Observation 映射机器契约已于 2026-07-21 验证通过。

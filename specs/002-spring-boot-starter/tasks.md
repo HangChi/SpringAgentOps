@@ -50,9 +50,9 @@
 
 ## Slice 7：Trace Context
 
-- [ ] **T070 RED** 编写并发 context、parent 与无 context ID 生成测试。需求：FR-ST-006、AC-ST-010。
-- [ ] **T071 GREEN** 实现 context extraction 与安全 ID generator。依赖：T070。
-- [ ] **T072 REFACTOR** 加入 streaming completion、late root 与跨线程测试。
+- [x] **T070 RED** 编写并发 context、parent 与无 context ID 生成测试。需求：FR-ST-006、AC-ST-010。证据：`ConcurrentTraceContextIsolationTest` 因 tracing 依赖与 tracer-aware 构造入口缺失而 RED。
+- [x] **T071 GREEN** 实现 context extraction 与安全 ID generator。依赖：T070。证据：`ConcurrentTraceContextIsolationTest`、`SecureTelemetryIdGeneratorTest` GREEN。
+- [x] **T072 REFACTOR** 加入 streaming completion、late root 与跨线程测试。证据：`ConcurrentTraceContextIsolationTest`、`TraceBatchAssemblerContractTest` GREEN。
 
 ## Slice 8：生命周期与扩展
 

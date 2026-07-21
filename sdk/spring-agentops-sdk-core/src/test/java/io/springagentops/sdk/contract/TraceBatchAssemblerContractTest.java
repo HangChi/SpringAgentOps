@@ -88,6 +88,26 @@ final class TraceBatchAssemblerContractTest {
         assertThat(assembler.assembleNext(SENT_AT)).isEmpty();
     }
 
+    @Test
+    void childOnlyBatchIsInProgressUntilTheLateRootArrives() throws Exception {
+        BoundedTelemetryQueue queue = queue();
+        TraceBatchAssembler assembler = assembler(queue, new BatchLimits(1, 5));
+        queue.offer(record('1', 'b', "a".repeat(16), notCaptured()));
+
+        JsonNode childOnly = JSON.readTree(
+                assembler.assembleNext(SENT_AT).orElseThrow().payload());
+
+        assertThat(childOnly.at("/traces/0/completion").asText()).isEqualTo("IN_PROGRESS");
+        assertThat(childOnly.at("/traces/0/rootSpanId").isMissingNode()).isTrue();
+
+        queue.offer(record('1', 'a', null, notCaptured()));
+        JsonNode lateRoot = JSON.readTree(
+                assembler.assembleNext(SENT_AT.plusSeconds(1)).orElseThrow().payload());
+
+        assertThat(lateRoot.at("/traces/0/completion").asText()).isEqualTo("COMPLETE");
+        assertThat(lateRoot.at("/traces/0/rootSpanId").asText()).isEqualTo("a".repeat(16));
+    }
+
     private static TraceBatchAssembler assembler(
             BoundedTelemetryQueue queue,
             BatchLimits limits) {
