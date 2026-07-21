@@ -16,8 +16,8 @@ public record CompletedSpanRecord(
         String status,
         String errorType,
         Map<String, Object> attributes,
-        String inputState,
-        String outputState) {
+        CaptureContent input,
+        CaptureContent output) {
 
     public CompletedSpanRecord {
         attributes = Map.copyOf(attributes);

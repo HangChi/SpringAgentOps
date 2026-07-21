@@ -8,7 +8,9 @@ import java.util.Objects;
 
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
+import io.springagentops.sdk.ContentCandidate;
 import io.springagentops.sdk.TelemetryIdGenerator;
+import io.springagentops.sdk.internal.CaptureContent;
 import io.springagentops.sdk.internal.CompletedSpanRecord;
 import io.springagentops.sdk.internal.CompletedSpanSink;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
@@ -24,14 +26,24 @@ public final class ChatModelObservationHandler
     private final CompletedSpanSink sink;
     private final TelemetryIdGenerator idGenerator;
     private final Clock clock;
+    private final ObservationContentMapper contentMapper;
 
     public ChatModelObservationHandler(
             CompletedSpanSink sink,
             TelemetryIdGenerator idGenerator,
             Clock clock) {
+        this(sink, idGenerator, clock, ObservationContentMapper.disabled());
+    }
+
+    public ChatModelObservationHandler(
+            CompletedSpanSink sink,
+            TelemetryIdGenerator idGenerator,
+            Clock clock,
+            ObservationContentMapper contentMapper) {
         this.sink = Objects.requireNonNull(sink, "sink");
         this.idGenerator = Objects.requireNonNull(idGenerator, "idGenerator");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.contentMapper = Objects.requireNonNull(contentMapper, "contentMapper");
     }
 
     @Override
@@ -55,6 +67,25 @@ public final class ChatModelObservationHandler
         if (status.errorType() != null) {
             attributes.put("error.type", status.errorType());
         }
+        CaptureContent input = contentMapper.map(() -> new ContentCandidate(
+                ContentCandidate.Source.MODEL_INPUT,
+                ContentCandidate.Format.TEXT,
+                "text/plain",
+                context.getRequest().getContents()));
+        CaptureContent output = contentMapper.map(() -> {
+            if (context.getResponse() == null || context.getResponse().getResults().isEmpty()) {
+                return null;
+            }
+            String value = context.getResponse().getResults().stream()
+                    .map(result -> result.getOutput().getText())
+                    .filter(Objects::nonNull)
+                    .collect(java.util.stream.Collectors.joining("\n"));
+            return new ContentCandidate(
+                    ContentCandidate.Source.MODEL_OUTPUT,
+                    ContentCandidate.Format.TEXT,
+                    "text/plain",
+                    value);
+        });
 
         sink.accept(new CompletedSpanRecord(
                 state.traceId(),
@@ -69,8 +100,8 @@ public final class ChatModelObservationHandler
                 status.code(),
                 status.errorType(),
                 attributes,
-                "NOT_CAPTURED",
-                "NOT_CAPTURED"));
+                input,
+                output));
     }
 
     @Override

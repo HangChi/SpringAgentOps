@@ -30,10 +30,10 @@
 
 ## Slice 4：内容安全
 
-- [ ] **T040 RED** 编写内容默认关闭与 secret canary 不进入 queue/log/metric 的测试。需求：FR-ST-012、SEC-ST-001、003。
-- [ ] **T041 GREEN** 实现 NOT_CAPTURED 与固定字段/正则 redactor 最小路径。依赖：T040。
-- [ ] **T042 RED→GREEN** 逐个加入 JSON Path、Header、Query 规则和 fail-closed 测试。需求：SEC-ST-002。
-- [ ] **T043 REFACTOR** 启动时编译规则并执行上限/性能测试。
+- [x] **T040 RED** 编写内容默认关闭与 secret canary 不进入 queue/log/metric 的测试。需求：FR-ST-012、SEC-ST-001、003。
+- [x] **T041 GREEN** 实现 NOT_CAPTURED 与固定字段/正则 redactor 最小路径。依赖：T040。
+- [x] **T042 RED→GREEN** 逐个加入 JSON Path、Header、Query 规则和 fail-closed 测试。需求：SEC-ST-002。
+- [x] **T043 REFACTOR** 启动时编译规则并执行上限/性能测试。
 
 ## Slice 5：有界队列
 

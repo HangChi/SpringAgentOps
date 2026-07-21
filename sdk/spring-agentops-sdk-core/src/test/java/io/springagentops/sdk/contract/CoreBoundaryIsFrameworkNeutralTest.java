@@ -5,9 +5,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+import io.springagentops.sdk.ContentCandidate;
+import io.springagentops.sdk.ContentRedactor;
+import io.springagentops.sdk.RedactionResult;
 import io.springagentops.sdk.TelemetryIdGenerator;
+import io.springagentops.sdk.internal.CaptureContent;
 import io.springagentops.sdk.internal.CompletedSpanRecord;
 import io.springagentops.sdk.internal.CompletedSpanSink;
+import io.springagentops.sdk.internal.DefaultContentRedactor;
+import io.springagentops.sdk.internal.RedactionRules;
 import io.springagentops.sdk.internal.ResourceIdentity;
 import io.springagentops.sdk.internal.TraceBatchJsonSerializer;
 import org.junit.jupiter.api.Test;
@@ -17,9 +23,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 final class CoreBoundaryIsFrameworkNeutralTest {
 
     private static final List<Class<?>> CORE_BOUNDARY_TYPES = List.of(
+            ContentCandidate.class,
+            ContentRedactor.class,
+            RedactionResult.class,
             TelemetryIdGenerator.class,
+            CaptureContent.class,
             CompletedSpanRecord.class,
             CompletedSpanSink.class,
+            DefaultContentRedactor.class,
+            RedactionRules.class,
             ResourceIdentity.class,
             TraceBatchJsonSerializer.class);
 

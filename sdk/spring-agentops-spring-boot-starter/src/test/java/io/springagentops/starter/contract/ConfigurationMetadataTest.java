@@ -32,6 +32,38 @@ final class ConfigurationMetadataTest {
         }
     }
 
+    @Test
+    void exposesContentCaptureDefaultAndEveryRedactionRuleList() throws Exception {
+        URL metadata = getClass().getClassLoader()
+                .getResource("META-INF/spring-configuration-metadata.json");
+
+        assertThat(metadata).isNotNull();
+        try (InputStream input = metadata.openStream()) {
+            JsonNode root = JSON.readTree(input);
+            JsonNode content = property(root, "springagentops.capture.content");
+
+            assertThat(content).isNotNull();
+            assertThat(content.path("type").asText()).isEqualTo("java.lang.Boolean");
+            assertThat(content.path("defaultValue").asBoolean()).isFalse();
+            assertThat(content.path("description").asText()).isNotBlank();
+
+            assertDocumentedList(root,
+                    "springagentops.capture.redaction.fixed-field-names");
+            assertDocumentedList(root, "springagentops.capture.redaction.json-path");
+            assertDocumentedList(root, "springagentops.capture.redaction.header-names");
+            assertDocumentedList(root,
+                    "springagentops.capture.redaction.query-parameter-names");
+            assertDocumentedList(root, "springagentops.capture.redaction.regex");
+        }
+    }
+
+    private static void assertDocumentedList(JsonNode metadata, String name) {
+        JsonNode configured = property(metadata, name);
+        assertThat(configured).as(name).isNotNull();
+        assertThat(configured.path("type").asText()).isEqualTo("java.util.List<java.lang.String>");
+        assertThat(configured.path("description").asText()).isNotBlank();
+    }
+
     private static JsonNode property(JsonNode metadata, String name) {
         for (JsonNode property : metadata.path("properties")) {
             if (name.equals(property.path("name").asText())) {

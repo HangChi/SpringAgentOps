@@ -88,8 +88,8 @@ public final class TraceBatchJsonSerializer {
         span.set("attributes", JSON.valueToTree(record.attributes()));
         span.set("events", JSON.createArrayNode());
         span.set("links", JSON.createArrayNode());
-        span.set("input", content(record.inputState()));
-        span.set("output", content(record.outputState()));
+        span.set("input", content(record.input()));
+        span.set("output", content(record.output()));
         return span;
     }
 
@@ -97,8 +97,13 @@ public final class TraceBatchJsonSerializer {
         return JSON.createObjectNode().put("code", code);
     }
 
-    private static ObjectNode content(String state) {
-        return JSON.createObjectNode().put("state", state);
+    private static ObjectNode content(CaptureContent content) {
+        ObjectNode serialized = JSON.createObjectNode().put("state", content.state());
+        if (content.value() != null) {
+            serialized.put("mediaType", content.mediaType());
+            serialized.put("value", content.value());
+        }
+        return serialized;
     }
 
     private static void putIfPresent(ObjectNode node, String field, String value) {

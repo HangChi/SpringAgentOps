@@ -3,7 +3,7 @@
 **Date:** 2026-07-21
 **Feature:** `002-spring-boot-starter`
 **Tasks:** T040-T043
-**Status:** Approved approach B, pending written-spec review
+**Status:** Approved approach B and implemented
 
 ## Goal
 

@@ -9,11 +9,15 @@ final class TelemetryFailureBoundary {
         try {
             telemetryAction.run();
         }
-        catch (VirtualMachineError | ThreadDeath fatalError) {
-            throw fatalError;
-        }
-        catch (Throwable ignored) {
+        catch (Throwable failure) {
+            rethrowIfFatal(failure);
             // Telemetry must never change the host application's behavior.
+        }
+    }
+
+    static void rethrowIfFatal(Throwable failure) {
+        if (failure instanceof Error fatalError && !(fatalError instanceof AssertionError)) {
+            throw fatalError;
         }
     }
 }

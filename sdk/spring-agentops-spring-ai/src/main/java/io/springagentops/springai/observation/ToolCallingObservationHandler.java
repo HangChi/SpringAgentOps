@@ -8,7 +8,9 @@ import java.util.Objects;
 
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
+import io.springagentops.sdk.ContentCandidate;
 import io.springagentops.sdk.TelemetryIdGenerator;
+import io.springagentops.sdk.internal.CaptureContent;
 import io.springagentops.sdk.internal.CompletedSpanRecord;
 import io.springagentops.sdk.internal.CompletedSpanSink;
 import org.springframework.ai.tool.observation.ToolCallingObservationContext;
@@ -22,14 +24,24 @@ public final class ToolCallingObservationHandler
     private final CompletedSpanSink sink;
     private final TelemetryIdGenerator idGenerator;
     private final Clock clock;
+    private final ObservationContentMapper contentMapper;
 
     public ToolCallingObservationHandler(
             CompletedSpanSink sink,
             TelemetryIdGenerator idGenerator,
             Clock clock) {
+        this(sink, idGenerator, clock, ObservationContentMapper.disabled());
+    }
+
+    public ToolCallingObservationHandler(
+            CompletedSpanSink sink,
+            TelemetryIdGenerator idGenerator,
+            Clock clock,
+            ObservationContentMapper contentMapper) {
         this.sink = Objects.requireNonNull(sink, "sink");
         this.idGenerator = Objects.requireNonNull(idGenerator, "idGenerator");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.contentMapper = Objects.requireNonNull(contentMapper, "contentMapper");
     }
 
     @Override
@@ -60,6 +72,14 @@ public final class ToolCallingObservationHandler
         if (status.errorType() != null) {
             attributes.put("error.type", status.errorType());
         }
+        CaptureContent input = contentMapper.map(() -> candidate(
+                ContentCandidate.Source.TOOL_ARGUMENTS,
+                context.getToolCallArguments(),
+                true));
+        CaptureContent output = contentMapper.map(() -> candidate(
+                ContentCandidate.Source.TOOL_RESULT,
+                context.getToolCallResult(),
+                looksLikeJson(context.getToolCallResult())));
 
         sink.accept(new CompletedSpanRecord(
                 state.traceId(),
@@ -74,8 +94,31 @@ public final class ToolCallingObservationHandler
                 status.code(),
                 status.errorType(),
                 attributes,
-                "NOT_CAPTURED",
-                "NOT_CAPTURED"));
+                input,
+                output));
+    }
+
+    private static ContentCandidate candidate(
+            ContentCandidate.Source source,
+            String value,
+            boolean json) {
+        if (value == null) {
+            return null;
+        }
+        return new ContentCandidate(
+                source,
+                json ? ContentCandidate.Format.JSON : ContentCandidate.Format.TEXT,
+                json ? "application/json" : "text/plain",
+                value);
+    }
+
+    private static boolean looksLikeJson(String value) {
+        if (value == null) {
+            return false;
+        }
+        String trimmed = value.trim();
+        return (trimmed.startsWith("{") && trimmed.endsWith("}"))
+                || (trimmed.startsWith("[") && trimmed.endsWith("]"));
     }
 
     private record CaptureState(String traceId, String spanId, Instant startedAt) {
