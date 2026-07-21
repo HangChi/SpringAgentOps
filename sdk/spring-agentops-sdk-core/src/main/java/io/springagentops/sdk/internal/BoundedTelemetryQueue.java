@@ -117,6 +117,24 @@ public final class BoundedTelemetryQueue implements CompletedSpanSink, AutoClose
         }
     }
 
+    public int discardForShutdown(int additionalCount) {
+        if (additionalCount < 0) {
+            throw new IllegalArgumentException("additionalCount must not be negative");
+        }
+        int discarded;
+        lock.lock();
+        try {
+            discarded = records.size() + additionalCount;
+            records.clear();
+            state = QueueState.CLOSED;
+        }
+        finally {
+            lock.unlock();
+        }
+        diagnostics.dropped(QueueDropReason.SHUTDOWN_TIMEOUT, discarded);
+        return discarded;
+    }
+
     @Override
     public void close() {
         lock.lock();

@@ -28,7 +28,9 @@ final class MicrometerQueueDiagnostics implements QueueDiagnostics {
     }
 
     @Override
-    public void dropped(QueueDropReason reason) {
-        droppedCounters.get(reason).increment();
+    public void dropped(QueueDropReason reason, int count) {
+        if (count > 0) {
+            droppedCounters.get(reason).increment(count);
+        }
     }
 }

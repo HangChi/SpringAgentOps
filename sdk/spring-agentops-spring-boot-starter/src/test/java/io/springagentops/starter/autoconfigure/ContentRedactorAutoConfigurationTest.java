@@ -13,7 +13,12 @@ final class ContentRedactorAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SpringAgentOpsAutoConfiguration.class))
-            .withPropertyValues("springagentops.enabled=true");
+            .withPropertyValues(
+                    "springagentops.enabled=true",
+                    "springagentops.endpoint=https://collector.example/ingestion",
+                    "springagentops.api-key=valid-api-key-123456",
+                    "springagentops.environment=test",
+                    "springagentops.service-name=checkout");
 
     @Test
     void enabledStarterCreatesOneDefaultContentRedactor() {

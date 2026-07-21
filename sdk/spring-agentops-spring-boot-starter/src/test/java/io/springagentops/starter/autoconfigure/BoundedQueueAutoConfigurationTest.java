@@ -9,7 +9,6 @@ import io.springagentops.sdk.RedactionResult;
 import io.springagentops.sdk.internal.BoundedTelemetryQueue;
 import io.springagentops.sdk.internal.CaptureContent;
 import io.springagentops.sdk.internal.CompletedSpanRecord;
-import io.springagentops.sdk.internal.QueueConfigurationException;
 import io.springagentops.sdk.internal.QueueOfferResult;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -21,7 +20,12 @@ final class BoundedQueueAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SpringAgentOpsAutoConfiguration.class))
-            .withPropertyValues("springagentops.enabled=true");
+            .withPropertyValues(
+                    "springagentops.enabled=true",
+                    "springagentops.endpoint=https://collector.example/ingestion",
+                    "springagentops.api-key=valid-api-key-123456",
+                    "springagentops.environment=test",
+                    "springagentops.service-name=checkout");
 
     @Test
     void enabledStarterCreatesTheDefaultQueueWithoutAPrivateRegistry() {
@@ -56,7 +60,7 @@ final class BoundedQueueAutoConfigurationTest {
     void invalidCapacityFailsWithSafePropertyOnly() {
         runner.withPropertyValues("springagentops.export.queue.capacity=0")
                 .run(context -> assertThat(rootCause(context.getStartupFailure()))
-                        .isInstanceOf(QueueConfigurationException.class)
+                        .isInstanceOf(StarterConfigurationException.class)
                         .hasMessage("ST_CONFIG_RANGE: springagentops.export.queue.capacity"));
     }
 

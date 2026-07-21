@@ -37,7 +37,7 @@ final class QueueMetricsCardinalityTest {
                 .flatMap(registry -> registry.getMeters().stream())
                 .map(Meter::getId)
                 .toList();
-        assertThat(ids).hasSize(6);
+        assertThat(ids).hasSize(8);
         assertThat(ids).allSatisfy(id -> {
             assertThat(id.getName()).isIn(
                     "springagentops.queue.size",
@@ -52,7 +52,8 @@ final class QueueMetricsCardinalityTest {
                                 io.micrometer.core.instrument.Tag::getValue));
                 assertThat(tags.keySet()).containsExactlyInAnyOrder("policy", "reason");
                 assertThat(tags.get("policy")).isIn("DROP_OLDEST", "DROP_NEWEST");
-                assertThat(tags.get("reason")).isIn("FULL", "CLOSED");
+                assertThat(tags.get("reason")).isIn(
+                        "FULL", "CLOSED", "SHUTDOWN_TIMEOUT");
             }
         });
 
@@ -67,7 +68,8 @@ final class QueueMetricsCardinalityTest {
                 .map(io.micrometer.core.instrument.Tag::getValue)
                 .collect(Collectors.toSet());
         assertThat(policies).containsExactlyInAnyOrder("DROP_OLDEST", "DROP_NEWEST");
-        assertThat(reasons).containsExactlyInAnyOrder("FULL", "CLOSED");
+        assertThat(reasons).containsExactlyInAnyOrder(
+                "FULL", "CLOSED", "SHUTDOWN_TIMEOUT");
 
         String identifiers = ids.toString();
         assertThat(CANARIES).allSatisfy(canary ->

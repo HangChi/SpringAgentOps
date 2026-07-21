@@ -1,4 +1,30 @@
 {
+  "properties": [
+    {
+      "name": "springagentops.service-name",
+      "defaultValue": "${spring.application.name}"
+    },
+    {
+      "name": "springagentops.capture.redaction.fixed-field-names",
+      "defaultValue": ["password", "token", "authorization", "cookie"]
+    },
+    {
+      "name": "springagentops.capture.redaction.json-path",
+      "defaultValue": []
+    },
+    {
+      "name": "springagentops.capture.redaction.header-names",
+      "defaultValue": ["authorization", "cookie"]
+    },
+    {
+      "name": "springagentops.capture.redaction.query-parameter-names",
+      "defaultValue": ["api_key", "access_token"]
+    },
+    {
+      "name": "springagentops.capture.redaction.regex",
+      "defaultValue": []
+    }
+  ],
   "hints": [
     {
       "name": "springagentops.export.queue.full-policy",

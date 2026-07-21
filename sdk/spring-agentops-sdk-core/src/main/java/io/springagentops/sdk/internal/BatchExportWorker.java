@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.GZIPOutputStream;
 
 import io.springagentops.sdk.ExportRequest;
@@ -22,6 +23,7 @@ public final class BatchExportWorker {
     private final RetryPolicy retryPolicy;
     private final boolean gzip;
     private final RetrySleeper sleeper;
+    private final AtomicInteger inFlightSpanCount = new AtomicInteger();
 
     public BatchExportWorker(
             TraceBatchAssembler assembler,
@@ -41,41 +43,52 @@ public final class BatchExportWorker {
         if (assembled.isEmpty()) {
             return Optional.empty();
         }
-        ExportRequest request = request(assembled.orElseThrow());
-        if (request.body().length > CONTRACT_MAX_COMPRESSED_BYTES) {
-            return Optional.of(new BatchExportResult(ExportOutcome.TERMINAL, 0, 413));
-        }
+        ExportBatch batch = assembled.orElseThrow();
+        inFlightSpanCount.set(batch.spanCount());
+        try {
+            ExportRequest request = request(batch);
+            if (request.body().length > CONTRACT_MAX_COMPRESSED_BYTES) {
+                return Optional.of(new BatchExportResult(ExportOutcome.TERMINAL, 0, 413));
+            }
 
-        for (int attempt = 1; attempt <= retryPolicy.maxAttempts(); attempt++) {
-            try {
-                TransportResult result = transport.send(request);
-                if (result.statusCode() == 202) {
-                    return Optional.of(new BatchExportResult(
-                            ExportOutcome.ACCEPTED, attempt, result.statusCode()));
+            for (int attempt = 1; attempt <= retryPolicy.maxAttempts(); attempt++) {
+                try {
+                    TransportResult result = transport.send(request);
+                    if (result.statusCode() == 202) {
+                        return Optional.of(new BatchExportResult(
+                                ExportOutcome.ACCEPTED, attempt, result.statusCode()));
+                    }
+                    if (result.statusCode() == 207) {
+                        return Optional.of(new BatchExportResult(
+                                ExportOutcome.PARTIAL, attempt, result.statusCode()));
+                    }
+                    if (!isRetryable(result.statusCode())) {
+                        return Optional.of(new BatchExportResult(
+                                ExportOutcome.TERMINAL, attempt, result.statusCode()));
+                    }
+                    if (attempt == retryPolicy.maxAttempts()) {
+                        return Optional.of(new BatchExportResult(
+                                ExportOutcome.TERMINAL, attempt, result.statusCode()));
+                    }
+                    sleep(attempt, result.retryAfter());
                 }
-                if (result.statusCode() == 207) {
-                    return Optional.of(new BatchExportResult(
-                            ExportOutcome.PARTIAL, attempt, result.statusCode()));
+                catch (TransportException exception) {
+                    if (attempt == retryPolicy.maxAttempts()) {
+                        return Optional.of(new BatchExportResult(
+                                ExportOutcome.TERMINAL, attempt, 0));
+                    }
+                    sleep(attempt, null);
                 }
-                if (!isRetryable(result.statusCode())) {
-                    return Optional.of(new BatchExportResult(
-                            ExportOutcome.TERMINAL, attempt, result.statusCode()));
-                }
-                if (attempt == retryPolicy.maxAttempts()) {
-                    return Optional.of(new BatchExportResult(
-                            ExportOutcome.TERMINAL, attempt, result.statusCode()));
-                }
-                sleep(attempt, result.retryAfter());
             }
-            catch (TransportException exception) {
-                if (attempt == retryPolicy.maxAttempts()) {
-                    return Optional.of(new BatchExportResult(
-                            ExportOutcome.TERMINAL, attempt, 0));
-                }
-                sleep(attempt, null);
-            }
+            throw new IllegalStateException("unreachable retry state");
         }
-        throw new IllegalStateException("unreachable retry state");
+        finally {
+            inFlightSpanCount.set(0);
+        }
+    }
+
+    public int unexportedSpanCount() {
+        return inFlightSpanCount.get() + assembler.pendingRecordCount();
     }
 
     private void sleep(int failedAttempt, Duration retryAfter) {

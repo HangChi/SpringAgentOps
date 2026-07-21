@@ -40,7 +40,7 @@ public final class TraceBatchAssembler {
         this.limits = Objects.requireNonNull(limits, "limits");
     }
 
-    public Optional<ExportBatch> assembleNext(Instant sentAt) {
+    public synchronized Optional<ExportBatch> assembleNext(Instant sentAt) {
         Objects.requireNonNull(sentAt, "sentAt");
         while (true) {
             List<CompletedSpanRecord> records = collectRecords();
@@ -71,6 +71,10 @@ public final class TraceBatchAssembler {
                     contentBytes,
                     sentAt));
         }
+    }
+
+    public synchronized int pendingRecordCount() {
+        return deferred.size();
     }
 
     private List<CompletedSpanRecord> collectRecords() {

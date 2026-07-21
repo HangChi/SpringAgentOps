@@ -56,9 +56,9 @@
 
 ## Slice 8：生命周期与扩展
 
-- [ ] **T080 RED→GREEN** 实现有界 flush、超时丢弃与幂等 close 测试。需求：FR-ST-013。
-- [ ] **T081 RED→GREEN** 验证自定义 redactor/transport/id generator Bean back-off。需求：FR-ST-014。
-- [ ] **T082 RED→GREEN** 验证配置错误、HTTPS、redirect 与 API Key 泄露。需求：FR-ST-003、SEC-ST-003、004。
+- [x] **T080 RED→GREEN** 实现有界 flush、超时丢弃与幂等 close 测试。需求：FR-ST-013。证据：`ShutdownTimeoutIsBoundedTest` RED 编译失败后 GREEN。
+- [x] **T081 RED→GREEN** 验证自定义 redactor/transport/id generator Bean back-off。需求：FR-ST-014。证据：`CustomBeansBackOffDefaultsTest`、`CompleteAutoConfigurationTest`。
+- [x] **T082 RED→GREEN** 验证配置错误、HTTPS、redirect 与 API Key 泄露。需求：FR-ST-003、SEC-ST-003、004。证据：`StarterPropertiesValidationTest`、`HttpTraceTransportSecurityTest`、`SecretFreeDiagnosticsTest`。
 
 ## Slice 9：兼容、性能与文档
 
