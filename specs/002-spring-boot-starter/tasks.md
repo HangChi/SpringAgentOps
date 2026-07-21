@@ -7,14 +7,14 @@
 ## Phase 0：批准与构建
 
 - [x] **T001** 批准支持线、Maven、多模块边界和公共扩展接口。需求：FR-ST-001、NFR-ST-COMPAT-001。证据：2026-07-21 维护者批准；机器契约校验 PASS。
-- [ ] **T002** 初始化 Maven Wrapper 与 core/spring-ai/starter 三模块，只建立编译和测试入口。依赖：T001。
-- [ ] **T003** 将 001 Schema/fixtures 接入 Java 契约测试。依赖：T002。需求：FR-ST-007。
+- [x] **T002** 初始化 Maven Wrapper 与 core/spring-ai/starter 三模块，只建立编译和测试入口。依赖：T001。
+- [x] **T003** 将 001 Schema/fixtures 接入 Java 契约测试。依赖：T002。需求：FR-ST-007。
 
 ## Slice 1：关闭时零副作用
 
-- [ ] **T010 RED** 编写 `DisabledStarterHasZeroSideEffectsTest`。需求：FR-ST-002、AC-ST-001。
-- [ ] **T011 GREEN** 实现最小自动配置条件与 configuration metadata。依赖：T010。
-- [ ] **T012 REFACTOR** 收口 package/API visibility 并运行 API signature check。
+- [x] **T010 RED** 编写 `DisabledStarterHasZeroSideEffectsTest`。需求：FR-ST-002、AC-ST-001。
+- [x] **T011 GREEN** 实现最小自动配置条件与 configuration metadata。依赖：T010。
+- [x] **T012 REFACTOR** 收口 package/API visibility 并运行 API signature check。
 
 ## Slice 2：MODEL Span
 
