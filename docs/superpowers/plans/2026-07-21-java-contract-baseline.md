@@ -28,6 +28,9 @@
 **Files:**
 - Modify: `pom.xml`
 - Modify: `sdk/spring-agentops-sdk-core/pom.xml`
+- Modify: `specs/001-trace-event-contract/contracts/test-vectors.json`
+- Modify: `tools/contract-validation/validate_contracts.py`
+- Create: `tools/contract-validation/test_validate_contracts.py`
 - Create: `sdk/spring-agentops-sdk-core/src/test/java/io/springagentops/sdk/contract/TracePayloadSchemaCompatibilityTest.java`
 - Create after RED: `sdk/spring-agentops-sdk-core/src/test/java/io/springagentops/sdk/contract/TraceContractFixtures.java`
 
@@ -35,7 +38,7 @@
 - Consumes: `contracts/001/trace.schema.json`, `contracts/001/test-vectors.json`, and `contracts/001/examples/valid-trace-batch.json` from the test classpath.
 - Produces: package-private `TraceContractFixtures` with `load()`, `canonicalFixture()`, `positiveCases()`, `schemaCases()`, `payloadFor(ContractCase)`, and `validate(JsonNode)` for later core contract tests.
 
-- [ ] **Step 1: Add test-only dependency and resource wiring**
+- [x] **Step 1: Add test-only dependency and resource wiring**
 
 Add this property to the root `pom.xml` properties:
 
@@ -85,7 +88,7 @@ Add these sections to `sdk/spring-agentops-sdk-core/pom.xml` after `artifactId`:
 </build>
 ```
 
-- [ ] **Step 2: Verify the test harness resolves without production dependencies**
+- [x] **Step 2: Verify the test harness resolves without production dependencies**
 
 Run:
 
@@ -97,7 +100,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: `BUILD SUCCESS`, zero core tests, and no compile-scope dependency below `spring-agentops-sdk-core`.
 
-- [ ] **Step 3: Write the failing public-behavior contract test**
+- [x] **Step 3: Write the failing public-behavior contract test**
 
 Create `TracePayloadSchemaCompatibilityTest.java`:
 
@@ -152,7 +155,7 @@ final class TracePayloadSchemaCompatibilityTest {
 }
 ```
 
-- [ ] **Step 4: Run the focused test and verify RED**
+- [x] **Step 4: Run the focused test and verify RED**
 
 Run:
 
@@ -163,7 +166,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: test compilation fails because `TraceContractFixtures` does not exist. Dependency or resource resolution failures do not count as RED.
 
-- [ ] **Step 5: Add the minimum fixture adapter and validator**
+- [x] **Step 5: Add the minimum fixture adapter and validator**
 
 Create `TraceContractFixtures.java`:
 
@@ -358,13 +361,26 @@ final class TraceContractFixtures {
 }
 ```
 
-- [ ] **Step 6: Run the focused test and verify GREEN**
+- [x] **Step 6: Run the focused test and verify GREEN**
 
 Run the command from Step 4.
 
 Expected: 18 tests pass: one canonical fixture, one positive dynamic case, and 16 Schema-negative dynamic cases. No semantic cases execute.
 
-- [ ] **Step 7: Verify the runtime dependency boundary**
+- [x] **Step 6a: Repair contract-vector enforcement exposed by the Java RED**
+
+The Java validator proves that `retrieval-requires-retrieval-operation` fails the existing operation-name `const`, not `required`. Update that vector to expect `const` at `/traces/0/spans/0/attributes/gen_ai.operation.name`. Add a Python unit test proving a mismatched expected violation raises `ContractValidationError`, then restore the missing raise in `validate_schema_vectors` and remove the unreachable copy from `validate_positive_vectors`.
+
+Run:
+
+```powershell
+$env:PYTHONPATH='C:\tmp\springagentops-contract-tools'
+python -m unittest discover -s tools\contract-validation -p 'test_*.py' -v
+```
+
+Expected: one regression test passes. The focused Java test from Step 4 must also pass with all 18 cases.
+
+- [x] **Step 7: Verify the runtime dependency boundary**
 
 Run:
 
@@ -375,7 +391,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: no `com.networknt`, Jackson, JUnit, AssertJ, or SLF4J artifact appears as a compile dependency of core.
 
-- [ ] **Step 8: Commit T003**
+- [x] **Step 8: Commit T003**
 
 ```powershell
 git add -- pom.xml sdk/spring-agentops-sdk-core

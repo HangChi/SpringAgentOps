@@ -69,8 +69,8 @@
       "mutations": [
         {"op": "replace", "path": "/traces/0/spans/0/type", "value": "RETRIEVAL"}
       ],
-      "expectedKeyword": "required",
-      "expectedPath": "/traces/0/spans/0/attributes"
+      "expectedKeyword": "const",
+      "expectedPath": "/traces/0/spans/0/attributes/gen_ai.operation.name"
     },
     {
       "name": "unknown-span-core-field",

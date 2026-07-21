@@ -12,4 +12,42 @@
     </parent>
 
     <artifactId>spring-agentops-sdk-core</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <testResources>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/001-trace-event-contract/contracts</directory>
+                <targetPath>contracts/001</targetPath>
+                <includes>
+                    <include>trace.schema.json</include>
+                    <include>test-vectors.json</include>
+                    <include>examples/valid-trace-batch.json</include>
+                </includes>
+            </testResource>
+        </testResources>
+    </build>
 </project>

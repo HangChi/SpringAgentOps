@@ -342,6 +342,11 @@ def validate_schema_vectors(
             observed = sorted(
                 {f"{json_pointer(error.path)} [{error.validator}]" for error in errors}
             )
+            raise ContractValidationError(
+                f"Schema-negative case {case['name']} did not produce "
+                f"{case['expectedPath']} [{case['expectedKeyword']}]. "
+                f"Observed: {observed}"
+            )
 
 
 def validate_positive_vectors(
@@ -365,11 +370,6 @@ def validate_positive_vectors(
             raise ContractValidationError(
                 f"Positive case {case['name']} failed at {first.path} "
                 f"[{first.code}]: {first.message}"
-            )
-            raise ContractValidationError(
-                f"Schema-negative case {case['name']} did not produce "
-                f"{case['expectedPath']} [{case['expectedKeyword']}]. "
-                f"Observed: {observed}"
             )
 
 

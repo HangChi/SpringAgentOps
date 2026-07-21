@@ -18,6 +18,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <json-schema-validator.version>2.0.4</json-schema-validator.version>
         <spring-ai.version>1.1.7</spring-ai.version>
     </properties>
 
