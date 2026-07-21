@@ -19,7 +19,7 @@
 ## Slice 2：MODEL Span
 
 - [x] **T020 RED** 编写 completed ChatModel observation → 一个 schema-valid MODEL Span 的集成测试。需求：FR-ST-004、007。
-- [ ] **T021 GREEN** 实现 core record/serializer 与 ChatModel adapter 最小路径。依赖：T020。
+- [x] **T021 GREEN** 实现 core record/serializer 与 ChatModel adapter 最小路径。依赖：T020。
 - [ ] **T022 REFACTOR** 消除 Spring AI 类型从 core 泄漏，加入缺失可选字段测试。
 
 ## Slice 3：TOOL 与错误隔离
