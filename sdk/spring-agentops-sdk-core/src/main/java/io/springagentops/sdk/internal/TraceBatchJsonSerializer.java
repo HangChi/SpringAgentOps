@@ -1,6 +1,9 @@
 package io.springagentops.sdk.internal;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -24,16 +27,26 @@ public final class TraceBatchJsonSerializer {
             Instant sentAt,
             ResourceIdentity resource,
             CompletedSpanRecord record) {
+        return serialize(sentAt, resource, List.of(record));
+    }
+
+    public byte[] serialize(
+            Instant sentAt,
+            ResourceIdentity resource,
+            List<CompletedSpanRecord> records) {
         Objects.requireNonNull(sentAt, "sentAt");
         Objects.requireNonNull(resource, "resource");
-        Objects.requireNonNull(record, "record");
+        records = List.copyOf(records);
+        if (records.isEmpty()) {
+            throw new IllegalArgumentException("records must not be empty");
+        }
 
         ObjectNode batch = JSON.createObjectNode();
         batch.put("schemaVersion", "1.0.0");
         batch.put("sentAt", sentAt.toString());
         batch.set("source", source());
         batch.set("resource", resource(resource));
-        batch.set("traces", traces(record));
+        batch.set("traces", traces(records));
 
         try {
             return JSON.writeValueAsBytes(batch);
@@ -58,17 +71,52 @@ public final class TraceBatchJsonSerializer {
         return resource;
     }
 
-    private static ArrayNode traces(CompletedSpanRecord record) {
+    private static ArrayNode traces(List<CompletedSpanRecord> records) {
+        Map<String, List<CompletedSpanRecord>> byTrace = new LinkedHashMap<>();
+        for (CompletedSpanRecord record : records) {
+            byTrace.computeIfAbsent(record.traceId(), ignored -> new java.util.ArrayList<>())
+                    .add(record);
+        }
+        ArrayNode traces = JSON.createArrayNode();
+        byTrace.values().forEach(traceRecords -> traces.add(trace(traceRecords)));
+        return traces;
+    }
+
+    private static ObjectNode trace(List<CompletedSpanRecord> records) {
+        CompletedSpanRecord first = records.getFirst();
         ObjectNode trace = JSON.createObjectNode();
-        trace.put("traceId", record.traceId());
-        trace.put("rootSpanId", record.spanId());
-        trace.put("startedAt", record.startedAt().toString());
-        trace.put("endedAt", record.endedAt().toString());
-        trace.set("status", status(record.status()));
-        trace.put("completion", "COMPLETE");
+        trace.put("traceId", first.traceId());
+        records.stream()
+                .filter(record -> record.parentSpanId() == null)
+                .findFirst()
+                .ifPresent(root -> trace.put("rootSpanId", root.spanId()));
+        Instant startedAt = records.stream()
+                .map(CompletedSpanRecord::startedAt)
+                .min(Instant::compareTo)
+                .orElseThrow();
+        Instant endedAt = records.stream()
+                .map(CompletedSpanRecord::endedAt)
+                .max(Instant::compareTo)
+                .orElseThrow();
+        trace.put("startedAt", startedAt.toString());
+        trace.put("endedAt", endedAt.toString());
+        trace.set("status", status(traceStatus(records)));
+        trace.put("completion", trace.has("rootSpanId") ? "COMPLETE" : "IN_PROGRESS");
         trace.set("attributes", JSON.createObjectNode());
-        trace.set("spans", JSON.createArrayNode().add(span(record)));
-        return JSON.createArrayNode().add(trace);
+        ArrayNode spans = JSON.createArrayNode();
+        records.forEach(record -> spans.add(span(record)));
+        trace.set("spans", spans);
+        return trace;
+    }
+
+    private static String traceStatus(List<CompletedSpanRecord> records) {
+        if (records.stream().anyMatch(record -> "ERROR".equals(record.status()))) {
+            return "ERROR";
+        }
+        if (records.stream().allMatch(record -> "OK".equals(record.status()))) {
+            return "OK";
+        }
+        return "UNSET";
     }
 
     private static ObjectNode span(CompletedSpanRecord record) {

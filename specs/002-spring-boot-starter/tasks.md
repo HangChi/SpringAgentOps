@@ -43,10 +43,10 @@
 
 ## Slice 6：Batch、HTTP 与重试
 
-- [ ] **T060 RED** 编写按 Resource/Trace 组批并满足 001 上限的契约测试。需求：FR-ST-010。
-- [ ] **T061 GREEN** 实现 batch assembler、固定 serialization bytes 与 worker。依赖：T060。
-- [ ] **T062 RED→GREEN** 编写/实现 GZIP 与相同 payload/Key 的 503、429、I/O 重试。需求：FR-ST-011。
-- [ ] **T063 RED→GREEN** 验证 207 和 400/401/409/413/415/500 为终态。需求：FR-ST-011。
+- [x] **T060 RED** 编写按 Resource/Trace 组批并满足 001 上限的契约测试。需求：FR-ST-010。证据：`TraceBatchAssemblerContractTest` RED 编译失败。
+- [x] **T061 GREEN** 实现 batch assembler、固定 serialization bytes 与 worker。依赖：T060。证据：`TraceBatchAssemblerContractTest` GREEN。
+- [x] **T062 RED→GREEN** 编写/实现 GZIP 与相同 payload/Key 的 503、429、I/O 重试。需求：FR-ST-011。证据：`BatchRetryKeepsBytesAndKeyTest`。
+- [x] **T063 RED→GREEN** 验证 207 和 400/401/409/413/415/500 为终态。需求：FR-ST-011。证据：`BatchTerminalResponseTest`。
 
 ## Slice 7：Trace Context
 
