@@ -577,7 +577,7 @@ git commit -m "Lock Starter bootstrap API signature"
 - Consumes: both committed task slices.
 - Produces: fresh evidence that Maven and canonical Python contract gates agree.
 
-- [ ] **Step 1: Run the full Maven reactor**
+- [x] **Step 1: Run the full Maven reactor**
 
 ```powershell
 $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
@@ -586,7 +586,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: all five reactor projects succeed; 21 tests pass in total: 18 core contract cases and 3 Starter tests.
 
-- [ ] **Step 2: Run the canonical Python contract suite**
+- [x] **Step 2: Run the canonical Python contract suite**
 
 ```powershell
 $env:PYTHONPATH='C:\tmp\springagentops-contract-tools'
@@ -595,7 +595,7 @@ python .\tools\contract-validation\validate_contracts.py
 
 Expected: every validation line reports `PASS`, including 16 Schema-negative vectors, 9 semantic-negative vectors, Starter contracts, workflow, serialized artifacts, and local Markdown links.
 
-- [ ] **Step 3: Verify the committed diff and clean tree**
+- [x] **Step 3: Verify the committed diff and clean tree**
 
 ```powershell
 git diff --check e7babfc..HEAD
