@@ -28,5 +28,22 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <testResources>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/002-spring-boot-starter/contracts</directory>
+                <targetPath>contracts/002</targetPath>
+                <includes>
+                    <include>public-api.json</include>
+                </includes>
+            </testResource>
+        </testResources>
+    </build>
 </project>

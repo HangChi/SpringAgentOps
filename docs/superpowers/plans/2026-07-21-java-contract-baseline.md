@@ -411,7 +411,7 @@ git commit -m "Validate trace schema fixtures in Java"
 - Consumes: `contracts/002/public-api.json` from the test classpath and compiled production classes rooted at the code source of `SpringAgentOpsAutoConfiguration`.
 - Produces: a bootstrap API signature gate that rejects a renamed/non-public auto-configuration class or an unapproved public Starter top-level class.
 
-- [ ] **Step 1: Write the failing API signature test**
+- [x] **Step 1: Write the failing API signature test**
 
 Create `PublicApiSignatureTest.java`:
 
@@ -475,7 +475,7 @@ final class PublicApiSignatureTest {
 }
 ```
 
-- [ ] **Step 2: Run the focused test and verify RED**
+- [x] **Step 2: Run the focused test and verify RED**
 
 Run:
 
@@ -486,9 +486,9 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: test compilation fails because `PublicApiSnapshot` does not exist. The existing disabled Starter test must not be changed.
 
-- [ ] **Step 3: Wire the approved snapshot as a test resource**
+- [x] **Step 3: Wire the approved snapshot as a test resource**
 
-Add this build section to `sdk/spring-agentops-spring-boot-starter/pom.xml` after dependencies:
+Boot 3.5's Starter test dependency graph does not include Jackson Databind. Add an explicit test-scoped `com.fasterxml.jackson.core:jackson-databind` dependency (version managed by the Boot BOM), then add this build section to `sdk/spring-agentops-spring-boot-starter/pom.xml` after dependencies:
 
 ```xml
 <build>
@@ -504,7 +504,7 @@ Add this build section to `sdk/spring-agentops-spring-boot-starter/pom.xml` afte
 </build>
 ```
 
-- [ ] **Step 4: Add the minimum snapshot reader**
+- [x] **Step 4: Add the minimum snapshot reader**
 
 Create `PublicApiSnapshot.java`:
 
@@ -542,13 +542,13 @@ record PublicApiSnapshot(String autoConfigurationClass) {
 }
 ```
 
-- [ ] **Step 5: Run the focused test and verify GREEN**
+- [x] **Step 5: Run the focused test and verify GREEN**
 
 Run the command from Step 2.
 
 Expected: two API signature tests pass; the current public production top-level set contains only `SpringAgentOpsAutoConfiguration`.
 
-- [ ] **Step 6: Run the complete Starter regression tests**
+- [x] **Step 6: Run the complete Starter regression tests**
 
 Run:
 
@@ -559,7 +559,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: three tests pass: the existing disabled Starter behavior and two API signature checks.
 
-- [ ] **Step 7: Commit T012**
+- [x] **Step 7: Commit T012**
 
 ```powershell
 git add -- sdk/spring-agentops-spring-boot-starter
