@@ -1,0 +1,17 @@
+{
+  "hints": [
+    {
+      "name": "springagentops.export.queue.full-policy",
+      "values": [
+        {
+          "value": "DROP_OLDEST",
+          "description": "Discard the oldest queued span and enqueue the current span."
+        },
+        {
+          "value": "DROP_NEWEST",
+          "description": "Keep the queued spans and discard the current span."
+        }
+      ]
+    }
+  ]
+}

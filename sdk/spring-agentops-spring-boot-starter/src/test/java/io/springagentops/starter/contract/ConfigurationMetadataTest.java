@@ -57,6 +57,38 @@ final class ConfigurationMetadataTest {
         }
     }
 
+    @Test
+    void exposesQueueCapacityAndFullPolicyDefaults() throws Exception {
+        URL metadata = getClass().getClassLoader()
+                .getResource("META-INF/spring-configuration-metadata.json");
+
+        assertThat(metadata).isNotNull();
+        try (InputStream input = metadata.openStream()) {
+            JsonNode root = JSON.readTree(input);
+            JsonNode capacity = property(
+                    root, "springagentops.export.queue.capacity");
+            JsonNode policy = property(
+                    root, "springagentops.export.queue.full-policy");
+
+            assertThat(capacity).isNotNull();
+            assertThat(capacity.path("type").asText()).isEqualTo("java.lang.Integer");
+            assertThat(capacity.path("defaultValue").asInt()).isEqualTo(8192);
+            assertThat(capacity.path("description").asText()).isNotBlank();
+
+            assertThat(policy).isNotNull();
+            assertThat(policy.path("type").asText())
+                    .isEqualTo("io.springagentops.sdk.internal.QueueFullPolicy");
+            assertThat(policy.path("defaultValue").asText()).isEqualTo("drop-oldest");
+            assertThat(policy.path("description").asText()).isNotBlank();
+
+            JsonNode policyHints = hints(
+                    root, "springagentops.export.queue.full-policy");
+            assertThat(policyHints).isNotNull();
+            assertThat(policyHints.path("values").findValuesAsText("value"))
+                    .containsExactly("DROP_OLDEST", "DROP_NEWEST");
+        }
+    }
+
     private static void assertDocumentedList(JsonNode metadata, String name) {
         JsonNode configured = property(metadata, name);
         assertThat(configured).as(name).isNotNull();
@@ -68,6 +100,15 @@ final class ConfigurationMetadataTest {
         for (JsonNode property : metadata.path("properties")) {
             if (name.equals(property.path("name").asText())) {
                 return property;
+            }
+        }
+        return null;
+    }
+
+    private static JsonNode hints(JsonNode metadata, String name) {
+        for (JsonNode hints : metadata.path("hints")) {
+            if (name.equals(hints.path("name").asText())) {
+                return hints;
             }
         }
         return null;

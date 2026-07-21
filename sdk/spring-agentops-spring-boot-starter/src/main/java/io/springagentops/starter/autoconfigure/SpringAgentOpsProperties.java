@@ -2,6 +2,7 @@ package io.springagentops.starter.autoconfigure;
 
 import java.util.List;
 
+import io.springagentops.sdk.internal.QueueFullPolicy;
 import io.springagentops.sdk.internal.RedactionRules;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -12,6 +13,8 @@ class SpringAgentOpsProperties {
      * Whether SpringAgentOps telemetry collection and export are enabled.
      */
     private boolean enabled;
+
+    private final Export export = new Export();
 
     private final Capture capture = new Capture();
 
@@ -25,6 +28,48 @@ class SpringAgentOpsProperties {
 
     public Capture getCapture() {
         return capture;
+    }
+
+    public Export getExport() {
+        return export;
+    }
+
+    static final class Export {
+
+        private final Queue queue = new Queue();
+
+        public Queue getQueue() {
+            return queue;
+        }
+    }
+
+    static final class Queue {
+
+        /**
+         * Maximum completed spans held in memory; fixed after startup.
+         */
+        private int capacity = 8192;
+
+        /**
+         * Which completed span is discarded when the queue is full.
+         */
+        private QueueFullPolicy fullPolicy = QueueFullPolicy.DROP_OLDEST;
+
+        public int getCapacity() {
+            return capacity;
+        }
+
+        public void setCapacity(int capacity) {
+            this.capacity = capacity;
+        }
+
+        public QueueFullPolicy getFullPolicy() {
+            return fullPolicy;
+        }
+
+        public void setFullPolicy(QueueFullPolicy fullPolicy) {
+            this.fullPolicy = fullPolicy;
+        }
     }
 
     static final class Capture {

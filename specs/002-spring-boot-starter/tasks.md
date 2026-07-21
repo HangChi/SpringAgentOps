@@ -37,9 +37,9 @@
 
 ## Slice 5：有界队列
 
-- [ ] **T050 RED** 编写容量 2 的 DROP_OLDEST、DROP_NEWEST 与 CLOSED 行为测试。需求：FR-ST-008、009。
-- [ ] **T051 GREEN** 实现有界非阻塞 queue 和固定标签指标。依赖：T050。
-- [ ] **T052 REFACTOR** 并发/竞态/property test，验证 size 不变量和无高基数标签。
+- [x] **T050 RED** 编写容量 2 的 DROP_OLDEST、DROP_NEWEST 与 CLOSED 行为测试。需求：FR-ST-008、009。
+- [x] **T051 GREEN** 实现有界非阻塞 queue 和固定标签指标。依赖：T050。
+- [x] **T052 REFACTOR** 并发/竞态/property test，验证 size 不变量和无高基数标签。
 
 ## Slice 6：Batch、HTTP 与重试
 
