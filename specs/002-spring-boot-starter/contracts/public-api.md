@@ -1,6 +1,6 @@
 # Spring Boot Starter 公共 API 契约
 
-- API version：`1.0.0-draft`
+- API version：`1.0.0`
 - Package root：`io.springagentops.sdk`
 
 ## 稳定扩展接口

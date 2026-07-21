@@ -1,7 +1,7 @@
 # Spring Boot Starter Runtime Model
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Draft
+- 状态：Accepted
 - 模型层级：宿主进程内瞬时模型，不是数据库设计
 
 ## 1. 对象关系

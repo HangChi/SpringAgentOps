@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "targetSchemaVersion": "1.0.0",
+  "mappings": [
+    {"source": "ChatModel", "spanType": "MODEL", "requiredAttributes": ["gen_ai.operation.name", "gen_ai.request.model"]},
+    {"source": "ToolCalling", "spanType": "TOOL", "requiredAttributes": ["gen_ai.operation.name", "gen_ai.tool.name"], "constants": {"gen_ai.operation.name": "execute_tool"}},
+    {"source": "ChatClient", "spanType": "AGENT", "optional": true, "requiredAttributes": []}
+  ],
+  "contentSources": ["prompt", "completion", "tool.arguments", "tool.result"],
+  "contentPolicy": {"defaultState": "NOT_CAPTURED", "attributeBypassForbidden": true},
+  "exportOnlyEndedSpans": true
+}

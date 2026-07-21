@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/schemas/starter/configuration/1.0.0/schema.json",
+  "title": "SpringAgentOps Starter Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["springagentops"],
+  "properties": {
+    "springagentops": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean", "default": false},
+        "endpoint": {"type": "string", "format": "uri"},
+        "api-key": {"type": "string", "minLength": 16, "maxLength": 512, "writeOnly": true},
+        "environment": {"type": "string", "minLength": 1, "maxLength": 255},
+        "service-name": {"type": "string", "minLength": 1, "maxLength": 255},
+        "shutdown-timeout": {"type": "string", "default": "2s", "pattern": "^[0-9]+(?:ms|s)$"},
+        "export": {"$ref": "#/$defs/export"},
+        "capture": {"$ref": "#/$defs/capture"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": true}}, "required": ["enabled"]},
+          "then": {"required": ["endpoint", "api-key", "environment"]}
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interval": {"type": "string", "default": "5s", "pattern": "^[0-9]+(?:ms|s|m)$"},
+        "gzip": {"type": "boolean", "default": true},
+        "batch": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max-traces": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50},
+            "max-spans": {"type": "integer", "minimum": 1, "maximum": 5000, "default": 512}
+          }
+        },
+        "queue": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capacity": {"type": "integer", "minimum": 1, "maximum": 1000000, "default": 8192},
+            "full-policy": {"type": "string", "enum": ["DROP_OLDEST", "DROP_NEWEST"], "default": "DROP_OLDEST"}
+          }
+        },
+        "retry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max-attempts": {"type": "integer", "minimum": 1, "maximum": 10, "default": 3},
+            "initial-backoff": {"type": "string", "default": "500ms", "pattern": "^[0-9]+(?:ms|s|m)$"},
+            "max-backoff": {"type": "string", "default": "5s", "pattern": "^[0-9]+(?:ms|s|m)$"},
+            "jitter": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.2}
+          }
+        }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "content": {"type": "boolean", "default": false},
+        "redaction": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fixed-field-names": {"$ref": "#/$defs/stringList"},
+            "json-path": {"$ref": "#/$defs/stringList"},
+            "header-names": {"$ref": "#/$defs/stringList"},
+            "query-parameter-names": {"$ref": "#/$defs/stringList"},
+            "regex": {"$ref": "#/$defs/stringList"}
+          }
+        }
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1024}
+    }
+  }
+}

@@ -562,9 +562,64 @@ def validate_serialized_artifacts(paths: Iterable[Path]) -> int:
     return checked
 
 
+def validate_starter_contracts(starter_contracts_dir: Path) -> None:
+    configuration = json.loads(
+        (starter_contracts_dir / "configuration.schema.json").read_text(encoding="utf-8")
+    )
+    Draft202012Validator.check_schema(configuration)
+    starter_properties = configuration["properties"]["springagentops"]["properties"]
+    if starter_properties["enabled"].get("default") is not False:
+        raise ContractValidationError("Starter must be disabled by default")
+    api_key = starter_properties["api-key"]
+    if api_key.get("writeOnly") is not True or "default" in api_key:
+        raise ContractValidationError("Starter API key must be write-only with no default")
+
+    public_api = json.loads(
+        (starter_contracts_dir / "public-api.json").read_text(encoding="utf-8")
+    )
+    expected_interfaces = {"ContentRedactor", "TraceTransport", "TelemetryIdGenerator"}
+    actual_interfaces = {item["name"] for item in public_api["interfaces"]}
+    if actual_interfaces != expected_interfaces:
+        raise ContractValidationError("Starter public API snapshot does not match approved interfaces")
+    serialized_api = json.dumps(public_api, separators=(",", ":"))
+    if "org.springframework.ai." in serialized_api.replace(
+        '"forbiddenPublicTypePrefixes":["org.springframework.ai."]', ""
+    ):
+        raise ContractValidationError("Starter public API must not expose Spring AI types")
+
+    compatibility = json.loads(
+        (starter_contracts_dir / "compatibility-matrix.json").read_text(encoding="utf-8")
+    )
+    if compatibility["java"]["minimum"] != 21:
+        raise ContractValidationError("Starter compatibility floor must be Java 21")
+    if compatibility["springBoot"]["range"] != "[3.5.0,3.6.0)":
+        raise ContractValidationError("Starter Spring Boot line must be 3.5.x")
+    if compatibility["springAi"]["range"] != "[1.1.0,1.2.0)":
+        raise ContractValidationError("Starter Spring AI line must be 1.1.x")
+    if compatibility["build"] != {"tool": "Maven Wrapper", "javaRelease": 21}:
+        raise ContractValidationError("Starter build contract must use Maven Wrapper and Java 21")
+
+    mapping = json.loads(
+        (starter_contracts_dir / "observation-mapping.json").read_text(encoding="utf-8")
+    )
+    mappings_by_source = {item["source"]: item for item in mapping["mappings"]}
+    if mappings_by_source["ChatModel"]["spanType"] != "MODEL":
+        raise ContractValidationError("ChatModel observations must map to MODEL spans")
+    if mappings_by_source["ToolCalling"]["spanType"] != "TOOL":
+        raise ContractValidationError("Tool Calling observations must map to TOOL spans")
+    if mapping["contentPolicy"] != {
+        "defaultState": "NOT_CAPTURED",
+        "attributeBypassForbidden": True,
+    }:
+        raise ContractValidationError("Starter content must default to NOT_CAPTURED without bypass")
+    if mapping.get("exportOnlyEndedSpans") is not True:
+        raise ContractValidationError("Starter may only export ended spans")
+
+
 def run() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     feature_dir = repo_root / "specs" / "001-trace-event-contract"
+    starter_feature_dir = repo_root / "specs" / "002-spring-boot-starter"
     contracts_dir = feature_dir / "contracts"
     examples_dir = contracts_dir / "examples"
 
@@ -580,9 +635,10 @@ def run() -> None:
     validate_schema_vectors(base_request, validator, vectors["schemaCases"])
     validate_semantic_vectors(base_request, validator, vectors["semanticCases"])
     validate_openapi_contract(contracts_dir / "ingestion.openapi.yaml", contracts_dir)
+    validate_starter_contracts(starter_feature_dir / "contracts")
     validate_ci_workflow(repo_root / ".github" / "workflows" / "contracts.yml")
     serialized_artifacts = validate_serialized_artifacts(
-        [feature_dir, repo_root / ".github" / "workflows"]
+        [feature_dir, starter_feature_dir, repo_root / ".github" / "workflows"]
     )
     local_links = validate_markdown_links(repo_root)
 
@@ -593,6 +649,7 @@ def run() -> None:
     print(f"PASS  Semantic-negative vectors: {len(vectors['semanticCases'])}")
     print("PASS  OpenAPI 3.1.1 specification and external request schema")
     print("PASS  Accepted, partial, and idempotency response fixtures")
+    print("PASS  Starter configuration, API, compatibility, and mapping contracts")
     print("PASS  GitHub Actions contract workflow")
     print(f"PASS  JSON/YAML parse: {serialized_artifacts}")
     print(f"PASS  Local Markdown links: {local_links}")

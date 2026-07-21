@@ -1,7 +1,7 @@
 # Spring Boot Starter 追踪矩阵
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Draft
+- 状态：Accepted / Implementation Ready
 - 更新日期：2026-07-21
 
 | Requirement | Contract / design | Tasks | Planned test |
@@ -27,4 +27,4 @@
 
 ## 验收覆盖
 
-AC-ST-001–012 均已映射到至少一个任务和公开行为测试；当前为 Planned，只有实现后测试通过才能更新为 Verified。
+AC-ST-001–012 均已映射到至少一个任务和公开行为测试；实现状态仍为 Planned，只有逐个观察 RED 并达到 GREEN 后才能更新为 Verified。配置、公共 API、兼容矩阵和 Observation 映射机器契约已于 2026-07-21 验证通过。

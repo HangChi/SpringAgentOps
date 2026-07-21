@@ -1,8 +1,8 @@
 # Spring Boot Starter 技术计划
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Draft
-- 前置：`spec.md` 与 `clarification.md` 获批
+- 状态：Accepted
+- 前置：`spec.md` 与 `clarification.md` 已获批
 - 实现范围：Java SDK core、Spring AI adapter、Spring Boot Starter、测试与示例
 
 ## 1. 技术背景

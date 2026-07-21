@@ -1,7 +1,7 @@
 # Spring Boot Starter 澄清记录
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Proposed
+- 状态：Accepted
 - 更新日期：2026-07-21
 
 ## 已形成结论
@@ -69,7 +69,7 @@
 - [Spring Boot custom auto-configuration](https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html)
 - [001 Trace Event Contract](../001-trace-event-contract/spec.md)
 
-## 批准前检查
+## 批准记录
 
-- 维护者需确认 Java/Spring Boot/Spring AI 支持线与 Maven 选择。
+- 维护者已于 2026-07-21 确认 Java 21、Spring Boot 3.5.x、Spring AI 1.1.x、Maven Wrapper 与三模块边界。
 - 若要求磁盘队列、动态密钥刷新、Spring AI 2.x 或额外框架适配，必须扩展范围并重新评审安全、兼容与任务计划。

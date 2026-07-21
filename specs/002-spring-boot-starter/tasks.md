@@ -1,12 +1,12 @@
 # Spring Boot Starter 任务分解
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Draft
+- 状态：Implementation Ready
 - 规则：每个实现任务与一个先失败的公开行为测试组成纵向 TDD 切片
 
 ## Phase 0：批准与构建
 
-- [ ] **T001** 批准支持线、Maven、多模块边界和公共扩展接口。需求：FR-ST-001、NFR-ST-COMPAT-001。
+- [x] **T001** 批准支持线、Maven、多模块边界和公共扩展接口。需求：FR-ST-001、NFR-ST-COMPAT-001。证据：2026-07-21 维护者批准；机器契约校验 PASS。
 - [ ] **T002** 初始化 Maven Wrapper 与 core/spring-ai/starter 三模块，只建立编译和测试入口。依赖：T001。
 - [ ] **T003** 将 001 Schema/fixtures 接入 Java 契约测试。依赖：T002。需求：FR-ST-007。
 

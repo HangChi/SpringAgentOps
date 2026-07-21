@@ -1,7 +1,7 @@
 # Spring Boot Starter Quick Start（规格预览）
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Draft
+- 状态：Accepted（Artifact 尚未发布）
 - 说明：公共配置预览；Artifact 尚未发布
 
 ## 1. 添加依赖

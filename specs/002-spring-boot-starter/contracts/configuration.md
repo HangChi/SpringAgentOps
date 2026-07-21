@@ -1,7 +1,7 @@
 # Spring Boot Starter 配置契约
 
 - Prefix：`springagentops`
-- 版本：`1.0.0-draft`
+- 版本：`1.0.0`
 - 兼容规则：同一主版本只新增可选 key；删除、重命名、默认值语义改变需要主版本
 
 | Property | Type | Default | Validation / semantics |

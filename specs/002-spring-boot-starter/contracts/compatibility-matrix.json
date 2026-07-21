@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "java": {"minimum": 21, "ci": [21]},
+  "springBoot": {
+    "range": "[3.5.0,3.6.0)",
+    "ci": ["3.5.14"]
+  },
+  "springAi": {
+    "range": "[1.1.0,1.2.0)",
+    "ci": ["1.1.0", "1.1.7"],
+    "excluded": ["2.x milestone"]
+  },
+  "build": {"tool": "Maven Wrapper", "javaRelease": 21}
+}

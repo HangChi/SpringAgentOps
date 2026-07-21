@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "packageRoot": "io.springagentops.sdk",
+  "interfaces": [
+    {
+      "name": "ContentRedactor",
+      "methods": ["RedactionResult redact(ContentCandidate candidate)"]
+    },
+    {
+      "name": "TraceTransport",
+      "methods": ["TransportResult send(ExportRequest request) throws TransportException"]
+    },
+    {
+      "name": "TelemetryIdGenerator",
+      "methods": ["String newTraceId()", "String newSpanId()", "String newIdempotencyKey()"]
+    }
+  ],
+  "forbiddenPublicTypePrefixes": ["org.springframework.ai."],
+  "autoConfigurationClass": "io.springagentops.starter.autoconfigure.SpringAgentOpsAutoConfiguration"
+}

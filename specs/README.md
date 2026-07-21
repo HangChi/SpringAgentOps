@@ -3,7 +3,7 @@
 | ID | Feature | Status |
 |---|---|---|
 | 001 | [Trace Event Contract](001-trace-event-contract/spec.md) | Accepted / Contract Ready |
-| 002 | [Spring Boot Starter](002-spring-boot-starter/spec.md) | Draft |
+| 002 | [Spring Boot Starter](002-spring-boot-starter/spec.md) | Accepted / Implementation Ready |
 | 003 | [Trace Ingestion](003-trace-ingestion/spec.md) | Draft |
 | 004 | [Trace Storage](004-trace-storage/spec.md) | Draft |
 | 005 | [Trace Query API](005-trace-query-api/spec.md) | Draft |
