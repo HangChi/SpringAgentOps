@@ -1,0 +1,423 @@
+openapi: 3.1.1
+info:
+  title: SpringAgentOps Dataset Management API
+  version: 0.1.0
+  description: Project-scoped Dataset, immutable Version, and atomic JSONL import/export API.
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/projects/{projectId}/datasets:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listDatasets
+      parameters:
+        - name: includeArchived
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Dataset list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createDataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDataset'
+      responses:
+        '201':
+          description: Dataset created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dataset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/datasets/{datasetId}:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+    get:
+      operationId: getDataset
+      responses:
+        '200':
+          description: Dataset detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dataset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateDataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDataset'
+      responses:
+        '200':
+          description: Dataset updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dataset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+    post:
+      operationId: archiveDataset
+      responses:
+        '200':
+          description: Dataset archived; historical versions remain readable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dataset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/copy:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+    post:
+      operationId: copyDataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CopyDataset'
+      responses:
+        '201':
+          description: Dataset copied from a published source snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dataset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/versions:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+    get:
+      operationId: listDatasetVersions
+      responses:
+        '200':
+          description: Monotonically ordered Dataset versions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/versions/import:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    post:
+      operationId: importDatasetVersion
+      description: Validates every physical line before atomically creating one Draft Version.
+      requestBody:
+        required: true
+        content:
+          application/x-ndjson;version=1:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Draft Version created, or the identical idempotent result replayed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '400':
+          $ref: '#/components/responses/InvalidJsonl'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedVersion'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/versions/{versionNumber}/cases:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+      - $ref: '#/components/parameters/VersionNumber'
+    put:
+      operationId: replaceDraftDatasetCases
+      description: Atomically replaces cases only while the Version is Draft and unreferenced.
+      requestBody:
+        required: true
+        content:
+          application/x-ndjson;version=1:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Draft replaced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '400':
+          $ref: '#/components/responses/InvalidJsonl'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedVersion'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/versions/{versionNumber}/publish:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+      - $ref: '#/components/parameters/VersionNumber'
+    post:
+      operationId: publishDatasetVersion
+      responses:
+        '200':
+          description: Immutable published Version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/projects/{projectId}/datasets/{datasetId}/versions/{versionNumber}/export:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/DatasetId'
+      - $ref: '#/components/parameters/VersionNumber'
+    get:
+      operationId: exportDatasetVersion
+      responses:
+        '200':
+          description: Stable case-id-sorted UTF-8 JSONL
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+          content:
+            application/x-ndjson;version=1:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        maxLength: 128
+    DatasetId:
+      name: datasetId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    VersionNumber:
+      name: versionNumber
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    NotFound:
+      description: Missing or unauthorized resource; both use the same response
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Immutable, referenced, archived, or idempotency conflict
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidJsonl:
+      description: Bounded line-level validation report; no Version or Test Case is committed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedVersion:
+      description: JSONL media type must declare version=1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    CreateDataset:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        description:
+          type: [string, 'null']
+          maxLength: 4000
+    UpdateDataset:
+      $ref: '#/components/schemas/CreateDataset'
+    CopyDataset:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        description:
+          type: [string, 'null']
+          maxLength: 4000
+        sourceVersion:
+          type: [integer, 'null']
+          minimum: 1
+    Dataset:
+      type: object
+      additionalProperties: false
+      required: [id, projectId, name, status, latestVersion, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [ACTIVE, ARCHIVED]
+        latestVersion:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DatasetList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dataset'
+    Version:
+      type: object
+      additionalProperties: false
+      required: [id, datasetId, number, state, caseCount, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        datasetId:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        state:
+          type: string
+          enum: [DRAFT, PUBLISHED]
+        caseCount:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: [string, 'null']
+          format: date-time
+    VersionList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Version'
+    LineError:
+      type: object
+      additionalProperties: false
+      required: [line, path, code, message]
+      properties:
+        line:
+          type: integer
+          minimum: 0
+        path:
+          type: string
+        code:
+          type: string
+          enum: [INVALID_JSON, REQUIRED, TYPE, LIMIT, DUPLICATE_ID, UNSUPPORTED_VERSION, UNKNOWN_FIELD]
+        message:
+          type: string
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, status, code, message, errors, totalErrors]
+      properties:
+        type:
+          type: string
+          format: uri
+        status:
+          type: integer
+        code:
+          type: string
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineError'
+        totalErrors:
+          type: integer
+          minimum: 0

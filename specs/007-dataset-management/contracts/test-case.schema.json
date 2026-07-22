@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/contracts/007/test-case.schema.json",
+  "title": "Dataset JSONL Test Case v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "input"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "input": {},
+    "expectedOutput": {},
+    "metadata": {
+      "type": "object",
+      "default": {}
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

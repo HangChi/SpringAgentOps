@@ -1,7 +1,7 @@
 # Feature Specification：Dataset Management
 
 - Feature ID：`007-dataset-management`
-- 状态：Draft
+- 状态：Implemented / Merge Ready
 - 日期：2026-07-21
 - 依赖：Project authorization、audit port
 

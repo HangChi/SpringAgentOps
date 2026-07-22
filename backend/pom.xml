@@ -86,6 +86,14 @@
                     <include>trace-query.openapi.yaml</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/007-dataset-management/contracts</directory>
+                <targetPath>contracts/007</targetPath>
+                <includes>
+                    <include>dataset.openapi.yaml</include>
+                    <include>test-case.schema.json</include>
+                </includes>
+            </resource>
         </resources>
         <testResources>
             <testResource>
@@ -95,6 +103,10 @@
             <testResource>
                 <directory>${maven.multiModuleProjectDirectory}/specs/005-trace-query-api/contracts</directory>
                 <targetPath>contracts/005</targetPath>
+            </testResource>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/007-dataset-management/contracts</directory>
+                <targetPath>contracts/007</targetPath>
             </testResource>
         </testResources>
         <plugins>
@@ -116,6 +128,34 @@
                             <apiPackage>io.springagentops.generated.tracequery.api</apiPackage>
                             <modelPackage>io.springagentops.generated.tracequery.model</modelPackage>
                             <invokerPackage>io.springagentops.generated.tracequery.client</invokerPackage>
+                            <addCompileSourceRoot>false</addCompileSourceRoot>
+                            <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <skipValidateSpec>false</skipValidateSpec>
+                            <configOptions>
+                                <library>native</library>
+                                <dateLibrary>java8</dateLibrary>
+                                <sourceFolder>src/main/java</sourceFolder>
+                                <useJakartaEe>true</useJakartaEe>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-dataset-test-client</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${maven.multiModuleProjectDirectory}/specs/007-dataset-management/contracts/dataset.openapi.yaml</inputSpec>
+                            <generatorName>java</generatorName>
+                            <output>${project.build.directory}/generated-test-sources/dataset-client</output>
+                            <apiPackage>io.springagentops.generated.dataset.api</apiPackage>
+                            <modelPackage>io.springagentops.generated.dataset.model</modelPackage>
+                            <invokerPackage>io.springagentops.generated.dataset.client</invokerPackage>
                             <addCompileSourceRoot>false</addCompileSourceRoot>
                             <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
                             <generateApiTests>false</generateApiTests>

@@ -3,7 +3,7 @@
 面向 Spring AI 开发者、GitHub 开源项目维护者和企业 AI 团队的开源 Agent 可观测、评测与回归检查平台。
 
 > [!IMPORTANT]
-> 项目仍处于纵向切片开发阶段。Trace Ingestion、MySQL Trace Storage 与 Trace Query API 已有可验证的后端实现；查询入口在宿主应用未提供 `ProjectAccessAuthorizer` 时默认拒绝全部访问，尚不是完整生产发行版。
+> 项目仍处于纵向切片开发阶段。Trace Ingestion、MySQL Trace Storage、Trace Query API 与 Dataset Management 已有可验证的后端实现；查询和 Dataset 入口在宿主应用未提供对应 Project authorizer 时默认拒绝全部访问，尚不是完整生产发行版。
 
 SpringAgentOps 不创建新的 Agent 编排框架。它关注 Agent 上线后的工程问题：还原执行链路、定位失败、重复评测、比较版本，并在 Pull Request 合并前识别质量、延迟、成本和安全回归。
 
@@ -68,6 +68,7 @@ Spring AI Demo
 - [004 Trace Storage](specs/004-trace-storage/spec.md)：MySQL 写模型、ContentStore、Outbox 与保留清理
 - [005 Trace Query API](specs/005-trace-query-api/spec.md)：Project-scoped 列表、详情、按需 Content 与 OpenAPI 3.1.1
 - [006 React Trace Console](specs/006-react-trace-console/spec.md)：URL 过滤、执行树/瀑布同步、移动端 inspector 与按需 Content
+- [007 Dataset Management](specs/007-dataset-management/spec.md)：Project-scoped Dataset、不可变 Version 与原子 JSONL 导入导出
 - [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
 - [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
 - [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
@@ -75,7 +76,7 @@ Spring AI Demo
 
 ## 当前状态
 
-Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已完成查询 API，`006` 已完成 React Trace Console、按需 Content、可访问性与浏览器视觉 Gate；`007–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
+Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已完成查询 API，`006` 已完成 React Trace Console，`007` 已完成 Dataset CRUD、版本、JSONL、审计和隔离纵向切片；`008–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。
