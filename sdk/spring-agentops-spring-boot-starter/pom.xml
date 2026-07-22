@@ -47,6 +47,12 @@
             <artifactId>jackson-databind</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -57,6 +63,13 @@
                 <includes>
                     <include>public-api.json</include>
                     <include>compatibility-matrix.json</include>
+                </includes>
+            </testResource>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/001-trace-event-contract/contracts</directory>
+                <targetPath>contracts/001</targetPath>
+                <includes>
+                    <include>trace.schema.json</include>
                 </includes>
             </testResource>
         </testResources>
