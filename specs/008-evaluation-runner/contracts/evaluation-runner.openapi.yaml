@@ -122,6 +122,7 @@ components:
         endpoint: { type: string, format: uri, maxLength: 2048 }
         secretRef: { type: [string, 'null'], maxLength: 512, writeOnly: true }
         evaluatorRefs: { type: array, maxItems: 32, items: { type: string, maxLength: 256 } }
+        evaluators: { type: array, maxItems: 32, items: { $ref: '#/components/schemas/EvaluatorDefinition' } }
         limits: { $ref: '#/components/schemas/Limits' }
     UpdateSuite: { $ref: '#/components/schemas/CreateSuite' }
     Suite:
@@ -182,7 +183,31 @@ components:
         tokens: { type: [integer, 'null'], format: int64 }
         costMicros: { type: [integer, 'null'], format: int64 }
         errorCode: { type: [string, 'null'] }
-        evaluatorResults: { type: array, items: { type: object, additionalProperties: true } }
+        evaluatorResults: { type: array, items: { $ref: '#/components/schemas/EvaluatorResult' } }
+    EvaluatorDefinition:
+      type: object
+      additionalProperties: false
+      required: [id, type, version, enabled, config]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        type: { type: string, enum: [EXACT_MATCH, CONTAINS, REGEX_MATCH, JSON_SCHEMA, TOOL_CALLED, TOOL_SEQUENCE, MAX_LATENCY, MAX_TOKEN_USAGE, MAX_ESTIMATED_COST] }
+        version: { type: string, enum: ['1.0.0'] }
+        enabled: { type: boolean }
+        config: { type: object, additionalProperties: true }
+    EvaluatorResult:
+      type: object
+      required: [definitionId, outcome, score, reasonCode, details, evaluatorType, evaluatorVersion, configDigest]
+      properties:
+        definitionId: { type: string }
+        evaluatorRef: { type: [string, 'null'] }
+        outcome: { type: string, enum: [PASS, FAIL, ERROR] }
+        score: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        reason: { type: [string, 'null'] }
+        reasonCode: { type: string, pattern: '^EV_[A-Z0-9_]+$' }
+        details: { type: object, additionalProperties: true }
+        evaluatorType: { type: string }
+        evaluatorVersion: { type: string }
+        configDigest: { type: string, pattern: '^[0-9a-f]{64}$' }
     CaseResultList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/CaseResult' } } } }
     Problem:
       type: object

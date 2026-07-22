@@ -19,6 +19,9 @@ import io.springagentops.evaluation.EvaluationEndpointPolicy;
 import io.springagentops.evaluation.EvaluationException;
 import io.springagentops.evaluation.EvaluationManagement;
 import io.springagentops.evaluation.EvaluationProperties;
+import io.springagentops.evaluation.BuiltInEvaluators;
+import io.springagentops.evaluation.EvaluatorDefinition;
+import io.springagentops.evaluation.EvaluatorRegistry;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -26,6 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public final class JdbcEvaluationManagement implements EvaluationManagement {
 
     private static final TypeReference<List<String>> STRINGS = new TypeReference<>() { };
+    private static final TypeReference<List<EvaluatorDefinition>> DEFINITIONS = new TypeReference<>() { };
     private static final TypeReference<List<EvaluatorResult>> EVALUATOR_RESULTS = new TypeReference<>() { };
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
@@ -35,6 +39,7 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     private final EvaluationProperties properties;
     private final EvaluationEndpointPolicy endpoints;
     private final EvaluationAuditPort audit;
+    private final EvaluatorRegistry evaluators;
 
     public JdbcEvaluationManagement(JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper json,
                                     Clock clock, DatasetSnapshotPort snapshots, EvaluationProperties properties,
@@ -47,6 +52,7 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
         this.properties = properties;
         this.endpoints = endpoints;
         this.audit = audit;
+        this.evaluators = BuiltInEvaluators.registry(json);
     }
 
     @Override
@@ -54,7 +60,7 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
         String project = required(projectId, "projectId", 128);
         String actor = required(actorId, "actorId", 128);
         ValidSuite valid = validate(command.name(), command.datasetVersionId(), command.endpoint(),
-                command.secretRef(), command.evaluatorRefs(), command.limits());
+                command.secretRef(), command.evaluatorRefs(), command.limits(), command.evaluators());
         snapshots.loadPublished(project, valid.datasetVersionId());
         return transactions.execute(status -> {
             UUID id = UUID.randomUUID();
@@ -74,16 +80,16 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
             SuiteRow before = requireSuiteRow(project, suiteId, true);
             String secret = command.secretRef() == null ? before.secretRef() : command.secretRef();
             ValidSuite valid = validate(command.name(), command.datasetVersionId(), command.endpoint(),
-                    secret, command.evaluatorRefs(), command.limits());
+                    secret, command.evaluatorRefs(), command.limits(), command.evaluators());
             snapshots.loadPublished(project, valid.datasetVersionId());
             int revision = before.revision() + 1;
             Instant now = clock.instant();
             jdbc.update("UPDATE evaluation_suite SET suite_name=?, revision_number=?, dataset_version_id=?, "
-                            + "endpoint_uri=?, endpoint_secret_ref=?, evaluator_refs_json=?, concurrency_limit=?, "
+                            + "endpoint_uri=?, endpoint_secret_ref=?, evaluator_refs_json=?, evaluator_definitions_json=?, concurrency_limit=?, "
                             + "timeout_seconds=?, max_attempts=?, max_response_bytes=?, max_run_tokens=?, "
                             + "max_run_cost_micros=?, failure_budget=?, updated_at=? WHERE project_id=? AND internal_id=?",
                     valid.name(), revision, bytes(valid.datasetVersionId()), valid.endpoint(), valid.secretRef(),
-                    write(valid.evaluatorRefs()), valid.limits().concurrency(), valid.limits().timeoutSeconds(),
+                    write(valid.evaluatorRefs()), write(valid.evaluators()), valid.limits().concurrency(), valid.limits().timeoutSeconds(),
                     valid.limits().maxAttempts(), valid.limits().maxResponseBytes(),
                     valid.limits().maxRunTokens(), valid.limits().maxRunCostMicros(),
                     valid.limits().failureBudget(), timestamp(now), project, bytes(suiteId));
@@ -198,14 +204,14 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
         Instant completed = cases.isEmpty() ? now : null;
         Limits limits = suite.limits();
         jdbc.update("INSERT INTO evaluation_run (internal_id,project_id,suite_id,suite_revision,dataset_version_id,"
-                        + "endpoint_uri,endpoint_secret_ref,evaluator_refs_json,concurrency_limit,timeout_seconds,"
+                        + "endpoint_uri,endpoint_secret_ref,evaluator_refs_json,evaluator_definitions_json,concurrency_limit,timeout_seconds,"
                         + "max_attempts,max_response_bytes,max_run_tokens,max_run_cost_micros,failure_budget,"
                         + "status_name,cancellation_requested,total_count,pending_count,running_count,passed_count,"
                         + "failed_count,error_count,cancelled_count,consumed_tokens,consumed_cost_micros,failure_code,"
                         + "idempotency_key,created_at,started_at,completed_at) "
-                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,FALSE,?,?,0,0,0,0,0,0,0,NULL,?,?,NULL,?)",
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,FALSE,?,?,0,0,0,0,0,0,0,NULL,?,?,NULL,?)",
                 bytes(runId), project, bytes(suite.id()), suite.revision(), bytes(suite.datasetVersionId()),
-                suite.endpoint(), suite.secretRef(), write(suite.evaluatorRefs()), limits.concurrency(),
+                suite.endpoint(), suite.secretRef(), write(suite.evaluatorRefs()), write(suite.evaluators()), limits.concurrency(),
                 limits.timeoutSeconds(), limits.maxAttempts(), limits.maxResponseBytes(), limits.maxRunTokens(),
                 limits.maxRunCostMicros(), limits.failureBudget(), initial, cases.size(), cases.size(), key,
                 timestamp(now), timestamp(completed));
@@ -232,28 +238,31 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     private void insertSuite(UUID id, String project, ValidSuite valid, int revision, Instant now) {
         Limits limits = valid.limits();
         jdbc.update("INSERT INTO evaluation_suite (internal_id,project_id,suite_name,revision_number,dataset_version_id,"
-                        + "endpoint_uri,endpoint_secret_ref,evaluator_refs_json,concurrency_limit,timeout_seconds,"
+                        + "endpoint_uri,endpoint_secret_ref,evaluator_refs_json,evaluator_definitions_json,concurrency_limit,timeout_seconds,"
                         + "max_attempts,max_response_bytes,max_run_tokens,max_run_cost_micros,failure_budget,created_at,updated_at) "
-                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 bytes(id), project, valid.name(), revision, bytes(valid.datasetVersionId()), valid.endpoint(),
-                valid.secretRef(), write(valid.evaluatorRefs()), limits.concurrency(), limits.timeoutSeconds(),
+                valid.secretRef(), write(valid.evaluatorRefs()), write(valid.evaluators()), limits.concurrency(), limits.timeoutSeconds(),
                 limits.maxAttempts(), limits.maxResponseBytes(), limits.maxRunTokens(), limits.maxRunCostMicros(),
                 limits.failureBudget(), timestamp(now), timestamp(now));
     }
 
     private ValidSuite validate(String name, UUID versionId, String endpoint, String secretRef,
-                                List<String> evaluatorRefs, Limits limits) {
+                                List<String> evaluatorRefs, Limits limits, List<EvaluatorDefinition> definitions) {
         String validName = required(name, "name", 256);
         if (versionId == null) throw invalid("datasetVersionId is required");
         String validEndpoint = endpoints.validate(endpoint).uri().toString();
         List<String> refs = evaluatorRefs == null ? List.of() : evaluatorRefs.stream()
                 .map(ref -> required(ref, "evaluatorRef", 256)).distinct().toList();
         if (refs.size() > 32) throw new EvaluationException(422, "LIMIT_EXCEEDED", "too many evaluators");
+        List<EvaluatorDefinition> validDefinitions = definitions == null ? List.of() : List.copyOf(definitions);
+        if (validDefinitions.size() > 32) throw new EvaluationException(422, "LIMIT_EXCEEDED", "too many evaluators");
+        evaluators.validateDefinitions(validDefinitions);
         if (secretRef != null && secretRef.length() > 512) throw invalid("secretRef is too long");
         Limits effectiveLimits = limits == null ? defaultLimits() : limits;
         validateLimits(effectiveLimits);
         return new ValidSuite(validName, versionId, validEndpoint,
-                secretRef == null || secretRef.isBlank() ? null : secretRef, refs, effectiveLimits);
+                secretRef == null || secretRef.isBlank() ? null : secretRef, refs, effectiveLimits, validDefinitions);
     }
 
     private Limits defaultLimits() {
@@ -296,7 +305,8 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
         String project = result.getString("project_id");
         ValidSuite valid = new ValidSuite(result.getString("suite_name"), uuid(result, "dataset_version_id"),
                 result.getString("endpoint_uri"), result.getString("endpoint_secret_ref"),
-                read(result.getString("evaluator_refs_json"), STRINGS), limits(result));
+                read(result.getString("evaluator_refs_json"), STRINGS), limits(result),
+                read(result.getString("evaluator_definitions_json"), DEFINITIONS));
         return new SuiteRow(id, project, valid, result.getInt("revision_number"),
                 result.getTimestamp("created_at").toInstant(), result.getTimestamp("updated_at").toInstant());
     }
@@ -304,7 +314,8 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     private Run mapRun(ResultSet result, int row) throws SQLException {
         Limits limits = limits(result);
         Snapshot snapshot = new Snapshot(result.getInt("suite_revision"), uuid(result, "dataset_version_id"),
-                result.getString("endpoint_uri"), read(result.getString("evaluator_refs_json"), STRINGS), limits);
+                result.getString("endpoint_uri"), read(result.getString("evaluator_refs_json"), STRINGS), limits,
+                read(result.getString("evaluator_definitions_json"), DEFINITIONS));
         Progress progress = new Progress(result.getInt("total_count"), result.getInt("pending_count"),
                 result.getInt("running_count"), result.getInt("passed_count"), result.getInt("failed_count"),
                 result.getInt("error_count"), result.getInt("cancelled_count"));
@@ -363,14 +374,14 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
 
     private String suiteSelect() {
         return "SELECT internal_id,project_id,suite_name,revision_number,dataset_version_id,endpoint_uri,"
-                + "endpoint_secret_ref,evaluator_refs_json,concurrency_limit,timeout_seconds,max_attempts,"
+                + "endpoint_secret_ref,evaluator_refs_json,evaluator_definitions_json,concurrency_limit,timeout_seconds,max_attempts,"
                 + "max_response_bytes,max_run_tokens,max_run_cost_micros,failure_budget,created_at,updated_at "
                 + "FROM evaluation_suite";
     }
 
     private String runSelect() {
         return "SELECT internal_id,project_id,suite_id,suite_revision,dataset_version_id,endpoint_uri,"
-                + "evaluator_refs_json,concurrency_limit,timeout_seconds,max_attempts,max_response_bytes,"
+                + "evaluator_refs_json,evaluator_definitions_json,concurrency_limit,timeout_seconds,max_attempts,max_response_bytes,"
                 + "max_run_tokens,max_run_cost_micros,failure_budget,status_name,cancellation_requested,"
                 + "total_count,pending_count,running_count,passed_count,failed_count,error_count,cancelled_count,"
                 + "failure_code,created_at,started_at,completed_at FROM evaluation_run";
@@ -404,7 +415,7 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     private static Long nullableLong(ResultSet result, String column) throws SQLException { long value = result.getLong(column); return result.wasNull() ? null : value; }
 
     private record ValidSuite(String name, UUID datasetVersionId, String endpoint, String secretRef,
-                              List<String> evaluatorRefs, Limits limits) { }
+                              List<String> evaluatorRefs, Limits limits, List<EvaluatorDefinition> evaluators) { }
     private record SuiteRow(UUID id, String projectId, ValidSuite valid, int revision,
                             Instant createdAt, Instant updatedAt) {
         String name() { return valid.name(); }
@@ -412,11 +423,13 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
         String endpoint() { return valid.endpoint(); }
         String secretRef() { return valid.secretRef(); }
         List<String> evaluatorRefs() { return valid.evaluatorRefs(); }
+        List<EvaluatorDefinition> evaluators() { return valid.evaluators(); }
         Limits limits() { return valid.limits(); }
         Suite view() { return suite(id, projectId, valid, revision, createdAt, updatedAt); }
     }
     private static Suite suite(UUID id, String project, ValidSuite valid, int revision, Instant created, Instant updated) {
         return new Suite(id, project, valid.name(), revision, valid.datasetVersionId(), valid.endpoint(),
-                valid.secretRef() != null, List.copyOf(valid.evaluatorRefs()), valid.limits(), created, updated);
+                valid.secretRef() != null, List.copyOf(valid.evaluatorRefs()), valid.limits(), created, updated,
+                List.copyOf(valid.evaluators()));
     }
 }

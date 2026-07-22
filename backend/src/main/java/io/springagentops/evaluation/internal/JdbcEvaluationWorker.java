@@ -22,12 +22,17 @@ import io.springagentops.evaluation.EvaluationException;
 import io.springagentops.evaluation.EvaluationManagement;
 import io.springagentops.evaluation.EvaluationProperties;
 import io.springagentops.evaluation.Evaluator;
+import io.springagentops.evaluation.BuiltInEvaluators;
+import io.springagentops.evaluation.EvaluatorDefinition;
+import io.springagentops.evaluation.EvaluatorInput;
+import io.springagentops.evaluation.EvaluatorRegistry;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 public final class JdbcEvaluationWorker {
 
     private static final TypeReference<List<String>> STRINGS = new TypeReference<>() { };
+    private static final TypeReference<List<EvaluatorDefinition>> DEFINITIONS = new TypeReference<>() { };
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
     private final ObjectMapper json;
@@ -37,6 +42,7 @@ public final class JdbcEvaluationWorker {
     private final AgentClient agent;
     private final Evaluator evaluator;
     private final EvaluationAuditPort audit;
+    private final EvaluatorRegistry builtIns;
 
     public JdbcEvaluationWorker(JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper json,
                                 Clock clock, EvaluationProperties properties,
@@ -51,6 +57,7 @@ public final class JdbcEvaluationWorker {
         this.agent = agent;
         this.evaluator = evaluator;
         this.audit = audit;
+        this.builtIns = BuiltInEvaluators.registry(json);
     }
 
     /** Claims and executes at most one durable case job. */
@@ -70,8 +77,10 @@ public final class JdbcEvaluationWorker {
                 return true;
             }
             List<EvaluationManagement.EvaluatorResult> results = evaluate(work, response);
-            String status = results.stream().anyMatch(result -> "FAIL".equals(result.outcome())) ? "FAILED" : "PASSED";
-            finish(work, status, null, response, results);
+            boolean evaluatorError = results.stream().anyMatch(result -> "ERROR".equals(result.outcome()));
+            String status = evaluatorError ? "ERROR"
+                    : results.stream().anyMatch(result -> "FAIL".equals(result.outcome())) ? "FAILED" : "PASSED";
+            finish(work, status, evaluatorError ? "EVALUATOR_ERROR" : null, response, results);
         } catch (AgentCallException exception) {
             if (exception.retryable() && work.attempt() < work.limits().maxAttempts()) {
                 retry(work, exception.code());
@@ -161,7 +170,7 @@ public final class JdbcEvaluationWorker {
                         result.getInt("attempt_count")), bytes(runId), timestamp(now), timestamp(now))
                 .stream().findFirst().orElse(null);
         if (job == null) return null;
-        Work base = jdbc.query("SELECT r.project_id,r.endpoint_uri,r.endpoint_secret_ref,r.evaluator_refs_json,"
+        Work base = jdbc.query("SELECT r.project_id,r.endpoint_uri,r.endpoint_secret_ref,r.evaluator_refs_json,r.evaluator_definitions_json,"
                         + "r.timeout_seconds,r.max_attempts,r.max_response_bytes,r.max_run_tokens,r.max_run_cost_micros,"
                         + "r.failure_budget,c.input_json,c.expected_output_json,c.expected_output_present,c.attempt_count "
                         + "FROM evaluation_run r JOIN evaluation_case_execution c ON c.run_id=r.internal_id "
@@ -201,7 +210,7 @@ public final class JdbcEvaluationWorker {
                 result.getString("endpoint_uri"), result.getString("endpoint_secret_ref"),
                 readNode(result.getString("input_json")), nullableNode(result.getString("expected_output_json")),
                 result.getBoolean("expected_output_present"), readStrings(result.getString("evaluator_refs_json")),
-                limits, result.getInt("attempt_count"));
+                readDefinitions(result.getString("evaluator_definitions_json")), limits, result.getInt("attempt_count"));
     }
 
     private List<EvaluationManagement.EvaluatorResult> evaluate(Work work, AgentClient.Response response) throws Exception {
@@ -214,6 +223,14 @@ public final class JdbcEvaluationWorker {
             }
             results.add(new EvaluationManagement.EvaluatorResult(result.evaluatorRef(), result.outcome(),
                     result.score(), result.reason()));
+        }
+        EvaluatorInput input = new EvaluatorInput(work.caseId(), work.expected(), response.evaluatorInput(),
+                response.toolCalls(), new EvaluatorInput.Measurements(response.durationMs(), response.inputTokens(),
+                response.outputTokens(), response.tokens(), response.costMicros(), response.currency()));
+        for (io.springagentops.evaluation.EvaluatorResult result : builtIns.evaluate(work.evaluatorDefinitions(), input)) {
+            results.add(new EvaluationManagement.EvaluatorResult(result.definitionId(), result.status().name(),
+                    result.score(), result.reasonCode(), result.definitionId(), result.reasonCode(), result.details(),
+                    result.evaluatorType(), result.evaluatorVersion(), result.configDigest()));
         }
         return List.copyOf(results);
     }
@@ -237,8 +254,8 @@ public final class JdbcEvaluationWorker {
             if (budget.cancelled()) {
                 finalOutcome = "CANCELLED";
                 finalError = null;
-            } else if (response != null && (budget.tokens() + response.tokens() > work.limits().maxRunTokens()
-                    || budget.cost() + response.costMicros() > work.limits().maxRunCostMicros())) {
+            } else if (response != null && (budget.tokens() + zero(response.tokens()) > work.limits().maxRunTokens()
+                    || budget.cost() + zero(response.costMicros()) > work.limits().maxRunCostMicros())) {
                 finalOutcome = "ERROR";
                 finalError = "BUDGET_EXCEEDED";
             }
@@ -255,7 +272,7 @@ public final class JdbcEvaluationWorker {
             if (response != null) {
                 jdbc.update("UPDATE evaluation_run SET consumed_tokens=consumed_tokens+?,"
                                 + "consumed_cost_micros=consumed_cost_micros+? WHERE internal_id=?",
-                        response.tokens(), response.costMicros(), bytes(work.runId()));
+                        zero(response.tokens()), zero(response.costMicros()), bytes(work.runId()));
             }
             enforceFailureBudget(work, now);
             refresh(work.runId(), now, false);
@@ -351,6 +368,10 @@ public final class JdbcEvaluationWorker {
         try { return json.readValue(value, STRINGS); }
         catch (JsonProcessingException exception) { throw new IllegalStateException("stored evaluator refs are invalid", exception); }
     }
+    private List<EvaluatorDefinition> readDefinitions(String value) {
+        try { return json.readValue(value, DEFINITIONS); }
+        catch (JsonProcessingException exception) { throw new IllegalStateException("stored evaluator definitions are invalid", exception); }
+    }
     private JsonNode readNode(String value) {
         try { return json.readTree(value); }
         catch (JsonProcessingException exception) { throw new IllegalStateException("stored case JSON is invalid", exception); }
@@ -363,6 +384,7 @@ public final class JdbcEvaluationWorker {
     private static byte[] bytes(UUID value) { return ByteBuffer.allocate(16).putLong(value.getMostSignificantBits()).putLong(value.getLeastSignificantBits()).array(); }
     private static UUID uuid(ResultSet result, String column) throws SQLException { ByteBuffer value = ByteBuffer.wrap(result.getBytes(column)); return new UUID(value.getLong(), value.getLong()); }
     private static Timestamp timestamp(Instant value) { return Timestamp.from(value); }
+    private static long zero(Long value) { return value == null ? 0 : value; }
 
     private record Claim(Work work) { }
     private record Job(UUID id, String caseId, int attempts) { }
@@ -370,11 +392,11 @@ public final class JdbcEvaluationWorker {
     private record Counts(int total, int pending, int running, int passed, int failed, int error, int cancelled) { }
     private record Work(UUID runId, String projectId, String caseId, int attempt, String attemptKey,
                         String endpoint, String secretRef, JsonNode input, JsonNode expected,
-                        boolean expectedPresent, List<String> evaluatorRefs,
+                        boolean expectedPresent, List<String> evaluatorRefs, List<EvaluatorDefinition> evaluatorDefinitions,
                         EvaluationManagement.Limits limits, int storedAttempt) {
         Work withAttempt(int value, String key) {
             return new Work(runId, projectId, caseId, value, key, endpoint, secretRef, input, expected,
-                    expectedPresent, evaluatorRefs, limits, storedAttempt);
+                    expectedPresent, evaluatorRefs, evaluatorDefinitions, limits, storedAttempt);
         }
     }
 }

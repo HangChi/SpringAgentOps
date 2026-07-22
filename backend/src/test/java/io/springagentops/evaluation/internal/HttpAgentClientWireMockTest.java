@@ -46,11 +46,18 @@ final class HttpAgentClientWireMockTest {
     void invokesAgentWithoutFollowingRedirectsAndStoresBoundedOutput() throws Exception {
         server.stubFor(post("/invoke").willReturn(aResponse().withStatus(200)
                 .withHeader("Content-Type", "application/json")
-                .withBody("{\"output\":{\"answer\":42},\"traceId\":\"trace-1\",\"tokens\":7,\"costMicros\":9}")));
+                .withBody("{\"output\":{\"answer\":42},\"traceId\":\"trace-1\",\"tokens\":7,"
+                        + "\"inputTokens\":3,\"outputTokens\":4,\"costMicros\":9,\"currency\":\"USD\","
+                        + "\"toolCalls\":[{\"name\":\"search\"},\"answer\"]}")));
         AgentClient.Response response = client.invoke(request("/invoke", 1024));
         assertThat(response.outputReference()).startsWith("output://");
         assertThat(response.evaluatorInput().path("answer").asInt()).isEqualTo(42);
         assertThat(response.tokens()).isEqualTo(7);
+        assertThat(response.inputTokens()).isEqualTo(3);
+        assertThat(response.outputTokens()).isEqualTo(4);
+        assertThat(response.currency()).isEqualTo("USD");
+        assertThat(response.toolCalls()).extracting(io.springagentops.evaluation.EvaluatorInput.ToolCall::name)
+                .containsExactly("search", "answer");
         assertThat(stored.get()).isNotEmpty();
 
         server.stubFor(post("/redirect").willReturn(aResponse().withStatus(302).withHeader("Location", "/target")));

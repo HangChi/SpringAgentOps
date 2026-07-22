@@ -1,7 +1,7 @@
 # Feature Specification：Built-in Evaluators
 
 - Feature ID：`009-built-in-evaluators`
-- 状态：Draft
+- 状态：Implemented
 - 日期：2026-07-21
 - 依赖：008 Evaluation Runner
 

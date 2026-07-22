@@ -1,10 +1,15 @@
 # Evaluator Contract
 
 ```text
-EvaluatorDefinition {type, version, enabled, config}
-EvaluatorResult {status, score?, reasonCode, details, evaluatorType, evaluatorVersion, configDigest}
+EvaluatorDefinition {id, type, version, enabled, config}
+EvaluatorResult {definitionId, status, score, reasonCode, details,
+                 evaluatorType, evaluatorVersion, configDigest}
 ```
 
-status 仅 PASS/FAIL/ERROR。reason code 以 `EV_<TYPE>_<REASON>` 命名。details 最大 16 KiB、最多 20 field failures，不包含完整 Agent secret/content，除非该内容已经属于授权的 Evaluation result 且仍受显示策略控制。
+- `status` 为 `PASS`、`FAIL` 或 `ERROR`；布尔评估器的 score 分别为 `1`、`0`、`null`。
+- reason code 使用 `EV_<TYPE>_<REASON>` 命名。
+- details 序列化后最大 16 KiB，JSON Schema 最多报告 20 个失败路径，不回显原始 Agent 内容或 secret。
+- Registry 对未知 type/version、重复 definition ID fail fast。
+- 相同输入、定义和版本必须得到字节等价的 canonical result；执行顺序不影响结果顺序或语义。
 
-Registry 对未知 type/version fail fast；同一 Suite 内 definition ID 唯一。
+机器可读契约：`evaluator-definition.schema.json` 与 `evaluator-result.schema.json`。

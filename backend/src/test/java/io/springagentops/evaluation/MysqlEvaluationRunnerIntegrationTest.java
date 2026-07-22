@@ -78,7 +78,7 @@ final class MysqlEvaluationRunnerIntegrationTest {
         flyway.migrate();
         jdbc = new JdbcTemplate(dataSource);
         transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
     }
 
     @BeforeEach
@@ -319,6 +319,33 @@ final class MysqlEvaluationRunnerIntegrationTest {
                     assertThat(result.status()).isEqualTo(CaseStatus.ERROR);
                     assertThat(result.errorCode()).isEqualTo("BUDGET_EXCEEDED");
                 });
+    }
+
+    @Test
+    void builtInDefinitionsAreSnapshottedAndExecutedWithVersionedResults() throws Exception {
+        EvaluatorDefinition enabled = new EvaluatorDefinition("latency", "MAX_LATENCY", "1.0.0", true,
+                JSON.readTree("{\"maximumMs\":10}"));
+        EvaluatorDefinition disabled = new EvaluatorDefinition("disabled", "MAX_LATENCY", "1.0.0", false,
+                JSON.readTree("{\"maximumMs\":0}"));
+        var suite = evaluations.createSuite("project-alpha", "operator",
+                new CreateSuite("built-ins", versionId, "https://agent.example/invoke", null, List.of(),
+                        limits(1, 1000, 1000), List.of(enabled, disabled)));
+        var run = evaluations.createRun("project-alpha", "operator", "built-in-key", suite.id());
+
+        assertThat(suite.evaluators()).containsExactly(enabled, disabled);
+        assertThat(run.snapshot().evaluators()).containsExactly(enabled, disabled);
+        while (worker(successAgent()).processNext()) { }
+
+        assertThat(evaluations.listCases("project-alpha", run.id())).allSatisfy(result -> {
+            assertThat(result.status()).isEqualTo(CaseStatus.PASSED);
+            assertThat(result.evaluatorResults()).singleElement().satisfies(evaluator -> {
+                assertThat(evaluator.definitionId()).isEqualTo("latency");
+                assertThat(evaluator.outcome()).isEqualTo("PASS");
+                assertThat(evaluator.evaluatorType()).isEqualTo("MAX_LATENCY");
+                assertThat(evaluator.evaluatorVersion()).isEqualTo("1.0.0");
+                assertThat(evaluator.configDigest()).matches("[0-9a-f]{64}");
+            });
+        });
     }
 
     @Test

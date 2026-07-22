@@ -7,6 +7,8 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -15,6 +17,7 @@ import io.springagentops.evaluation.AgentCallException;
 import io.springagentops.evaluation.AgentClient;
 import io.springagentops.evaluation.AgentSecretProvider;
 import io.springagentops.evaluation.EvaluationOutputStore;
+import io.springagentops.evaluation.EvaluatorInput;
 
 public final class HttpAgentClient implements AgentClient {
     private final HttpClient http;
@@ -82,13 +85,40 @@ public final class HttpAgentClient implements AgentClient {
                 response.headers().firstValue("Content-Type").orElse("application/json"), payload);
         String traceId = text(root, "traceId");
         if (traceId == null) traceId = response.headers().firstValue("Trace-Id").orElse(null);
+        Long inputTokens = number(root, "inputTokens");
+        Long outputTokens = number(root, "outputTokens");
+        Long totalTokens = number(root, "tokens");
+        if (totalTokens == null && inputTokens != null && outputTokens != null) {
+            try { totalTokens = Math.addExact(inputTokens, outputTokens); }
+            catch (ArithmeticException ignored) { totalTokens = null; }
+        }
         return new Response(reference, root.path("output"), traceId,
-                Math.max(0, clock.millis() - started), root.path("tokens").asLong(0),
-                root.path("costMicros").asLong(0), payload.length);
+                Math.max(0, clock.millis() - started), totalTokens,
+                number(root, "costMicros"), payload.length, tools(root), inputTokens, outputTokens,
+                text(root, "currency"));
     }
 
     private static String text(JsonNode node, String field) {
         String value = node.path(field).asText(null);
         return value == null || value.isBlank() ? null : value;
+    }
+
+    private static Long number(JsonNode node, String field) {
+        JsonNode value = node.path(field);
+        return value.isIntegralNumber() && value.canConvertToLong() && value.asLong() >= 0 ? value.asLong() : null;
+    }
+
+    private static List<EvaluatorInput.ToolCall> tools(JsonNode root) {
+        JsonNode tools = root.path("toolCalls");
+        if (tools.isMissingNode() || tools.isNull()) return null;
+        if (!tools.isArray()) return null;
+        List<EvaluatorInput.ToolCall> result = new ArrayList<>();
+        int ordinal = 0;
+        for (JsonNode tool : tools) {
+            String name = tool.isTextual() ? tool.asText() : text(tool, "name");
+            if (name == null) return null;
+            result.add(new EvaluatorInput.ToolCall(name, ordinal++));
+        }
+        return List.copyOf(result);
     }
 }

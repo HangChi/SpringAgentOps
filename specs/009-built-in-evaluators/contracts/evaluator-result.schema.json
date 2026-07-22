@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/contracts/009/evaluator-result.schema.json",
+  "title": "EvaluatorResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["definitionId", "status", "score", "reasonCode", "details", "evaluatorType",
+    "evaluatorVersion", "configDigest"],
+  "properties": {
+    "definitionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "status": { "enum": ["PASS", "FAIL", "ERROR"] },
+    "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "reasonCode": { "type": "string", "pattern": "^EV_[A-Z0-9_]+$" },
+    "details": { "type": "object" },
+    "evaluatorType": { "type": "string", "minLength": 1 },
+    "evaluatorVersion": { "type": "string", "minLength": 1 },
+    "configDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "PASS" } } }, "then": { "properties": { "score": { "const": 1 } } } },
+    { "if": { "properties": { "status": { "const": "FAIL" } } }, "then": { "properties": { "score": { "const": 0 } } } },
+    { "if": { "properties": { "status": { "const": "ERROR" } } }, "then": { "properties": { "score": { "type": "null" } } } }
+  ]
+}

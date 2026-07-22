@@ -45,6 +45,11 @@
             <version>${json-schema-validator.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.google.re2j</groupId>
+            <artifactId>re2j</artifactId>
+            <version>1.8</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
@@ -108,6 +113,14 @@
                     <include>evaluation-run.schema.json</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/009-built-in-evaluators/contracts</directory>
+                <targetPath>contracts/009</targetPath>
+                <includes>
+                    <include>evaluator-definition.schema.json</include>
+                    <include>evaluator-result.schema.json</include>
+                </includes>
+            </resource>
         </resources>
         <testResources>
             <testResource>
@@ -125,6 +138,10 @@
             <testResource>
                 <directory>${maven.multiModuleProjectDirectory}/specs/008-evaluation-runner/contracts</directory>
                 <targetPath>contracts/008</targetPath>
+            </testResource>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/009-built-in-evaluators/contracts</directory>
+                <targetPath>contracts/009</targetPath>
             </testResource>
         </testResources>
         <plugins>
