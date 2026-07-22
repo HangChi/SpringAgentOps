@@ -1,7 +1,7 @@
 # Feature Specification：Evaluation Runner
 
 - Feature ID：`008-evaluation-runner`
-- 状态：Draft
+- 状态：Implemented / Contract Validated
 - 日期：2026-07-21
 - 依赖：007、ADR-0004、Project authorization/audit
 

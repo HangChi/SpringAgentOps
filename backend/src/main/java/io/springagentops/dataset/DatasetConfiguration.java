@@ -5,6 +5,7 @@ import java.time.Clock;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.springagentops.dataset.internal.JdbcDatasetAuditPort;
 import io.springagentops.dataset.internal.JdbcDatasetManagement;
+import io.springagentops.dataset.internal.JdbcDatasetSnapshotPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -45,6 +46,11 @@ public class DatasetConfiguration {
                 return false;
             }
         };
+    }
+
+    @Bean
+    DatasetSnapshotPort datasetSnapshotPort(JdbcTemplate jdbc, ObjectMapper json) {
+        return new JdbcDatasetSnapshotPort(jdbc, json);
     }
 
     @Bean

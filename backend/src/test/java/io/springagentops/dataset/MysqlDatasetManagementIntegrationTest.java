@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.springagentops.dataset.internal.JdbcDatasetManagement;
+import io.springagentops.dataset.internal.JdbcDatasetSnapshotPort;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,7 +70,7 @@ final class MysqlDatasetManagementIntegrationTest {
         Flyway flyway = Flyway.configure().dataSource(dataSource).load();
         flyway.migrate();
         jdbc = new JdbcTemplate(dataSource);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("4");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
     }
 
     @BeforeEach
@@ -185,6 +186,24 @@ final class MysqlDatasetManagementIntegrationTest {
                 "project-alpha", "user-123", datasetId, 1, cases("changed")))
                 .isInstanceOf(DatasetException.class)
                 .hasMessageContaining("published");
+    }
+
+    @Test
+    void publishedSnapshotPortPreservesOrderedStructuredCases() {
+        UUID datasetId = create("Runner snapshot");
+        DatasetManagement.Version draft = datasets.importVersion(
+                "project-alpha", "user-123", datasetId, "snapshot", cases("case-b", "case-a"));
+        DatasetManagement.Version published = datasets.publish(
+                "project-alpha", "user-123", datasetId, draft.number());
+
+        DatasetSnapshotPort.Snapshot snapshot = new JdbcDatasetSnapshotPort(jdbc, JSON)
+                .loadPublished("project-alpha", published.id());
+
+        assertThat(snapshot.versionId()).isEqualTo(published.id());
+        assertThat(snapshot.datasetId()).isEqualTo(datasetId);
+        assertThat(snapshot.cases()).extracting(DatasetSnapshotPort.TestCase::id)
+                .containsExactly("case-a", "case-b");
+        assertThat(snapshot.cases().getFirst().input().path("value").asText()).isEqualTo("case-a");
     }
 
     @Test

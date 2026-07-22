@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/contracts/008/evaluation-run.schema.json",
+  "title": "Evaluation Run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "projectId", "suiteId", "status", "cancellationRequested", "progress"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "suiteId": { "type": "string", "format": "uuid" },
+    "status": { "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "CANCELLED"] },
+    "cancellationRequested": { "type": "boolean" },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "pending", "running", "passed", "failed", "error", "cancelled"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "pending": { "type": "integer", "minimum": 0 },
+        "running": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "error": { "type": "integer", "minimum": 0 },
+        "cancelled": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
