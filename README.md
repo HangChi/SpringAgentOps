@@ -1,85 +1,174 @@
 # SpringAgentOps
 
-面向 Spring AI 开发者、GitHub 开源项目维护者和企业 AI 团队的开源 Agent 可观测、评测与回归检查平台。
+面向 Spring AI 应用的开源 Agent 可观测、评测与回归检查平台。
+
+[![Contract Validation](https://github.com/HangChi/SpringAgentOps/actions/workflows/contracts.yml/badge.svg)](https://github.com/HangChi/SpringAgentOps/actions/workflows/contracts.yml)
+[![Starter Acceptance](https://github.com/HangChi/SpringAgentOps/actions/workflows/starter.yml/badge.svg)](https://github.com/HangChi/SpringAgentOps/actions/workflows/starter.yml)
+[![Frontend Validation](https://github.com/HangChi/SpringAgentOps/actions/workflows/frontend.yml/badge.svg)](https://github.com/HangChi/SpringAgentOps/actions/workflows/frontend.yml)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot 3.5](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+
+SpringAgentOps 不负责 Agent 编排。它关注 Agent 上线后的工程问题：还原模型与工具调用链路、定位失败、用固定数据集重复评测、比较 Baseline 与 Candidate，并逐步把质量门接入 Pull Request。
+
+[能力](#核心能力) · [快速开始](#快速开始) · [架构](#架构) · [项目状态](#项目状态) · [文档](#文档)
 
 > [!IMPORTANT]
-> 项目仍处于纵向切片开发阶段。Trace Ingestion、MySQL Trace Storage、Trace Query API、Dataset Management 与 Evaluation Runner 已有可验证的后端实现；查询、Dataset 和 Evaluation 入口在宿主应用未提供对应 Project authorizer 时默认拒绝全部访问，尚不是完整生产发行版。
-
-SpringAgentOps 不创建新的 Agent 编排框架。它关注 Agent 上线后的工程问题：还原执行链路、定位失败、重复评测、比较版本，并在 Pull Request 合并前识别质量、延迟、成本和安全回归。
+> 项目仍处于纵向切片开发阶段，并非完整生产发行版。仓库已有可验证的 SDK、Starter、后端领域模块和 Trace Console，但尚未提供可一键启动的生产宿主应用或 Docker Compose。Trace Query、Dataset 与 Evaluation API 在宿主应用未提供 Project authorizer 时默认拒绝访问。
 
 ## 核心能力
 
-- **可观测性**：采集并查询 Agent、模型、工具与检索 Span，展示执行树和时间瀑布图。
-- **评测**：管理 Dataset、Test Case、Evaluation Suite，并运行确定性 Evaluator。
-- **版本比较**：比较 Baseline 与 Candidate 的成功率、评分、成本、延迟和失败案例。
-- **GitHub 回归检查**：通过 GitHub App 在 Pull Request 中发布 Quality Gate 结果。
-- **治理**：默认不采集内容，支持持久化前脱敏、项目隔离、角色权限与审计。
+- **Trace 可观测性**：采集 Agent、模型、工具与检索 Span，通过执行树和时间瀑布定位问题。
+- **安全采集**：默认不采集模型和工具内容；显式开启后，在进入队列和持久化前执行脱敏。
+- **Dataset 管理**：提供项目隔离的 Dataset、不可变 Version，以及原子 JSONL 导入和导出。
+- **Evaluation Runner**：运行持久化异步评测任务，支持预算、取消、租约恢复和安全的 Agent endpoint 策略。
+- **内置 Evaluator**：提供九类确定性评估器、版本化 Registry 和可审计的结果快照。
+- **Baseline Comparison**：比较成功率、评分、成本、延迟、覆盖率和逐 Case 变化，结果不可变且可重放。
+- **契约优先**：以 OpenAPI、JSON Schema、测试向量和追踪矩阵约束 SDK、后端与前端的一致性。
 
-## MVP 路线
+## 快速开始
 
-```text
-M1 Trace 接入与可视化
-  → M2 Dataset 与批量评测
-  → M3 Baseline、Comparison 与 Quality Gate
-  → M4 GitHub Pull Request 回归检查
+### 前置条件
+
+- Git
+- Java 21；Java 构建使用仓库内 Maven Wrapper
+- Python 3.12；用于机器契约校验
+- Node.js 22 与 pnpm 11.9；用于 Trace Console
+- Docker；仅 MySQL Testcontainers 集成测试需要
+
+### 1. 获取代码
+
+```bash
+git clone https://github.com/HangChi/SpringAgentOps.git
+cd SpringAgentOps
 ```
 
-第一条纵向切片将打通：
+### 2. 验证 Java 模块
 
-```text
-Spring AI Demo
-  → Spring Boot Starter
-  → Ingestion API
-  → MySQL 8.0+
-  → Trace Query API
-  → React Trace Console
+Linux/macOS：
+
+```bash
+./mvnw --batch-mode --no-transfer-progress test
 ```
 
-## 架构概览
+Windows PowerShell：
 
-- 后端：Spring Boot 模块化单体、Spring Modulith、Spring Security、Spring Data JPA
-- 前端：React、TypeScript、Vite、TanStack Query
-- 存储：MySQL 8.0+（InnoDB）；大型内容通过可替换的对象存储接口管理
-- 集成：Spring Boot Starter、Java SDK、REST Ingestion API、OpenTelemetry 语义约定
-- 异步处理：领域事件、Transactional Outbox、后台 Worker
-- 契约：OpenAPI、JSON Schema、事件 Schema
-- 验证：JUnit 5、Testcontainers、ArchUnit、Vitest、Playwright、契约测试
-
-后端模块采用 package-by-feature，并禁止模块直接访问其他模块的 Repository。详细设计见[平台架构](specs/000-platform/architecture.md)。
-
-## 规格驱动开发
-
-项目采用增强型 Specification-Driven Development：
-
-```text
-产品规格 → Feature 规格 → 澄清 → 技术计划 → 契约
-        → 测试设计 → 任务拆分 → 实现 → 规格一致性检查
+```powershell
+.\mvnw.cmd --batch-mode --no-transfer-progress test
 ```
 
-每个 Feature 必须具有独立的需求编号、验收场景、契约、任务、测试和追踪矩阵。首个 Feature 为 `001-trace-event-contract`；在其契约获批之前，不开发依赖该契约的业务代码。
+要运行 Starter 的完整兼容性、性能和 HTTP stub 验收：
 
-## 文档导航
+```bash
+./mvnw --batch-mode --no-transfer-progress -Pstarter-acceptance verify
+```
 
-- [平台 PRD](specs/000-platform/prd.md)：产品目标、用户、MVP、功能与非功能需求
-- [平台规格设计草案](specs/000-platform/spec.md)：SDD 方法、技术草案、质量门和实施顺序
-- [001 Trace Event Contract](specs/001-trace-event-contract/spec.md)：Trace/Span 模型、OpenTelemetry 映射与批量上报契约
-- [002 Spring Boot Starter](specs/002-spring-boot-starter/spec.md)：Spring AI Observation 采集、有界队列、内容保护与异步上报规格
-- [003 Trace Ingestion](specs/003-trace-ingestion/spec.md)：认证、校验、脱敏、幂等与批量写入
-- [004 Trace Storage](specs/004-trace-storage/spec.md)：MySQL 写模型、ContentStore、Outbox 与保留清理
-- [005 Trace Query API](specs/005-trace-query-api/spec.md)：Project-scoped 列表、详情、按需 Content 与 OpenAPI 3.1.1
-- [006 React Trace Console](specs/006-react-trace-console/spec.md)：URL 过滤、执行树/瀑布同步、移动端 inspector 与按需 Content
-- [007 Dataset Management](specs/007-dataset-management/spec.md)：Project-scoped Dataset、不可变 Version 与原子 JSONL 导入导出
-- [008 Evaluation Runner](specs/008-evaluation-runner/spec.md)：Suite revision、持久化异步 Run、租约恢复、取消、预算与 Agent endpoint 安全
-- [009 Built-in Evaluators](specs/009-built-in-evaluators/spec.md)：九类确定性评估器、版本化 Registry、安全 details 与 Suite/Run 快照集成
-- [010 Baseline Comparison](specs/010-baseline-comparison/spec.md)：命名 Baseline、六类确定性指标、逐 Case 差异与不可变比较结果
-- [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
-- [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
-- [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
-- [安全策略](SECURITY.md)：漏洞报告与敏感数据边界
+### 3. 验证机器契约
 
-## 当前状态
+```bash
+python -m pip install --requirement tools/contract-validation/requirements.txt
+python tools/contract-validation/validate_contracts.py
+```
 
-Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已完成查询 API，`006` 已完成 React Trace Console，`007` 已完成 Dataset 管理纵向切片，`008` 已完成 Evaluation Runner，`009` 已完成九类内置确定性 Evaluator 与 Runner 集成，`010` 已完成命名 Baseline 与不可变比较；`011–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
+### 4. 启动 Trace Console
 
-> [!NOTE]
-> PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。
+```bash
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Vite 默认监听 `http://127.0.0.1:4173`。Console 通过同源 `/api/v1` 请求 Trace Query API；本地联调时需要由宿主应用或反向代理提供该 API。组件测试和浏览器测试使用仓库内 fixture，不依赖已运行的后端。
+
+> [!TIP]
+> 如果你只想验证 Spring Boot Starter，可直接运行 `starter-acceptance` Profile。它使用本地 HTTP stub，不需要真实 Ingestion 服务、Project API Key 或 Docker。
+
+## 在 Spring AI 应用中使用 Starter
+
+Artifact 尚未发布到公共仓库。当前可在本地 reactor 中使用以下坐标：
+
+```xml
+<dependency>
+  <groupId>io.springagentops</groupId>
+  <artifactId>spring-agentops-spring-boot-starter</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+</dependency>
+```
+
+Starter 默认关闭，且默认不采集内容：
+
+```yaml
+springagentops:
+  enabled: true
+  endpoint: https://springagentops.example/api/v1/ingestion/traces:batch
+  api-key: ${SPRINGAGENTOPS_API_KEY}
+  environment: development
+  service-name: ${spring.application.name}
+  capture:
+    content: false
+```
+
+不要把真实 API Key 写入配置文件、测试 fixture、Issue 或命令历史。完整配置、队列策略、重试行为和内容脱敏规则见 [Starter Quick Start](specs/002-spring-boot-starter/quickstart.md)。
+
+## 架构
+
+```mermaid
+flowchart LR
+    A["Spring AI application"] --> B["SpringAgentOps Starter"]
+    B --> C["Bounded telemetry queue"]
+    C --> D["Trace Ingestion API"]
+    D --> E["MySQL trace store"]
+    E --> F["Trace Query API"]
+    F --> G["React Trace Console"]
+    H["Dataset versions"] --> I["Evaluation Runner"]
+    I --> J["Built-in evaluators"]
+    J --> K["Baseline comparison"]
+```
+
+| 层级 | 当前实现 |
+| --- | --- |
+| Java SDK | 框架无关核心、Spring AI Observation 适配、Spring Boot Starter |
+| 后端 | Spring Boot 模块化单体组件、Spring JDBC、Flyway、MySQL 8.0+ |
+| 前端 | React 19、TypeScript、Vite、TanStack Query、OpenAPI 生成类型 |
+| 契约 | OpenAPI 3.1、JSON Schema、示例与正反测试向量 |
+| 验证 | JUnit 5、Testcontainers、ArchUnit、WireMock、Vitest、Playwright |
+
+后端按 feature package 划分，并禁止跨模块直接访问内部 Repository。大型内容通过可替换的 `ContentStore` 管理，Trace 写入使用事务与 Outbox 协调。详细设计见[平台架构](specs/000-platform/architecture.md)和 [ADR 索引](adr/README.md)。
+
+## 仓库结构
+
+```text
+backend/       Trace ingestion、storage、query、dataset 与 evaluation 模块
+sdk/           Java SDK、Spring AI 适配和 Spring Boot Starter
+frontend/      React Trace Console
+specs/         平台与 Feature 规格、契约、任务和追踪矩阵
+tools/         机器契约校验工具
+adr/           架构决策记录
+docs/          平台文档与设计索引
+```
+
+## 项目状态
+
+| 范围 | 状态 |
+| --- | --- |
+| `001` Trace Event Contract | 已实现并验证 |
+| `002` Spring Boot Starter | 已实现；Artifact 尚未公开发布 |
+| `003–005` Ingestion、Storage、Query | 后端纵向切片已实现 |
+| `006` React Trace Console | 列表、过滤、详情、执行树/瀑布和按需 Content 已实现 |
+| `007–010` Dataset、Evaluation、Evaluator、Comparison | 后端纵向切片已实现 |
+| `011–015` Quality Gate、GitHub App、PR Check、Security、Open-source packaging | Draft / 待实现 |
+
+当前优先级是完成 Quality Gate 与 GitHub Pull Request 回归闭环，然后补齐安全加固和开源发行包装。
+
+## 文档
+
+- [平台愿景与 PRD](specs/000-platform/prd.md)
+- [平台架构](specs/000-platform/architecture.md)
+- [Feature 规格索引](specs/README.md)
+- [平台文档索引](docs/README.md)
+- [Trace Event Contract](specs/001-trace-event-contract/contracts/README.md)
+- [Trace Query OpenAPI](specs/005-trace-query-api/contracts/trace-query.openapi.yaml)
+- [Dataset OpenAPI](specs/007-dataset-management/contracts/dataset.openapi.yaml)
+- [Evaluation Runner OpenAPI](specs/008-evaluation-runner/contracts/evaluation-runner.openapi.yaml)
+- [Baseline Comparison Quick Start](specs/010-baseline-comparison/quickstart.md)
+- [项目工程原则](.specify/memory/constitution.md)
