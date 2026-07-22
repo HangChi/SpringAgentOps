@@ -67,6 +67,7 @@ Spring AI Demo
 - [003 Trace Ingestion](specs/003-trace-ingestion/spec.md)：认证、校验、脱敏、幂等与批量写入
 - [004 Trace Storage](specs/004-trace-storage/spec.md)：MySQL 写模型、ContentStore、Outbox 与保留清理
 - [005 Trace Query API](specs/005-trace-query-api/spec.md)：Project-scoped 列表、详情、按需 Content 与 OpenAPI 3.1.1
+- [006 React Trace Console](specs/006-react-trace-console/spec.md)：URL 过滤、执行树/瀑布同步、移动端 inspector 与按需 Content
 - [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
 - [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
 - [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
@@ -74,7 +75,7 @@ Spring AI Demo
 
 ## 当前状态
 
-Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已实现并完成 OpenAPI、MySQL 8.4、迁移、隔离和性能基准验证；`006–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
+Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已完成查询 API，`006` 已完成 React Trace Console、按需 Content、可访问性与浏览器视觉 Gate；`007–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。

@@ -1,0 +1,67 @@
+name: Frontend Validation
+
+"on":
+  push:
+    paths:
+      - "frontend/**"
+      - "specs/005-trace-query-api/contracts/trace-query.openapi.yaml"
+      - ".github/workflows/frontend.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "specs/005-trace-query-api/contracts/trace-query.openapi.yaml"
+      - ".github/workflows/frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-frontend:
+    name: Type, component, browser, and visual gates
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify generated OpenAPI types
+        run: |
+          pnpm generate:api
+          git diff --exit-code -- src/shared/api/schema.d.ts
+
+      - name: Run component and contract tests
+        run: pnpm test
+
+      - name: Build and enforce bundle budgets
+        run: |
+          pnpm build
+          pnpm check:bundle
+
+      - name: Install Chromium
+        run: pnpm exec playwright install chromium-headless-shell
+
+      - name: Run browser and visual regression tests
+        run: pnpm test:e2e
