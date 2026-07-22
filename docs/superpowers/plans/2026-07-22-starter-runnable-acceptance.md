@@ -32,7 +32,7 @@
 - Consumes: `specs/002-spring-boot-starter/contracts/compatibility-matrix.json` with `springAi.ci` equal to `["1.1.0", "1.1.7"]`.
 - Produces: Maven profile `starter-acceptance`, Failsafe include `**/*AcceptanceIT.java`, and test system property `springagentops.repository-root`.
 
-- [ ] **Step 1: Write the failing POM contract test**
+- [x] **Step 1: Write the failing POM contract test**
 
 Create a JUnit test that parses the module POM with namespace-aware DOM and asserts:
 
@@ -49,7 +49,7 @@ assertThat(xpath.evaluate(
 
 It also loads the compatibility manifest with Jackson and asserts the exact two matrix values.
 
-- [ ] **Step 2: Run the contract test and verify RED**
+- [x] **Step 2: Run the contract test and verify RED**
 
 Run:
 
@@ -60,7 +60,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: FAIL because profile `starter-acceptance` does not exist.
 
-- [ ] **Step 3: Add the minimal Maven profile**
+- [x] **Step 3: Add the minimal Maven profile**
 
 Add the compatibility manifest as a Starter test resource. Add a profile containing `maven-failsafe-plugin` with goals `integration-test` and `verify`, include only `**/*AcceptanceIT.java`, and pass:
 
@@ -70,11 +70,11 @@ Add the compatibility manifest as a Starter test resource. Add a profile contain
 </systemPropertyVariables>
 ```
 
-- [ ] **Step 4: Run the contract test and verify GREEN**
+- [x] **Step 4: Run the contract test and verify GREEN**
 
 Run the Step 2 command. Expected: `StarterAcceptanceProfileContractTest` PASS.
 
-- [ ] **Step 5: Commit the profile contract**
+- [x] **Step 5: Commit the profile contract**
 
 ```powershell
 git add -- sdk/spring-agentops-spring-boot-starter/pom.xml sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/StarterAcceptanceProfileContractTest.java
@@ -94,7 +94,7 @@ git commit -m "Add starter acceptance profile"
 - Consumes: repository root system property and manifest `springAi.ci` versions.
 - Produces: `MavenWrapperMatrix.run(List<String> versions)`; each version executes the full reactor `test` goal with `-Dspring-ai.version=<version>` and a finite timeout.
 
-- [ ] **Step 1: Write the failing compatibility acceptance test**
+- [x] **Step 1: Write the failing compatibility acceptance test**
 
 ```java
 @Test
@@ -106,7 +106,7 @@ void supportedSpringAiPatchesBuildAndPassTheFullTestSuite() throws Exception {
 }
 ```
 
-- [ ] **Step 2: Compile acceptance tests and verify RED**
+- [x] **Step 2: Compile acceptance tests and verify RED**
 
 Run:
 
@@ -117,7 +117,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: test compilation FAIL because `MavenWrapperMatrix` is missing.
 
-- [ ] **Step 3: Implement the bounded wrapper runner**
+- [x] **Step 3: Implement the bounded wrapper runner**
 
 Implement a test-support class that:
 
@@ -129,11 +129,11 @@ Implement a test-support class that:
 - returns immutable results containing only version, exit code, timeout flag, elapsed duration, and bounded output;
 - throws/asserts using the version plus the last safe output section.
 
-- [ ] **Step 4: Verify both compatibility cells GREEN**
+- [x] **Step 4: Verify both compatibility cells GREEN**
 
 Run the Step 2 command. Expected: nested Maven reactors PASS for Spring AI `1.1.0` and `1.1.7`.
 
-- [ ] **Step 5: Add the CI matrix**
+- [x] **Step 5: Add the CI matrix**
 
 Create `starter.yml` with Java 21 and two jobs:
 
@@ -145,7 +145,7 @@ strategy:
 
 The matrix runs `./mvnw --batch-mode --no-transfer-progress -Dspring-ai.version=${{ matrix.spring-ai }} test`. A separate current-patch job runs `./mvnw --batch-mode --no-transfer-progress -Pstarter-acceptance verify`.
 
-- [ ] **Step 6: Commit compatibility acceptance**
+- [x] **Step 6: Commit compatibility acceptance**
 
 ```powershell
 git add -- .github/workflows/starter.yml sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/MavenWrapperMatrix.java sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/SpringAiCompatibilityAcceptanceIT.java
@@ -164,7 +164,7 @@ git commit -m "Verify Spring AI compatibility matrix"
 - Consumes: real `ChatModelObservationHandler`, `BoundedTelemetryQueue`, `TelemetryRuntime`, and a deliberately blocking `TraceTransport`.
 - Produces: `SynchronousPathProbe.Measurement(sampleCount, p95Nanos, p99Nanos)` and safe summary text.
 
-- [ ] **Step 1: Write the failing acceptance tests**
+- [x] **Step 1: Write the failing acceptance tests**
 
 Add two tests:
 
@@ -185,19 +185,19 @@ void blockedTransportNeverBlocksTheBusinessThread() {
 }
 ```
 
-- [ ] **Step 2: Compile and verify RED**
+- [x] **Step 2: Compile and verify RED**
 
 Run the acceptance command limited to `SynchronousPathPerformanceAcceptanceIT`. Expected: compilation FAIL because `SynchronousPathProbe` is missing.
 
-- [ ] **Step 3: Implement measurement and blocking support**
+- [x] **Step 3: Implement measurement and blocking support**
 
 Use fixed observation inputs and content-disabled handlers. Warm up baseline and instrumented registries, record paired durations, clamp each incremental value to zero, sort, and use nearest-rank percentiles. For the blocking test, start a real runtime with a transport held by a latch, wait until its worker enters transport, then complete a second Observation on executor `acceptance-business` and require it to finish within 250 ms before releasing transport.
 
-- [ ] **Step 4: Verify GREEN and repeatability**
+- [x] **Step 4: Verify GREEN and repeatability**
 
 Run the focused acceptance test twice. Expected both runs: P95 ≤ 1,000 µs, P99 ≤ 5,000 µs, business callback completes while transport remains blocked, transport caller is `springagentops-export`.
 
-- [ ] **Step 5: Commit the probes**
+- [x] **Step 5: Commit the probes**
 
 ```powershell
 git add -- sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/SynchronousPathPerformanceAcceptanceIT.java sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/SynchronousPathProbe.java
@@ -216,7 +216,7 @@ git commit -m "Add synchronous path acceptance probes"
 - Consumes: actual `SpringAgentOpsAutoConfiguration`, auto-configured MODEL/TOOL handlers, JDK `HttpTraceTransport`, and loopback `HttpServer`.
 - Produces: finite-wait recorded requests exposing decoded JSON, content encoding, API-key header presence, idempotency key, and request thread.
 
-- [ ] **Step 1: Write three failing Quick Start scenarios**
+- [x] **Step 1: Write three failing Quick Start scenarios**
 
 Add tests for:
 
@@ -226,19 +226,19 @@ Add tests for:
 
 The tests boot the actual auto-configuration with loopback endpoint, fake 16+ character API key, `development`, service name, `100ms` interval, finite shutdown timeout, and default GZIP.
 
-- [ ] **Step 2: Compile and verify RED**
+- [x] **Step 2: Compile and verify RED**
 
 Run the focused acceptance test. Expected: compilation FAIL because `QuickStartHttpStub` is missing.
 
-- [ ] **Step 3: Implement the HTTP stub harness**
+- [x] **Step 3: Implement the HTTP stub harness**
 
-Use `HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)`, record requests into a blocking queue, decode GZIP when declared, respond 202, and close the exchange. Provide a two-second `awaitRequest()` deadline and `AutoCloseable.close()` that stops the server and executor.
+Use `HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)`, record requests into a blocking queue, decode GZIP when declared, respond 202, and close the exchange. Provide a three-second `awaitRequest()` deadline and `AutoCloseable.close()` that stops the server and executor.
 
-- [ ] **Step 4: Verify all three scenarios GREEN**
+- [x] **Step 4: Verify all three scenarios GREEN**
 
 Run the focused acceptance test. Expected: all three scenarios PASS with requests generated by the real worker and transport.
 
-- [ ] **Step 5: Commit Quick Start acceptance**
+- [x] **Step 5: Commit Quick Start acceptance**
 
 ```powershell
 git add -- sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/QuickStartHttpStub.java sdk/spring-agentops-spring-boot-starter/src/test/java/io/springagentops/starter/acceptance/QuickStartHttpStubAcceptanceIT.java
@@ -261,7 +261,7 @@ git commit -m "Verify Quick Start with HTTP stub"
 - Consumes: actual command outputs from Tasks 1–4.
 - Produces: final T090–T093 evidence, release compatibility statement, and one documented acceptance command.
 
-- [ ] **Step 1: Run the single acceptance entry point**
+- [x] **Step 1: Run the single acceptance entry point**
 
 ```powershell
 $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
@@ -270,7 +270,7 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
 
 Expected: all ordinary tests, three acceptance IT classes, and both nested compatibility builds PASS.
 
-- [ ] **Step 2: Run contract validation**
+- [x] **Step 2: Run contract validation**
 
 ```powershell
 python tools/contract-validation/validate_contracts.py
@@ -278,15 +278,15 @@ python tools/contract-validation/validate_contracts.py
 
 Expected: Starter contracts and Markdown links PASS. If the managed environment lacks validator dependencies, install only the pinned `tools/contract-validation/requirements.txt` dependencies after approval, then rerun.
 
-- [ ] **Step 3: Update evidence documents**
+- [x] **Step 3: Update evidence documents**
 
 Mark T090–T093 complete with exact class/command evidence. Set traceability to Merge Ready, add the measured P95/P99 values from the successful run, state the tested compatibility versions, document the single command and expected signals, and record all Merge Ready checklist items truthfully.
 
-- [ ] **Step 4: Re-run verification after documentation changes**
+- [x] **Step 4: Re-run verification after documentation changes**
 
 Run contract validation and `-Pstarter-acceptance verify` again. Expected: both PASS with no secret canary in logs.
 
-- [ ] **Step 5: Review the complete diff**
+- [x] **Step 5: Review the complete diff**
 
 ```powershell
 git diff --check
@@ -296,7 +296,7 @@ git diff --stat
 
 Confirm there are no placeholders, generated artifacts, secrets, unrelated edits, branch changes, or public API changes.
 
-- [ ] **Step 6: Commit final evidence**
+- [x] **Step 6: Commit final evidence**
 
 ```powershell
 git add -- specs/002-spring-boot-starter/tasks.md specs/002-spring-boot-starter/traceability.md specs/002-spring-boot-starter/quickstart.md specs/002-spring-boot-starter/checklists/merge-ready.md specs/002-spring-boot-starter/compatibility.md docs/superpowers/plans/2026-07-22-starter-runnable-acceptance.md

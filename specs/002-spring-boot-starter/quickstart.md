@@ -1,7 +1,7 @@
 # Spring Boot Starter Quick Start（规格预览）
 
 - Feature ID：`002-spring-boot-starter`
-- 状态：Accepted（Artifact 尚未发布）
+- 状态：Merge Ready（Artifact 尚未发布）
 - 说明：公共配置预览；Artifact 尚未发布
 
 ## 1. 添加依赖
@@ -86,3 +86,37 @@ springagentops:
 - [001 Trace Event Contract](../001-trace-event-contract/spec.md)
 
 实现完成后的 Quick Start 必须使用 HTTP stub 或 Docker Compose Ingestion 验证一个 ChatModel 成功调用、一个 Tool 失败和默认不采集内容三个场景。
+
+## 6. 一键本地验收
+
+前置条件：Java 21；使用仓库内 Maven Wrapper，不需要真实 Ingestion、Project API Key 或 Docker。
+
+Windows PowerShell：
+
+```powershell
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21.0.11'
+.\mvnw.cmd --batch-mode --no-transfer-progress -Pstarter-acceptance verify
+```
+
+Linux/macOS：
+
+```bash
+./mvnw --batch-mode --no-transfer-progress -Pstarter-acceptance verify
+```
+
+该命令会依次验证：
+
+- 全仓普通单元、集成与契约测试；
+- Spring AI `1.1.0` 和 `1.1.7` 两个完整 Maven reactor；
+- 同步路径相对 Observation 基线的 P95/P99 增量开销和 transport 阻塞隔离；
+- loopback HTTP stub 上的 MODEL 成功、TOOL 失败和默认 `NOT_CAPTURED` 三场景；
+- GZIP、API-key header 存在性、Idempotency-Key 与 001 TraceBatch Schema。
+
+成功信号为 Maven `BUILD SUCCESS`，并显示 6 个 acceptance IT 全部通过。性能探针会打印本机的样本数、P95 和 P99；硬门槛分别为 1 ms 和 5 ms。
+
+机器契约另运行：
+
+```bash
+python -m pip install --disable-pip-version-check --requirement tools/contract-validation/requirements.txt
+python tools/contract-validation/validate_contracts.py
+```

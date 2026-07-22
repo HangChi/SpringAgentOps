@@ -62,7 +62,7 @@
 
 ## Slice 9：兼容、性能与文档
 
-- [ ] **T090** 运行 Spring AI 1.1.x 最低/最新 patch 兼容矩阵。需求：NFR-ST-COMPAT-001。
-- [ ] **T091** 运行同步路径 JMH/等价基准和阻塞探针。需求：NFR-ST-PERF-001。
-- [ ] **T092** 用 HTTP stub 验证 Quick Start 三场景。需求：AC-ST-002–005。
-- [ ] **T093** 更新追踪矩阵、checklists 与发布兼容说明，执行全仓测试。
+- [x] **T090** 运行 Spring AI 1.1.x 最低/最新 patch 兼容矩阵。需求：NFR-ST-COMPAT-001。证据：`SpringAiCompatibilityAcceptanceIT` 使用 Maven Wrapper 对 `1.1.0`、`1.1.7` 分别执行完整 reactor 测试；`.github/workflows/starter.yml` 固化同一矩阵。
+- [x] **T091** 运行同步路径 JMH/等价基准和阻塞探针。需求：NFR-ST-PERF-001。证据：`SynchronousPathPerformanceAcceptanceIT`；2026-07-22 最终完整验收 10,000 样本 P95=16 µs、P99=46 µs，阻塞 transport 不阻塞业务线程。
+- [x] **T092** 用 HTTP stub 验证 Quick Start 三场景。需求：AC-ST-002–005。证据：`QuickStartHttpStubAcceptanceIT` 3/3 PASS，覆盖 MODEL/OK、TOOL/ERROR 原异常保持、默认 `NOT_CAPTURED` 和 001 Schema。
+- [x] **T093** 更新追踪矩阵、checklists 与发布兼容说明，执行全仓测试。证据：`.\mvnw.cmd --batch-mode --no-transfer-progress -Pstarter-acceptance verify` BUILD SUCCESS；普通测试 121 个、验收 IT 6 个、嵌套兼容矩阵 2 格；机器契约校验 PASS。
