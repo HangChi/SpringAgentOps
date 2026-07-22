@@ -6,7 +6,7 @@
 | 002 | [Spring Boot Starter](002-spring-boot-starter/spec.md) | Accepted / Implementation Ready |
 | 003 | [Trace Ingestion](003-trace-ingestion/spec.md) | Draft |
 | 004 | [Trace Storage](004-trace-storage/spec.md) | Draft |
-| 005 | [Trace Query API](005-trace-query-api/spec.md) | Draft |
+| 005 | [Trace Query API](005-trace-query-api/spec.md) | Implemented / Contract Validated |
 | 006 | [React Trace Console](006-react-trace-console/spec.md) | Draft |
 | 007 | [Dataset Management](007-dataset-management/spec.md) | Draft |
 | 008 | [Evaluation Runner](008-evaluation-runner/spec.md) | Draft |

@@ -3,7 +3,7 @@
 面向 Spring AI 开发者、GitHub 开源项目维护者和企业 AI 团队的开源 Agent 可观测、评测与回归检查平台。
 
 > [!IMPORTANT]
-> 项目目前处于规格与项目基线阶段，尚未提供可运行服务。首个 [Trace Event Contract](specs/001-trace-event-contract/spec.md) 已于 2026-07-21 达到 Contract Ready；其机器契约、正负测试向量与基础 CI 已可作为 Starter 和 Ingestion API 后续规格的稳定输入。
+> 项目仍处于纵向切片开发阶段。Trace Ingestion、MySQL Trace Storage 与 Trace Query API 已有可验证的后端实现；查询入口在宿主应用未提供 `ProjectAccessAuthorizer` 时默认拒绝全部访问，尚不是完整生产发行版。
 
 SpringAgentOps 不创建新的 Agent 编排框架。它关注 Agent 上线后的工程问题：还原执行链路、定位失败、重复评测、比较版本，并在 Pull Request 合并前识别质量、延迟、成本和安全回归。
 
@@ -64,6 +64,9 @@ Spring AI Demo
 - [平台规格设计草案](specs/000-platform/spec.md)：SDD 方法、技术草案、质量门和实施顺序
 - [001 Trace Event Contract](specs/001-trace-event-contract/spec.md)：Trace/Span 模型、OpenTelemetry 映射与批量上报契约
 - [002 Spring Boot Starter](specs/002-spring-boot-starter/spec.md)：Spring AI Observation 采集、有界队列、内容保护与异步上报规格
+- [003 Trace Ingestion](specs/003-trace-ingestion/spec.md)：认证、校验、脱敏、幂等与批量写入
+- [004 Trace Storage](specs/004-trace-storage/spec.md)：MySQL 写模型、ContentStore、Outbox 与保留清理
+- [005 Trace Query API](specs/005-trace-query-api/spec.md)：Project-scoped 列表、详情、按需 Content 与 OpenAPI 3.1.1
 - [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
 - [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
 - [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
@@ -71,7 +74,7 @@ Spring AI Demo
 
 ## 当前状态
 
-Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready，`003–015` 的独立 Feature 规格集保持 Draft。当前按 SDD + TDD 实现 002 的首个纵向切片，不并行实现其他 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
+Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已实现并完成 OpenAPI、MySQL 8.4、迁移、隔离和性能基准验证；`006–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。

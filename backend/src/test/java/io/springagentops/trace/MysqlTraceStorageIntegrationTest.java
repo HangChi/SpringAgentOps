@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -74,7 +75,7 @@ final class MysqlTraceStorageIntegrationTest {
                 Integer.class)).isEqualTo(1);
         Flyway full = Flyway.configure().dataSource(dataSource).load();
         full.migrate();
-        assertThat(full.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(full.info().current().getVersion().getVersion()).isEqualTo("3");
     }
 
     @BeforeEach
@@ -409,6 +410,11 @@ final class MysqlTraceStorageIntegrationTest {
             if (failDelete) {
                 throw new IllegalStateException("simulated object delete failure");
             }
+        }
+
+        @Override
+        public Optional<ContentObject> read(ContentReference reference) {
+            return Optional.empty();
         }
     }
 }

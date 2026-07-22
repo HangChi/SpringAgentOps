@@ -1,5 +1,7 @@
 package io.springagentops.trace;
 
+import java.util.Optional;
+
 /** Stores already-redacted captured content behind opaque, location-free references. */
 public interface ContentStore {
 
@@ -10,6 +12,8 @@ public interface ContentStore {
     void discard(StagedContent staged);
 
     void delete(ContentReference reference);
+
+    Optional<ContentObject> read(ContentReference reference);
 
     record ContentPayload(String mediaType, byte[] bytes) {
         public ContentPayload {
@@ -30,6 +34,20 @@ public interface ContentStore {
             if (value == null || !value.matches("[0-9a-f]{32}")) {
                 throw new IllegalArgumentException("invalid opaque content reference");
             }
+        }
+    }
+
+    record ContentObject(String mediaType, byte[] bytes) {
+        public ContentObject {
+            if (mediaType == null || mediaType.isBlank()) {
+                throw new IllegalArgumentException("mediaType is required");
+            }
+            bytes = bytes.clone();
+        }
+
+        @Override
+        public byte[] bytes() {
+            return bytes.clone();
         }
     }
 

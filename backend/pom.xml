@@ -79,12 +79,60 @@
                     <include>trace.schema.json</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/005-trace-query-api/contracts</directory>
+                <targetPath>contracts/005</targetPath>
+                <includes>
+                    <include>trace-query.openapi.yaml</include>
+                </includes>
+            </resource>
         </resources>
         <testResources>
             <testResource>
                 <directory>${maven.multiModuleProjectDirectory}/specs/001-trace-event-contract/contracts</directory>
                 <targetPath>contracts/001</targetPath>
             </testResource>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/005-trace-query-api/contracts</directory>
+                <targetPath>contracts/005</targetPath>
+            </testResource>
         </testResources>
+        <plugins>
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>7.23.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-trace-query-test-client</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${maven.multiModuleProjectDirectory}/specs/005-trace-query-api/contracts/trace-query.openapi.yaml</inputSpec>
+                            <generatorName>java</generatorName>
+                            <output>${project.build.directory}/generated-test-sources/trace-query-client</output>
+                            <apiPackage>io.springagentops.generated.tracequery.api</apiPackage>
+                            <modelPackage>io.springagentops.generated.tracequery.model</modelPackage>
+                            <invokerPackage>io.springagentops.generated.tracequery.client</invokerPackage>
+                            <addCompileSourceRoot>false</addCompileSourceRoot>
+                            <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <skipValidateSpec>false</skipValidateSpec>
+                            <configOptions>
+                                <library>native</library>
+                                <dateLibrary>java8</dateLibrary>
+                                <sourceFolder>src/main/java</sourceFolder>
+                                <useJakartaEe>true</useJakartaEe>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 </project>

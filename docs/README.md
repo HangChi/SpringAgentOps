@@ -31,7 +31,7 @@
 | [002-spring-boot-starter](../specs/002-spring-boot-starter/spec.md) | Spring AI Observation 采集、有界队列、内容保护与异步上报 | Accepted / Implementation Ready |
 | [003-trace-ingestion](../specs/003-trace-ingestion/spec.md) | Trace Batch 认证、校验、脱敏、幂等与部分成功边界 | Draft / Specification review |
 | [004-trace-storage](../specs/004-trace-storage/spec.md) | MySQL TraceStore、ContentStore、并发幂等与有界保留清理 | Draft / Specification review |
-| [005-trace-query-api](../specs/005-trace-query-api/spec.md) | Trace 列表、详情、Content 按需加载与 Project 隔离查询 | Draft / Specification review |
+| [005-trace-query-api](../specs/005-trace-query-api/spec.md) | Trace 列表、详情、Content 按需加载与 Project 隔离查询 | Implemented / Contract Validated |
 | [006-react-trace-console](../specs/006-react-trace-console/spec.md) | Trace 列表、执行树、瀑布图与按需 Content 交互 | Draft / Specification review |
 | [007-dataset-management](../specs/007-dataset-management/spec.md) | Dataset 版本、Test Case、JSONL 导入导出与不可变性 | Draft / Specification review |
 | [008-evaluation-runner](../specs/008-evaluation-runner/spec.md) | Evaluation Suite、异步 Run、恢复、取消与 Agent endpoint 安全 | Draft / Specification review |

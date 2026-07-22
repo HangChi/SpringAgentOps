@@ -29,8 +29,15 @@ final class LocalFileContentStoreTest {
 
         store.finalizeContent(staged);
         assertThat(Files.walk(root).filter(Files::isRegularFile)).hasSize(1);
+        assertThat(store.read(staged.reference()))
+                .hasValueSatisfying(content -> {
+                    assertThat(content.mediaType()).isEqualTo("application/json");
+                    assertThat(content.bytes()).isEqualTo(
+                            "{\"prompt\":\"[REDACTED]\"}".getBytes(StandardCharsets.UTF_8));
+                });
 
         store.delete(staged.reference());
         assertThat(Files.walk(root).filter(Files::isRegularFile)).isEmpty();
+        assertThat(store.read(staged.reference())).isEmpty();
     }
 }

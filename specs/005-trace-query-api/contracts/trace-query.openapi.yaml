@@ -1,0 +1,223 @@
+openapi: 3.1.1
+info:
+  title: SpringAgentOps Trace Query API
+  version: 1.0.0
+  description: Project-scoped Trace list, detail, and on-demand captured content.
+security:
+  - projectSession: []
+paths:
+  /api/v1/projects/{projectId}/traces:
+    get:
+      operationId: listTraces
+      summary: List traces in a bounded time window
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: status, in: query, schema: { type: string, maxLength: 255 } }
+        - { name: environment, in: query, schema: { type: string, maxLength: 255 } }
+        - { name: serviceName, in: query, schema: { type: string, maxLength: 255 } }
+        - { name: agent, in: query, schema: { type: string, maxLength: 255 } }
+        - { name: model, in: query, schema: { type: string, maxLength: 255 } }
+        - { name: tool, in: query, schema: { type: string, maxLength: 255 } }
+        - { name: minDurationMs, in: query, schema: { type: integer, format: int64, minimum: 0 } }
+        - { name: traceId, in: query, schema: { $ref: '#/components/schemas/TraceId' } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 4096 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: Stable descending page; never contains Span or Content payloads.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TraceListResponse' }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/QueryUnavailable' }
+  /api/v1/projects/{projectId}/traces/{traceId}:
+    get:
+      operationId: getTraceDetail
+      summary: Get a Trace and deterministic flat Span projections
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/TraceId'
+      responses:
+        '200':
+          description: Trace detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TraceDetail' }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/QueryUnavailable' }
+  /api/v1/projects/{projectId}/traces/{traceId}/spans/{spanId}/contents/{slot}:
+    get:
+      operationId: getSpanContent
+      summary: Fetch one captured Content slot on demand
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/TraceId'
+        - $ref: '#/components/parameters/SpanId'
+        - name: slot
+          in: path
+          required: true
+          schema: { type: string, enum: [input, output, stackTrace] }
+      responses:
+        '200':
+          description: Content state. Responses include Cache-Control no-store, private.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: 'no-store, private' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContentResponse' }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ContentUnavailable' }
+components:
+  securitySchemes:
+    projectSession:
+      type: http
+      scheme: bearer
+      bearerFormat: OIDC access token
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    TraceId:
+      name: traceId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/TraceId' }
+    SpanId:
+      name: spanId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/SpanId' }
+  responses:
+    InvalidQuery:
+      description: Invalid filter, identifier, time window, or cursor
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Missing or unauthorized resources use the same response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ContentUnavailable:
+      description: Content is pending or its object is temporarily unavailable
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    QueryUnavailable:
+      description: Trace query storage is temporarily unavailable
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    TraceId: { type: string, pattern: '^[0-9a-f]{32}$' }
+    SpanId: { type: string, pattern: '^[0-9a-f]{16}$' }
+    TraceListResponse:
+      type: object
+      additionalProperties: false
+      required: [items, queryWindow]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TraceListItem' }
+        nextCursor: { type: [string, 'null'] }
+        queryWindow: { $ref: '#/components/schemas/QueryWindow' }
+    QueryWindow:
+      type: object
+      additionalProperties: false
+      required: [from, to]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+    TraceListItem:
+      type: object
+      additionalProperties: false
+      required: [traceId, startedAt, durationMs, tokenCount]
+      properties:
+        traceId: { $ref: '#/components/schemas/TraceId' }
+        startedAt: { type: string, format: date-time }
+        serviceName: { type: [string, 'null'] }
+        environment: { type: [string, 'null'] }
+        agent: { type: [string, 'null'] }
+        status: { type: [string, 'null'] }
+        durationMs: { type: integer, format: int64, minimum: 0 }
+        tokenCount: { type: integer, format: int64, minimum: 0 }
+        estimatedCost: { type: [number, 'null'] }
+        estimatedCostStatus: { type: [string, 'null'] }
+    TraceDetail:
+      type: object
+      additionalProperties: false
+      required: [trace, completion, spans]
+      properties:
+        trace: { $ref: '#/components/schemas/TraceListItem' }
+        rootSpanId:
+          oneOf: [{ $ref: '#/components/schemas/SpanId' }, { type: 'null' }]
+        completion: { type: string }
+        spans:
+          type: array
+          items: { $ref: '#/components/schemas/SpanDetail' }
+    SpanDetail:
+      type: object
+      additionalProperties: false
+      required: [spanId, relation, type, startedAt, contentAvailability]
+      properties:
+        spanId: { $ref: '#/components/schemas/SpanId' }
+        parentSpanId:
+          oneOf: [{ $ref: '#/components/schemas/SpanId' }, { type: 'null' }]
+        relation: { type: string, enum: [ROOT, CHILD, ORPHAN] }
+        type: { type: string }
+        kind: { type: [string, 'null'] }
+        name: { type: [string, 'null'] }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+        status: { type: [object, 'null'], additionalProperties: true }
+        attributes: { type: [object, 'null'], additionalProperties: true }
+        events: { type: [array, 'null'], items: {} }
+        links: { type: [array, 'null'], items: {} }
+        contentAvailability:
+          type: object
+          additionalProperties: false
+          required: [input, output, stackTrace]
+          properties:
+            input: { $ref: '#/components/schemas/ContentState' }
+            output: { $ref: '#/components/schemas/ContentState' }
+            stackTrace: { $ref: '#/components/schemas/ContentState' }
+    ContentState:
+      type: string
+      enum: [NOT_CAPTURED, CAPTURED_EMPTY, AVAILABLE, EXPIRED, DELETED]
+    ContentResponse:
+      type: object
+      additionalProperties: false
+      required: [state]
+      properties:
+        state: { $ref: '#/components/schemas/ContentState' }
+        mediaType: { type: [string, 'null'] }
+        value: {}
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, message]
+      properties:
+        field: { type: string }
+        message: { type: string }
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, message, requestId, fields]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }

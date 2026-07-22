@@ -1,15 +1,21 @@
 package io.springagentops.trace;
 
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Local durable content adapter. Its public values never reveal filesystem locations. */
 public final class LocalFileContentStore implements ContentStore {
+
+    private static final int FILE_MAGIC = 0x53414f43;
+    private static final int MAX_CONTENT_BYTES = 64 * 1024 * 1024;
 
     private final Path stagingRoot;
     private final Path contentRoot;
@@ -35,7 +41,14 @@ public final class LocalFileContentStore implements ContentStore {
         String reference = randomToken();
         String stagingToken = randomToken();
         try {
-            Files.write(stagedPath(stagingToken), payload.bytes());
+            try (DataOutputStream output = new DataOutputStream(
+                    Files.newOutputStream(stagedPath(stagingToken)))) {
+                byte[] bytes = payload.bytes();
+                output.writeInt(FILE_MAGIC);
+                output.writeUTF(payload.mediaType());
+                output.writeInt(bytes.length);
+                output.write(bytes);
+            }
             return new StagedContent(new ContentReference(reference), stagingToken);
         }
         catch (IOException exception) {
@@ -70,6 +83,32 @@ public final class LocalFileContentStore implements ContentStore {
         }
         catch (IOException exception) {
             throw new ContentStoreException("cannot delete content", exception);
+        }
+    }
+
+    @Override
+    public Optional<ContentObject> read(ContentReference reference) {
+        Path path = contentPath(reference);
+        if (!Files.exists(path)) {
+            return Optional.empty();
+        }
+        try (DataInputStream input = new DataInputStream(Files.newInputStream(path))) {
+            if (input.readInt() != FILE_MAGIC) {
+                throw new ContentStoreException("content object has invalid format", null);
+            }
+            String mediaType = input.readUTF();
+            int length = input.readInt();
+            if (length < 0 || length > MAX_CONTENT_BYTES) {
+                throw new ContentStoreException("content object length is invalid", null);
+            }
+            byte[] bytes = input.readNBytes(length);
+            if (bytes.length != length || input.read() != -1) {
+                throw new ContentStoreException("content object is truncated or has trailing data", null);
+            }
+            return Optional.of(new ContentObject(mediaType, bytes));
+        }
+        catch (IOException exception) {
+            throw new ContentStoreException("cannot read content", exception);
         }
     }
 

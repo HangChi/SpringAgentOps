@@ -1,7 +1,7 @@
 # Feature Specification：Trace Query API
 
 - Feature ID：`005-trace-query-api`
-- 状态：Draft
+- 状态：Implemented / Contract Validated
 - 创建日期：2026-07-21
 - 依赖：004、001；Identity/Project authorization port
 
@@ -28,4 +28,4 @@
 
 时间/多过滤组合分页无重复遗漏；详情正确构造多根/orphan/迟到 Span；列表 SQL 不读取 content；NOT_CAPTURED 与空内容可区分；跨 Project 请求统一 404/forbidden policy；过期 content 返回明确状态；性能预算、排序稳定性和 cursor 篡改测试通过。
 
-身份提供方不在本 Feature；只依赖已认证 principal + authorizer port。完成需 OpenAPI、查询计划基准和四 Gate。
+身份提供方不在本 Feature；只依赖已认证 principal + authorizer port。测试仅使用 authorizer fake，生产缺省 authorizer 永远拒绝访问，直至应用提供真实实现。OpenAPI、查询计划基准和自动化 Gate 已落地。

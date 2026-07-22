@@ -1,7 +1,9 @@
 package io.springagentops.trace.internal;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -172,8 +174,10 @@ public final class JdbcTraceStore implements TraceStore, TraceWritePort {
             try {
                 jdbc.update("INSERT INTO span_record (internal_id, trace_internal_id, project_id, "
                                 + "external_trace_id, external_span_id, parent_span_id, canonical_digest, "
-                                + "digest_algorithm, span_type, started_at, ended_at, span_json, created_at) "
-                                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                + "digest_algorithm, span_type, started_at, ended_at, span_json, "
+                                + "agent_name, model_name, tool_name, input_tokens, output_tokens, "
+                                + "reasoning_tokens, created_at) "
+                                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         spanInternalId,
                         traceInternalId,
                         projectId,
@@ -186,6 +190,13 @@ public final class JdbcTraceStore implements TraceStore, TraceWritePort {
                         TraceStorageCodec.timestamp(span.original(), "startedAt", true),
                         TraceStorageCodec.timestamp(span.original(), "endedAt", false),
                         TraceStorageCodec.json(json, span.stored()),
+                        textAttribute(span.original(), "gen_ai.agent.name"),
+                        firstTextAttribute(span.original(),
+                                "gen_ai.request.model", "gen_ai.response.model"),
+                        textAttribute(span.original(), "gen_ai.tool.name"),
+                        longAttribute(span.original(), "gen_ai.usage.input_tokens"),
+                        longAttribute(span.original(), "gen_ai.usage.output_tokens"),
+                        longAttribute(span.original(), "gen_ai.usage.reasoning.output_tokens"),
                         now);
                 inserted = true;
             }
@@ -208,6 +219,7 @@ public final class JdbcTraceStore implements TraceStore, TraceWritePort {
                 results.add(new SpanResult(spanIdText, TraceStore.Outcome.ACCEPTED));
             }
         }
+        refreshTraceProjection(projectId, traceInternalId);
         return List.copyOf(results);
     }
 
@@ -221,13 +233,20 @@ public final class JdbcTraceStore implements TraceStore, TraceWritePort {
         metadata.remove("spans");
         jdbc.update("INSERT INTO trace_record (internal_id, project_id, external_trace_id, root_span_id, "
                         + "completion, started_at, ended_at, source_json, resource_json, trace_metadata_json, "
-                        + "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                        + "service_name, environment_name, status_code, duration_ms, estimated_cost, "
+                        + "estimated_cost_status, created_at, updated_at) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
                         + "ON DUPLICATE KEY UPDATE "
                         + "started_at = LEAST(started_at, VALUES(started_at)), "
                         + "ended_at = CASE WHEN ended_at IS NULL THEN VALUES(ended_at) "
                         + "WHEN VALUES(ended_at) IS NULL THEN ended_at ELSE GREATEST(ended_at, VALUES(ended_at)) END, "
                         + "completion = CASE WHEN completion = 'COMPLETE' OR VALUES(completion) = 'COMPLETE' "
-                        + "THEN 'COMPLETE' ELSE VALUES(completion) END, updated_at = VALUES(updated_at)",
+                        + "THEN 'COMPLETE' ELSE VALUES(completion) END, "
+                        + "duration_ms = TIMESTAMPDIFF(MICROSECOND, started_at, ended_at) DIV 1000, "
+                        + "status_code = COALESCE(VALUES(status_code), status_code), "
+                        + "estimated_cost = COALESCE(VALUES(estimated_cost), estimated_cost), "
+                        + "estimated_cost_status = COALESCE(VALUES(estimated_cost_status), estimated_cost_status), "
+                        + "updated_at = VALUES(updated_at)",
                 TraceStorageCodec.uuid(),
                 projectId,
                 traceId,
@@ -238,8 +257,25 @@ public final class JdbcTraceStore implements TraceStore, TraceWritePort {
                 TraceStorageCodec.json(json, write.source()),
                 TraceStorageCodec.json(json, write.resource()),
                 TraceStorageCodec.json(json, metadata),
+                write.resource().path("serviceName").asText(null),
+                write.resource().path("environment").asText(null),
+                trace.path("status").path("code").asText(null),
+                durationMillis(trace),
+                decimal(trace.path("estimatedCost").path("amount")),
+                trace.path("estimatedCost").path("status").asText(null),
                 now,
                 now);
+    }
+
+    private void refreshTraceProjection(String projectId, byte[] traceInternalId) {
+        jdbc.update("UPDATE trace_record trace SET "
+                        + "agent_name = (SELECT MAX(span.agent_name) FROM span_record span "
+                        + "WHERE span.project_id = ? AND span.trace_internal_id = trace.internal_id), "
+                        + "token_count = (SELECT COALESCE(SUM(span.input_tokens + span.output_tokens "
+                        + "+ span.reasoning_tokens), 0) FROM span_record span "
+                        + "WHERE span.project_id = ? AND span.trace_internal_id = trace.internal_id) "
+                        + "WHERE trace.project_id = ? AND trace.internal_id = ?",
+                projectId, projectId, projectId, traceInternalId);
     }
 
     private void persistContent(
@@ -301,6 +337,31 @@ public final class JdbcTraceStore implements TraceStore, TraceWritePort {
         return value.isMissingNode() || value.isNull() || value.asText().isBlank()
                 ? null
                 : TraceStorageCodec.hex(value.asText(), length, field);
+    }
+
+    private static String textAttribute(JsonNode span, String name) {
+        JsonNode value = span.path("attributes").path(name);
+        return value.isTextual() ? value.asText() : null;
+    }
+
+    private static String firstTextAttribute(JsonNode span, String first, String second) {
+        String value = textAttribute(span, first);
+        return value == null ? textAttribute(span, second) : value;
+    }
+
+    private static long longAttribute(JsonNode span, String name) {
+        JsonNode value = span.path("attributes").path(name);
+        return value.canConvertToLong() ? value.asLong() : 0L;
+    }
+
+    private static long durationMillis(JsonNode trace) {
+        LocalDateTime start = TraceStorageCodec.timestamp(trace, "startedAt", true);
+        LocalDateTime end = TraceStorageCodec.timestamp(trace, "endedAt", false);
+        return end == null ? 0L : Math.max(0L, Duration.between(start, end).toMillis());
+    }
+
+    private static BigDecimal decimal(JsonNode value) {
+        return value.isNumber() ? value.decimalValue() : null;
     }
 
     private static void requireProject(String projectId) {
