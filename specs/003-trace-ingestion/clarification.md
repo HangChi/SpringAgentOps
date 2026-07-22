@@ -1,6 +1,6 @@
 # Trace Ingestion 澄清记录
 
-- 状态：Proposed
+- 状态：Accepted
 - 日期：2026-07-21
 
 - **Q1 两级校验如何保持部分成功？** 先以流式边界验证可安全读取的外壳；外壳合法后逐 item 校验，框架不得因一个数组元素无效自动拒绝整批。
@@ -11,4 +11,4 @@
 - **Q6 是否发布领域事件？** 只在 write port 成功后通过稳定应用端口发布 `TraceAccepted` 摘要；可靠 outbox 实现属于 004/后续 Worker。
 - **Q7 规范 digest？** JSON 解析、Schema 校验、UTC 时间与属性排序规范化后计算；算法版本写入存储端口契约，不暴露到 HTTP。
 
-批准前需接受 ADR-0001，并确认 Project key/auth 与 policy 端口的临时 fake 不代表完整 Project Feature。
+ADR-0001 已接受；本 Feature 的测试 fake 只验证端口行为，不代表完整 Project 或 Trace Storage 实现。

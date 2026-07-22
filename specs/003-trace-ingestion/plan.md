@@ -1,7 +1,7 @@
 # Trace Ingestion 技术计划
 
-- 状态：Draft
-- 模块：`backend/.../ingestion`
+- 状态：Implemented
+- 模块：`backend/src/main/java/io/springagentops/ingestion`
 
 ```text
 HTTP bytes → size/gzip guard → authentication → envelope parser

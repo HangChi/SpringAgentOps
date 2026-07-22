@@ -1,7 +1,7 @@
 # Feature Specification：Trace Ingestion
 
 - Feature ID：`003-trace-ingestion`
-- 状态：Draft
+- 状态：Implemented
 - 目标版本：v0.0.1
 - 创建日期：2026-07-21
 - 依赖：`001-trace-event-contract`、`002-spring-boot-starter`、ADR-0001、ADR-0002
