@@ -1,7 +1,7 @@
 # Feature Specification：Trace Storage
 
 - Feature ID：`004-trace-storage`
-- 状态：Draft
+- 状态：Implemented
 - 创建日期：2026-07-21
 - 依赖：001、003、ADR-0001、ADR-0003、ADR-0004
 

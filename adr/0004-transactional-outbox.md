@@ -1,8 +1,9 @@
 # ADR-0004：可靠异步处理采用 Transactional Outbox 与后台 Worker
 
-- 状态：Proposed
+- 状态：Accepted
 - 日期：2026-07-20
-- 决策者：待项目维护者评审
+- 接受日期：2026-07-22
+- 决策者：项目维护者（004 Trace Storage 实施批准）
 
 ## 背景
 
@@ -37,3 +38,6 @@ Outbox 不是无限重试队列。每类任务必须定义最大尝试、退避�
 - 故障注入覆盖提交前、提交后、处理前和副作用后崩溃。
 - 重复领取不会创建重复 Evaluation Case 或 GitHub Check 副作用。
 - Worker backlog、重试与最终失败可观测。
+
+004 Trace Storage 已以 MySQL 8.4 Testcontainers 验证事务内 Outbox 写入、`SKIP LOCKED`
+租约领取、最大尝试/退避/死信状态以及 finalize/delete 故障恢复。

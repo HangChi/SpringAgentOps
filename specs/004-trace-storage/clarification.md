@@ -1,6 +1,6 @@
 # Trace Storage 澄清
 
-- 状态：Proposed；日期：2026-07-21
+- 状态：Accepted；日期：2026-07-21；接受日期：2026-07-22
 
 - MVP 的 Trace/Span 使用普通 InnoDB 表，不启用物理分区；以 `project_id` 与时间/业务标识组成复合索引。达到表/索引规模、查询延迟或清理成本 SLO 退出条件后，必须通过基准测试和新 ADR 决定分区、归档或 ClickHouse。
 - 规范 Span digest 算法版本化，基于 001 规范模型，不包含数据库 ID、接收时间或物理 content location。

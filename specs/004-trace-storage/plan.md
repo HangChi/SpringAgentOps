@@ -1,6 +1,6 @@
 # Trace Storage 技术计划
 
-- 状态：Draft
+- 状态：Completed（2026-07-22）
 
 模块 `trace` 公开应用端口，adapter 包含 MySQL 8.0+/InnoDB/Flyway 与 ContentStore。表级草案：trace、span、request_idempotency、content_reference、retention_job；真实 DDL 以 Flyway 和 data model 为准。Trace/Span 使用普通表，不启用物理分区；精确标识符与 digest 使用二进制类型或明确的二进制排序规则。
 
