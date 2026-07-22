@@ -75,7 +75,7 @@ final class MysqlTraceStorageIntegrationTest {
                 Integer.class)).isEqualTo(1);
         Flyway full = Flyway.configure().dataSource(dataSource).load();
         full.migrate();
-        assertThat(full.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(full.info().current().getVersion().getVersion()).isEqualTo("7");
     }
 
     @BeforeEach

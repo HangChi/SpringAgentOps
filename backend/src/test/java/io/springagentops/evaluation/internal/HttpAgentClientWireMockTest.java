@@ -48,7 +48,7 @@ final class HttpAgentClientWireMockTest {
                 .withHeader("Content-Type", "application/json")
                 .withBody("{\"output\":{\"answer\":42},\"traceId\":\"trace-1\",\"tokens\":7,"
                         + "\"inputTokens\":3,\"outputTokens\":4,\"costMicros\":9,\"currency\":\"USD\","
-                        + "\"toolCalls\":[{\"name\":\"search\"},\"answer\"]}")));
+                        + "\"toolErrorCount\":1,\"toolCalls\":[{\"name\":\"search\"},\"answer\"]}")));
         AgentClient.Response response = client.invoke(request("/invoke", 1024));
         assertThat(response.outputReference()).startsWith("output://");
         assertThat(response.evaluatorInput().path("answer").asInt()).isEqualTo(42);
@@ -56,6 +56,7 @@ final class HttpAgentClientWireMockTest {
         assertThat(response.inputTokens()).isEqualTo(3);
         assertThat(response.outputTokens()).isEqualTo(4);
         assertThat(response.currency()).isEqualTo("USD");
+        assertThat(response.toolErrorCount()).isEqualTo(1);
         assertThat(response.toolCalls()).extracting(io.springagentops.evaluation.EvaluatorInput.ToolCall::name)
                 .containsExactly("search", "answer");
         assertThat(stored.get()).isNotEmpty();

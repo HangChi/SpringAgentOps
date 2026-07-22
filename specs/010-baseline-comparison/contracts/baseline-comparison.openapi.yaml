@@ -1,0 +1,155 @@
+openapi: 3.1.1
+info:
+  title: SpringAgentOps Baseline Comparison API
+  version: 1.0.0
+  description: Project-scoped baseline pointers and immutable evaluation comparisons.
+security: [{ bearerAuth: [] }]
+paths:
+  /api/v1/projects/{projectId}/evaluation-suites/{suiteId}/baselines/{channel}:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+      - { $ref: '#/components/parameters/SuiteId' }
+      - { $ref: '#/components/parameters/Channel' }
+    put:
+      operationId: setEvaluationBaseline
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SetBaseline' } } }
+      responses:
+        '200': { description: Baseline set or replaced, content: { application/json: { schema: { $ref: '#/components/schemas/Baseline' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    get:
+      operationId: getEvaluationBaseline
+      responses:
+        '200': { description: Current baseline pointer, content: { application/json: { schema: { $ref: '#/components/schemas/Baseline' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/projects/{projectId}/evaluation-comparisons:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    post:
+      operationId: createEvaluationComparison
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateComparison' } } }
+      responses:
+        '201': { description: Immutable comparison created or replayed, content: { application/json: { schema: { $ref: '#/components/schemas/Comparison' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+  /api/v1/projects/{projectId}/evaluation-comparisons/{comparisonId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+      - { $ref: '#/components/parameters/ComparisonId' }
+    get:
+      operationId: getEvaluationComparison
+      responses:
+        '200': { description: Stored immutable comparison, content: { application/json: { schema: { $ref: '#/components/schemas/Comparison' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes: { bearerAuth: { type: http, scheme: bearer } }
+  parameters:
+    ProjectId: { name: projectId, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
+    SuiteId: { name: suiteId, in: path, required: true, schema: { type: string, format: uuid } }
+    ComparisonId: { name: comparisonId, in: path, required: true, schema: { type: string, format: uuid } }
+    Channel: { name: channel, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 63 } }
+  responses:
+    NotFound: { description: Resource absent or caller is outside the project, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Conflict: { description: Optimistic version or idempotency conflict, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Unprocessable: { description: Run state is incompatible or DATASET_VERSION_MISMATCH, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  schemas:
+    SetBaseline:
+      type: object
+      additionalProperties: false
+      required: [runId, expectedVersion]
+      properties: { runId: { type: string, format: uuid }, expectedVersion: { type: integer, format: int64, minimum: 0 } }
+    CreateComparison:
+      type: object
+      additionalProperties: false
+      required: [suiteId, candidateRunId]
+      properties:
+        suiteId: { type: string, format: uuid }
+        channel: { type: string, default: main, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 63 }
+        candidateRunId: { type: string, format: uuid }
+    Baseline:
+      type: object
+      additionalProperties: false
+      required: [projectId, suiteId, channel, runId, version, updatedAt]
+      properties:
+        projectId: { type: string }
+        suiteId: { type: string, format: uuid }
+        channel: { type: string }
+        runId: { type: string, format: uuid }
+        version: { type: integer, format: int64, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
+    Metric:
+      type: object
+      required: [baseline, candidate, absoluteDelta, relativeDelta, baselineSampleCount, candidateSampleCount, unit, availabilityReason]
+      properties:
+        baseline: { type: [number, 'null'] }
+        candidate: { type: [number, 'null'] }
+        absoluteDelta: { type: [number, 'null'] }
+        relativeDelta: { type: [number, 'null'] }
+        baselineSampleCount: { type: integer, minimum: 0 }
+        candidateSampleCount: { type: integer, minimum: 0 }
+        unit: { type: [string, 'null'] }
+        availabilityReason: { type: [string, 'null'], enum: [null, MEASUREMENT_MISSING, CURRENCY_MISMATCH, BASELINE_ZERO] }
+    CaseChanges:
+      type: object
+      required: [newFailures, fixed, stillFailed, stillPassed, incomparable]
+      properties:
+        newFailures: { type: array, uniqueItems: true, items: { type: string } }
+        fixed: { type: array, uniqueItems: true, items: { type: string } }
+        stillFailed: { type: array, uniqueItems: true, items: { type: string } }
+        stillPassed: { type: array, uniqueItems: true, items: { type: string } }
+        incomparable: { type: array, uniqueItems: true, items: { type: string } }
+    SideCoverage:
+      type: object
+      required: [total, evaluable, errors, cancelled]
+      properties:
+        total: { type: integer, minimum: 0 }
+        evaluable: { type: integer, minimum: 0 }
+        errors: { type: integer, minimum: 0 }
+        cancelled: { type: integer, minimum: 0 }
+    ComparisonResult:
+      type: object
+      required: [algorithmVersion, metrics, caseChanges, coverage]
+      properties:
+        algorithmVersion: { type: string }
+        metrics: { type: object, additionalProperties: { $ref: '#/components/schemas/Metric' } }
+        caseChanges: { $ref: '#/components/schemas/CaseChanges' }
+        coverage:
+          type: object
+          required: [unionCases, baseline, candidate]
+          properties:
+            unionCases: { type: integer, minimum: 0 }
+            baseline: { $ref: '#/components/schemas/SideCoverage' }
+            candidate: { $ref: '#/components/schemas/SideCoverage' }
+    Comparison:
+      type: object
+      required: [id, projectId, suiteId, channel, baselineRunId, candidateRunId, datasetVersionId, algorithmVersion, result, digest, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string }
+        suiteId: { type: string, format: uuid }
+        channel: { type: string }
+        baselineRunId: { type: string, format: uuid }
+        candidateRunId: { type: string, format: uuid }
+        datasetVersionId: { type: string, format: uuid }
+        algorithmVersion: { type: string }
+        result: { $ref: '#/components/schemas/ComparisonResult' }
+        digest: { type: string, pattern: '^[0-9a-f]{64}$' }
+        createdAt: { type: string, format: date-time }
+    Problem:
+      type: object
+      required: [type, status, code, message]
+      properties:
+        type: { type: string, format: uri }
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }

@@ -121,6 +121,14 @@
                     <include>evaluator-result.schema.json</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/010-baseline-comparison/contracts</directory>
+                <targetPath>contracts/010</targetPath>
+                <includes>
+                    <include>baseline-comparison.openapi.yaml</include>
+                    <include>comparison-result.schema.json</include>
+                </includes>
+            </resource>
         </resources>
         <testResources>
             <testResource>
@@ -142,6 +150,10 @@
             <testResource>
                 <directory>${maven.multiModuleProjectDirectory}/specs/009-built-in-evaluators/contracts</directory>
                 <targetPath>contracts/009</targetPath>
+            </testResource>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/010-baseline-comparison/contracts</directory>
+                <targetPath>contracts/010</targetPath>
             </testResource>
         </testResources>
         <plugins>
@@ -217,6 +229,32 @@
                             <apiPackage>io.springagentops.generated.evaluation.api</apiPackage>
                             <modelPackage>io.springagentops.generated.evaluation.model</modelPackage>
                             <invokerPackage>io.springagentops.generated.evaluation.client</invokerPackage>
+                            <addCompileSourceRoot>false</addCompileSourceRoot>
+                            <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <skipValidateSpec>false</skipValidateSpec>
+                            <configOptions>
+                                <library>native</library>
+                                <dateLibrary>java8</dateLibrary>
+                                <sourceFolder>src/main/java</sourceFolder>
+                                <useJakartaEe>true</useJakartaEe>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-baseline-comparison-test-client</id>
+                        <phase>generate-test-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <inputSpec>${maven.multiModuleProjectDirectory}/specs/010-baseline-comparison/contracts/baseline-comparison.openapi.yaml</inputSpec>
+                            <generatorName>java</generatorName>
+                            <output>${project.build.directory}/generated-test-sources/baseline-comparison-client</output>
+                            <apiPackage>io.springagentops.generated.comparison.api</apiPackage>
+                            <modelPackage>io.springagentops.generated.comparison.model</modelPackage>
+                            <invokerPackage>io.springagentops.generated.comparison.client</invokerPackage>
                             <addCompileSourceRoot>false</addCompileSourceRoot>
                             <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
                             <generateApiTests>false</generateApiTests>

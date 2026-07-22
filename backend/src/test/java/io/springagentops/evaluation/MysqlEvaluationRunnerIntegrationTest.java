@@ -78,7 +78,7 @@ final class MysqlEvaluationRunnerIntegrationTest {
         flyway.migrate();
         jdbc = new JdbcTemplate(dataSource);
         transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
     }
 
     @BeforeEach
@@ -173,7 +173,8 @@ final class MysqlEvaluationRunnerIntegrationTest {
                 throw new AgentCallException("AGENT_TIMEOUT", "deadline exceeded", false);
             }
             return new AgentClient.Response("out/" + request.caseId(), JSON.createObjectNode(),
-                    "trace-" + request.caseId(), 12, 10, 200, 100);
+                    "trace-" + request.caseId(), 12L, 10L, 200L, 100,
+                    null, null, null, "USD", 1L);
         };
         JdbcEvaluationWorker worker = worker(agent);
         while (worker.processNext()) { }
@@ -186,6 +187,12 @@ final class MysqlEvaluationRunnerIntegrationTest {
         assertThat(evaluations.listCases("project-alpha", run.id()))
                 .extracting(EvaluationManagement.CaseResult::status)
                 .containsExactly(CaseStatus.PASSED, CaseStatus.ERROR, CaseStatus.PASSED);
+        assertThat(evaluations.listCases("project-alpha", run.id()))
+                .filteredOn(result -> result.status() == CaseStatus.PASSED)
+                .allSatisfy(result -> {
+                    assertThat(result.costCurrency()).isEqualTo("USD");
+                    assertThat(result.toolErrorCount()).isEqualTo(1);
+                });
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM evaluation_case_execution", Integer.class))
                 .isEqualTo(3);
         assertThat(jdbc.queryForList("SELECT summary_json FROM evaluation_audit_event", String.class))

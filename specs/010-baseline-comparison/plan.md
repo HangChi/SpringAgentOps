@@ -1,7 +1,7 @@
 # Baseline Comparison 技术计划
 
-`evaluation` 模块包含 Baseline pointer aggregate 和 pure ComparisonEngine。设置 baseline 事务内验证 Project/Suite/Run/Dataset，使用 expected version，并发冲突 409。ComparisonEngine 读取不可变 Run result projections，生成 versioned result 后持久化。
+实现位于 `evaluation` 模块：纯 `ComparisonEngine` 负责确定性聚合，`JdbcBaselineComparisonManagement` 负责 Project 范围、事务、乐观锁、幂等和不可变结果持久化，REST Controller 暴露 Baseline 与 Comparison 资源。
 
-TDD：set baseline → optimistic replace/audit → same-version compare → mismatch → each metric → zero/missing/currency → case classification property → idempotent persistence → 10k performance。计算引擎不依赖数据库/HTTP，可用 golden fixtures；应用层用集成测试。
+交付顺序采用 TDD：指标引擎 → baseline pointer/audit → comparison persistence/idempotency → Runner measurement 字段 → REST → OpenAPI/JSON Schema → 10k 性能 → 全量验证。V7 迁移新增 baseline、comparison 表，并为 Case execution 增加币种及 Tool error measurement。
 
-回滚停止新 comparison；历史结果按 algorithm version 继续可读，不重算覆盖。
+历史 Comparison 永不随 baseline pointer 替换而重算；未来算法变更提升 `algorithmVersion`，旧结果继续按原版本读取。

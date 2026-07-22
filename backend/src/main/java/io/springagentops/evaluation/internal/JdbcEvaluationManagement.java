@@ -162,7 +162,7 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
             throw notFound("evaluation run was not found");
         }
         return jdbc.query("SELECT case_id,status_name,attempt_count,output_reference,trace_id,duration_ms,"
-                        + "token_count,cost_micros,error_code,evaluator_results_json "
+                        + "token_count,cost_micros,cost_currency,tool_error_count,error_code,evaluator_results_json "
                         + "FROM evaluation_case_execution WHERE project_id=? AND run_id=? "
                         + "ORDER BY ordinal_number,case_id", this::mapCase,
                 projectId, bytes(runId));
@@ -329,7 +329,8 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
         return new CaseResult(result.getString("case_id"), CaseStatus.valueOf(result.getString("status_name")),
                 result.getInt("attempt_count"), result.getString("output_reference"), result.getString("trace_id"),
                 nullableLong(result, "duration_ms"), nullableLong(result, "token_count"),
-                nullableLong(result, "cost_micros"), result.getString("error_code"),
+                nullableLong(result, "cost_micros"), result.getString("cost_currency"),
+                nullableLong(result, "tool_error_count"), result.getString("error_code"),
                 read(result.getString("evaluator_results_json"), EVALUATOR_RESULTS));
     }
 

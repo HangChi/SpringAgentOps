@@ -1,9 +1,10 @@
-# Baseline Comparison 澄清
+# Baseline Comparison Clarifications
 
-- Baseline 唯一范围为 `(projectId, suiteId, channel)`；channel 默认 `main`，匹配小写 slug。
-- 只有 COMPLETED Run 可成为 Baseline；包含 Case ERROR 仍可，但 comparison 明确 coverage/error rate。
-- success rate 分母为可评价 enabled cases；ERROR/CANCELLED 单列，不自动算 FAIL，coverage 同时展示。
-- 平均/分位数只使用存在的同单位 measurement，并返回 sample count；费用 currency 不同则该 metric 不可比较。
-- relative delta 的 baseline=0 时返回 null + `BASELINE_ZERO`，absolute delta 仍可用。
-- P95 使用固定 nearest-rank 算法并记录 algorithm version。
-- Case identity 使用 Dataset Version 内稳定 caseId；集合必须互斥且总和等于 union。
+- Baseline 唯一范围采用 `Project + Suite + channel`；channel 是最长 63 字符的小写 slug，默认 `main`。
+- `COMPLETED` Run 才能成为 Baseline 或 Candidate；Case 可以包含 `ERROR/CANCELLED`。
+- 相对差值方向统一为 `(candidate - baseline) / baseline`。
+- `ERROR/CANCELLED` 不进入成功率分母；所有缺失 measurement 保持 `null`。
+- 成本只在两侧所有已测样本均有且使用同一币种时可比较。
+- Tool error rate 的分母是具有 `toolErrorCount` measurement 的 Case；大于 0 视为该 Case 有 Tool error。
+- P95 采用 nearest-rank，不插值。
+- OQ-011 已按上述 scope 决议关闭；Quality Gate 属于后续特性。

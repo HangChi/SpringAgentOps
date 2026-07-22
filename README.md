@@ -71,6 +71,7 @@ Spring AI Demo
 - [007 Dataset Management](specs/007-dataset-management/spec.md)：Project-scoped Dataset、不可变 Version 与原子 JSONL 导入导出
 - [008 Evaluation Runner](specs/008-evaluation-runner/spec.md)：Suite revision、持久化异步 Run、租约恢复、取消、预算与 Agent endpoint 安全
 - [009 Built-in Evaluators](specs/009-built-in-evaluators/spec.md)：九类确定性评估器、版本化 Registry、安全 details 与 Suite/Run 快照集成
+- [010 Baseline Comparison](specs/010-baseline-comparison/spec.md)：命名 Baseline、六类确定性指标、逐 Case 差异与不可变比较结果
 - [项目宪法](.specify/memory/constitution.md)：不可绕过的工程原则
 - [平台文档索引](docs/README.md)：Vision、架构、领域模型、威胁模型、术语和 ADR
 - [贡献指南](CONTRIBUTING.md)：Feature 工作流与质量门
@@ -78,7 +79,7 @@ Spring AI Demo
 
 ## 当前状态
 
-Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已完成查询 API，`006` 已完成 React Trace Console，`007` 已完成 Dataset 管理纵向切片，`008` 已完成 Evaluation Runner，`009` 已完成九类内置确定性 Evaluator 与 Runner 集成；`010–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
+Milestone 0、`001` Contract Ready、项目宪法与 ADR-0001 已获批；`002 Spring Boot Starter` 已达到 Implementation Ready。`003`、`004` 已实现后端写入/存储能力，`005` 已完成查询 API，`006` 已完成 React Trace Console，`007` 已完成 Dataset 管理纵向切片，`008` 已完成 Evaluation Runner，`009` 已完成九类内置确定性 Evaluator 与 Runner 集成，`010` 已完成命名 Baseline 与不可变比较；`011–015` 仍保持 Draft。Docker Compose 属于 015，License 仍需维护者显式决策。
 
 > [!NOTE]
 > PRD 建议采用 Apache License 2.0，但许可证属于维护者需要显式确认的法律选择，因此当前仓库尚未创建 `LICENSE`。

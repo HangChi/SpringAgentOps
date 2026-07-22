@@ -95,7 +95,7 @@ public final class HttpAgentClient implements AgentClient {
         return new Response(reference, root.path("output"), traceId,
                 Math.max(0, clock.millis() - started), totalTokens,
                 number(root, "costMicros"), payload.length, tools(root), inputTokens, outputTokens,
-                text(root, "currency"));
+                currency(root), number(root, "toolErrorCount"));
     }
 
     private static String text(JsonNode node, String field) {
@@ -106,6 +106,11 @@ public final class HttpAgentClient implements AgentClient {
     private static Long number(JsonNode node, String field) {
         JsonNode value = node.path(field);
         return value.isIntegralNumber() && value.canConvertToLong() && value.asLong() >= 0 ? value.asLong() : null;
+    }
+
+    private static String currency(JsonNode node) {
+        String value = text(node, "currency");
+        return value != null && value.matches("[A-Z]{3}") ? value : null;
     }
 
     private static List<EvaluatorInput.ToolCall> tools(JsonNode root) {

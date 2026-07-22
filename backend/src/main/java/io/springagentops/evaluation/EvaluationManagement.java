@@ -68,5 +68,13 @@ public interface EvaluationManagement {
     }
     record CaseResult(String caseId, CaseStatus status, int attempts, String outputReference,
                       String traceId, Long durationMs, Long tokens, Long costMicros,
-                      String errorCode, List<EvaluatorResult> evaluatorResults) { }
+                      String costCurrency, Long toolErrorCount, String errorCode,
+                      List<EvaluatorResult> evaluatorResults) {
+        public CaseResult(String caseId, CaseStatus status, int attempts, String outputReference,
+                          String traceId, Long durationMs, Long tokens, Long costMicros,
+                          String errorCode, List<EvaluatorResult> evaluatorResults) {
+            this(caseId, status, attempts, outputReference, traceId, durationMs, tokens, costMicros,
+                    null, null, errorCode, evaluatorResults);
+        }
+    }
 }

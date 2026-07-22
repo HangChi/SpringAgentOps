@@ -260,11 +260,13 @@ public final class JdbcEvaluationWorker {
                 finalError = "BUDGET_EXCEEDED";
             }
             jdbc.update("UPDATE evaluation_case_execution SET status_name=?,lease_until=NULL,output_reference=?,"
-                            + "trace_id=?,duration_ms=?,token_count=?,cost_micros=?,error_code=?,evaluator_results_json=?,"
+                            + "trace_id=?,duration_ms=?,token_count=?,cost_micros=?,cost_currency=?,tool_error_count=?,"
+                            + "error_code=?,evaluator_results_json=?,"
                             + "completed_at=? WHERE run_id=? AND case_id=? AND attempt_key=? AND status_name='RUNNING'",
                     finalOutcome, response == null ? null : response.outputReference(),
                     response == null ? null : response.traceId(), response == null ? null : response.durationMs(),
                     response == null ? null : response.tokens(), response == null ? null : response.costMicros(),
+                    response == null ? null : response.currency(), response == null ? null : response.toolErrorCount(),
                     finalError, write(evaluatorResults), timestamp(now), bytes(work.runId()), work.caseId(), work.attemptKey());
             jdbc.update("UPDATE evaluation_job SET status_name='DONE',lease_until=NULL,last_error_code=?,updated_at=? "
                             + "WHERE run_id=? AND case_id=? AND status_name='LEASED'",

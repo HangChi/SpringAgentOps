@@ -16,11 +16,18 @@ public interface AgentClient {
     record Response(String outputReference, JsonNode evaluatorInput, String traceId,
                     Long durationMs, Long tokens, Long costMicros, int responseBytes,
                     List<EvaluatorInput.ToolCall> toolCalls, Long inputTokens, Long outputTokens,
-                    String currency) {
+                    String currency, Long toolErrorCount) {
+        public Response(String outputReference, JsonNode evaluatorInput, String traceId,
+                        Long durationMs, Long tokens, Long costMicros, int responseBytes,
+                        List<EvaluatorInput.ToolCall> toolCalls, Long inputTokens, Long outputTokens,
+                        String currency) {
+            this(outputReference, evaluatorInput, traceId, durationMs, tokens, costMicros, responseBytes,
+                    toolCalls, inputTokens, outputTokens, currency, null);
+        }
         public Response(String outputReference, JsonNode evaluatorInput, String traceId,
                         long durationMs, long tokens, long costMicros, int responseBytes) {
             this(outputReference, evaluatorInput, traceId, durationMs, tokens, costMicros, responseBytes,
-                    null, null, null, null);
+                    null, null, null, null, null);
         }
     }
 }

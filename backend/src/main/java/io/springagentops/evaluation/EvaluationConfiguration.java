@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.springagentops.dataset.DatasetSnapshotPort;
 import io.springagentops.dataset.DatasetVersionReferencePort;
 import io.springagentops.evaluation.internal.HttpAgentClient;
+import io.springagentops.evaluation.internal.JdbcBaselineComparisonManagement;
 import io.springagentops.evaluation.internal.JdbcEvaluationManagement;
 import io.springagentops.evaluation.internal.JdbcEvaluationOutputStore;
 import io.springagentops.evaluation.internal.JdbcEvaluationWorker;
@@ -79,6 +80,17 @@ public class EvaluationConfiguration {
             EvaluationAuditPort audit) {
         return new JdbcEvaluationManagement(jdbc, transactions, json, clocks.getIfAvailable(Clock::systemUTC),
                 snapshots, properties, endpoints, audit);
+    }
+
+    @Bean
+    ComparisonEngine comparisonEngine() { return new ComparisonEngine(); }
+
+    @Bean
+    JdbcBaselineComparisonManagement jdbcBaselineComparisonManagement(
+            JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper json, ObjectProvider<Clock> clocks,
+            EvaluationAuditPort audit, ComparisonEngine engine) {
+        return new JdbcBaselineComparisonManagement(jdbc, transactions, json,
+                clocks.getIfAvailable(Clock::systemUTC), audit, engine);
     }
 
     @Bean

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/contracts/010/comparison-result.schema.json",
+  "title": "BaselineComparison",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "projectId", "suiteId", "channel", "baselineRunId", "candidateRunId",
+    "datasetVersionId", "algorithmVersion", "result", "digest", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "suiteId": { "type": "string", "format": "uuid" },
+    "channel": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 63 },
+    "baselineRunId": { "type": "string", "format": "uuid" },
+    "candidateRunId": { "type": "string", "format": "uuid" },
+    "datasetVersionId": { "type": "string", "format": "uuid" },
+    "algorithmVersion": { "const": "1.0.0" },
+    "result": { "$ref": "#/$defs/result" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "nullableNumber": { "type": ["number", "null"] },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "candidate", "absoluteDelta", "relativeDelta", "baselineSampleCount",
+        "candidateSampleCount", "unit", "availabilityReason"],
+      "properties": {
+        "baseline": { "$ref": "#/$defs/nullableNumber" },
+        "candidate": { "$ref": "#/$defs/nullableNumber" },
+        "absoluteDelta": { "$ref": "#/$defs/nullableNumber" },
+        "relativeDelta": { "$ref": "#/$defs/nullableNumber" },
+        "baselineSampleCount": { "type": "integer", "minimum": 0 },
+        "candidateSampleCount": { "type": "integer", "minimum": 0 },
+        "unit": { "type": ["string", "null"] },
+        "availabilityReason": { "type": ["string", "null"], "enum": [null, "MEASUREMENT_MISSING", "CURRENCY_MISMATCH", "BASELINE_ZERO"] }
+      }
+    },
+    "caseList": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "sideCoverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["total", "evaluable", "errors", "cancelled"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 }, "evaluable": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 }, "cancelled": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithmVersion", "metrics", "caseChanges", "coverage"],
+      "properties": {
+        "algorithmVersion": { "const": "1.0.0" },
+        "metrics": {
+          "type": "object", "additionalProperties": false,
+          "required": ["SUCCESS_RATE", "AVERAGE_SCORE", "AVERAGE_COST_MICROS", "AVERAGE_LATENCY_MS", "P95_LATENCY_MS", "TOOL_ERROR_RATE"],
+          "properties": {
+            "SUCCESS_RATE": { "$ref": "#/$defs/metric" }, "AVERAGE_SCORE": { "$ref": "#/$defs/metric" },
+            "AVERAGE_COST_MICROS": { "$ref": "#/$defs/metric" }, "AVERAGE_LATENCY_MS": { "$ref": "#/$defs/metric" },
+            "P95_LATENCY_MS": { "$ref": "#/$defs/metric" }, "TOOL_ERROR_RATE": { "$ref": "#/$defs/metric" }
+          }
+        },
+        "caseChanges": {
+          "type": "object", "additionalProperties": false,
+          "required": ["newFailures", "fixed", "stillFailed", "stillPassed", "incomparable"],
+          "properties": {
+            "newFailures": { "$ref": "#/$defs/caseList" }, "fixed": { "$ref": "#/$defs/caseList" },
+            "stillFailed": { "$ref": "#/$defs/caseList" }, "stillPassed": { "$ref": "#/$defs/caseList" },
+            "incomparable": { "$ref": "#/$defs/caseList" }
+          }
+        },
+        "coverage": {
+          "type": "object", "additionalProperties": false, "required": ["unionCases", "baseline", "candidate"],
+          "properties": { "unionCases": { "type": "integer", "minimum": 0 },
+            "baseline": { "$ref": "#/$defs/sideCoverage" }, "candidate": { "$ref": "#/$defs/sideCoverage" } }
+        }
+      }
+    }
+  }
+}
