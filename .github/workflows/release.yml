@@ -144,19 +144,19 @@ jobs:
           cosign sign --yes "ghcr.io/hangchi/springagentops/console@${CONSOLE_DIGEST}"
 
       - name: Attest release archive
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release/springagentops-${{ needs.evidence.outputs.version }}.tar.gz
 
       - name: Attest application image
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/hangchi/springagentops/app
           subject-digest: ${{ steps.app-image.outputs.digest }}
           push-to-registry: true
 
       - name: Attest console image
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ghcr.io/hangchi/springagentops/console
           subject-digest: ${{ steps.console-image.outputs.digest }}
