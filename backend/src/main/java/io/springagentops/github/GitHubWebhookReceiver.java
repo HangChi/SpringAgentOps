@@ -100,10 +100,12 @@ public final class GitHubWebhookReceiver {
         String baseSha = event.equals("pull_request")
                 ? text(requiredObject(requiredObject(payload, "pull_request"), "base"), "sha", true)
                 : null;
+        Long checkRunId = event.equals("check_run")
+                ? nullablePositiveLong(payload.path("check_run"), "id") : null;
         Long senderId = payload.path("sender").isObject()
                 ? nullablePositiveLong(payload.path("sender"), "id") : null;
         return new GitHubEventAccepted("github.event-accepted.v1", deliveryId, event, action,
-                installationId, repositories, pullRequest, headSha, baseSha, senderId,
+                installationId, repositories, pullRequest, headSha, baseSha, checkRunId, senderId,
                 nullableText(account, "node_id"), nullableText(account, "login"), permissions,
                 nullableText(installation, "repository_selection"), now);
     }

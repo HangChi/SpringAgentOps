@@ -80,7 +80,7 @@ class MysqlQualityGateIntegrationTest {
         flyway.migrate();
         jdbc = new JdbcTemplate(dataSource);
         transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("10");
     }
 
     @BeforeEach
@@ -171,6 +171,8 @@ class MysqlQualityGateIntegrationTest {
         gates.update("project-alpha", "operator", gate.id(),
                 new UpdateGate("release", false, List.of(coreRule()), 1));
         var disabled = gates.evaluate("project-alpha", "operator", gate.id(), comparisonId);
+        var snapshotted = gates.evaluate(
+                "project-alpha", "operator", gate.id(), 1, comparisonId);
         var stored = gates.getEvaluation("project-alpha", failed.id()).orElseThrow();
 
         assertThat(failed.status()).isEqualTo(QualityGateEngine.Status.FAILED);
@@ -180,6 +182,7 @@ class MysqlQualityGateIntegrationTest {
         assertThat(replay.resultDigest()).isEqualTo(failed.resultDigest());
         assertThat(stored.gateVersion()).isEqualTo(1);
         assertThat(stored).isEqualTo(failed);
+        assertThat(snapshotted.id()).isEqualTo(failed.id());
         assertThat(disabled.gateVersion()).isEqualTo(2);
         assertThat(disabled.status()).isEqualTo(QualityGateEngine.Status.NOT_EVALUATED);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM quality_gate_evaluation",

@@ -1,7 +1,7 @@
 # Feature Specification：Pull Request Check Run
 
 - Feature ID：`013-pr-check-run`
-- 状态：Draft
+- 状态：Implemented
 - 日期：2026-07-21
 - 依赖：012、008、010、011、ADR-0004
 

@@ -24,6 +24,7 @@
     "pullRequestNumber": { "type": ["integer", "null"], "minimum": 1 },
     "headSha": { "type": ["string", "null"], "pattern": "^[0-9a-fA-F]{40,64}$" },
     "baseSha": { "type": ["string", "null"], "pattern": "^[0-9a-fA-F]{40,64}$" },
+    "checkRunId": { "type": ["integer", "null"], "minimum": 1 },
     "senderId": { "type": ["integer", "null"], "minimum": 1 },
     "accountNodeId": { "type": ["string", "null"], "maxLength": 255 },
     "accountLogin": { "type": ["string", "null"], "maxLength": 255 },

@@ -5,12 +5,18 @@ import java.time.Clock;
 import java.time.Duration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.springagentops.evaluation.BaselineComparisonManagement;
+import io.springagentops.evaluation.EvaluationManagement;
+import io.springagentops.evaluation.QualityGateManagement;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.springagentops.github.internal.GitHubOutboxWorker;
 import io.springagentops.github.internal.HttpGitHubInstallationTokenClient;
+import io.springagentops.github.internal.HttpGitHubPrCheckClient;
 import io.springagentops.github.internal.JdbcGitHubAuditPort;
+import io.springagentops.github.internal.JdbcPrCheckStore;
 import io.springagentops.github.internal.JdbcGitHubRepositoryManagement;
 import io.springagentops.github.internal.JdbcGitHubWebhookStore;
+import io.springagentops.github.internal.PlatformEvaluationCommandPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -127,5 +133,60 @@ public class GitHubAppConfiguration {
         return new GitHubOutboxWorker(jdbc, transactions, json,
                 clocks.getIfAvailable(Clock::systemUTC), publisher,
                 properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(PrCheckStore.class)
+    PrCheckStore prCheckStore(
+            JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper json) {
+        return new JdbcPrCheckStore(jdbc, transactions, json);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(EvaluationCommandPort.class)
+    EvaluationCommandPort evaluationCommandPort(
+            EvaluationManagement evaluations,
+            BaselineComparisonManagement comparisons,
+            QualityGateManagement gates,
+            GitHubAppProperties properties) {
+        return new PlatformEvaluationCommandPort(
+                evaluations, comparisons, gates, properties.prCheckDetailsBase());
+    }
+
+    @Bean
+    @ConditionalOnBean(GitHubInstallationTokenProvider.class)
+    HttpGitHubPrCheckClient httpGitHubPrCheckClient(
+            GitHubInstallationTokenProvider tokens, ObjectMapper json,
+            GitHubAppProperties properties) {
+        return new HttpGitHubPrCheckClient(
+                properties.prCheckApiBase(), tokens, json, properties.prCheckTimeout());
+    }
+
+    @Bean
+    @ConditionalOnBean(HttpGitHubPrCheckClient.class)
+    PrCheckOrchestrator prCheckOrchestrator(
+            PrCheckStore store, HttpGitHubPrCheckClient github,
+            EvaluationCommandPort evaluations, ObjectProvider<Clock> clocks,
+            GitHubAppProperties properties) {
+        return new PrCheckOrchestrator(store, github, github, evaluations,
+                new PrCheckTriggerPolicy(), new PrCheckSummaryFormatter(),
+                clocks.getIfAvailable(Clock::systemUTC),
+                properties.prCheckGithubAttempts());
+    }
+
+    @Bean
+    @ConditionalOnBean(PrCheckOrchestrator.class)
+    @ConditionalOnMissingBean(GitHubEventPublisher.class)
+    GitHubEventPublisher prCheckGitHubEventPublisher(PrCheckOrchestrator orchestrator) {
+        return (event, idempotencyKey) -> orchestrator.handle(event);
+    }
+
+    @Bean
+    @ConditionalOnBean(PrCheckOrchestrator.class)
+    PrCheckJobPump prCheckJobPump(
+            PrCheckStore store, PrCheckOrchestrator orchestrator,
+            ObjectProvider<Clock> clocks, GitHubAppProperties properties) {
+        return new PrCheckJobPump(store, orchestrator,
+                clocks.getIfAvailable(Clock::systemUTC), properties.prCheckRecoveryBatch());
     }
 }

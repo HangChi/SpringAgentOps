@@ -163,6 +163,26 @@ public final class JdbcQualityGateManagement implements QualityGateManagement {
         if (gateId == null || comparisonId == null) throw invalid("gateId and comparisonId are required");
         GateRow gate = requireGate(project, gateId, false);
         GateVersion version = getVersion(project, gate.id(), gate.activeVersion()).orElseThrow();
+        return evaluate(project, actor, gate, version, comparisonId);
+    }
+
+    @Override
+    public GateEvaluation evaluate(String projectId, String actorId, UUID gateId,
+                                   long gateVersion, UUID comparisonId) {
+        String project = required(projectId, "projectId", 128);
+        String actor = required(actorId, "actorId", 128);
+        if (gateId == null || comparisonId == null || gateVersion < 1) {
+            throw invalid("gateId, gateVersion and comparisonId are required");
+        }
+        GateRow gate = requireGate(project, gateId, false);
+        GateVersion version = getVersion(project, gate.id(), gateVersion)
+                .orElseThrow(() -> new EvaluationException(404, "GATE_VERSION_NOT_FOUND",
+                        "quality gate version was not found"));
+        return evaluate(project, actor, gate, version, comparisonId);
+    }
+
+    private GateEvaluation evaluate(String project, String actor, GateRow gate,
+                                    GateVersion version, UUID comparisonId) {
         ComparisonRow comparison = requireComparison(project, comparisonId);
         Optional<GateEvaluation> replay = findEvaluation(version.id(), comparison.id());
         if (replay.isPresent()) return replay.orElseThrow();

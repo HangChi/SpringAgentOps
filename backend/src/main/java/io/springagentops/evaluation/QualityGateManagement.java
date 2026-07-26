@@ -12,6 +12,8 @@ public interface QualityGateManagement {
     Optional<Gate> get(String projectId, UUID gateId);
     Optional<GateVersion> getVersion(String projectId, UUID gateId, long version);
     GateEvaluation evaluate(String projectId, String actorId, UUID gateId, UUID comparisonId);
+    GateEvaluation evaluate(String projectId, String actorId, UUID gateId,
+                            long gateVersion, UUID comparisonId);
     Optional<GateEvaluation> getEvaluation(String projectId, UUID evaluationId);
 
     record CreateGate(String name, boolean enabled, List<QualityGateEngine.Rule> rules) { }

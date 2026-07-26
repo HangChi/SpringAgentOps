@@ -32,7 +32,8 @@ public record GitHubAppManifest(Map<String, String> repositoryPermissions,
                         "installation", Set.of("created", "new_permissions_accepted",
                                 "suspend", "unsuspend", "deleted"),
                         "installation_repositories", Set.of("added", "removed"),
-                        "pull_request", Set.of("opened", "reopened", "synchronize", "closed"),
+                        "pull_request", Set.of("opened", "reopened", "synchronize",
+                                "ready_for_review", "closed"),
                         "check_run", Set.of("rerequested", "requested_action")),
                 "2026-03-10");
     }

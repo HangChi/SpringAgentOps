@@ -7,7 +7,8 @@ import java.util.Map;
 public record GitHubEventAccepted(String eventType, String deliveryId, String event, String action,
                                   long installationId, List<Repository> repositories,
                                   Long pullRequestNumber, String headSha, String baseSha,
-                                  Long senderId, String accountNodeId, String accountLogin,
+                                  Long checkRunId, Long senderId,
+                                  String accountNodeId, String accountLogin,
                                   Map<String, String> permissions, String repositorySelection,
                                   Instant acceptedAt) {
     public GitHubEventAccepted {
