@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import type { TraceApi, TraceListItem, TraceListParameters } from "../../shared/api/trace-api";
+import { useI18n } from "../../shared/i18n/I18nProvider";
 import { QueryError } from "../../shared/ui/QueryError";
 
 const FILTER_NAMES = [
@@ -29,6 +30,7 @@ function toParameters(state: FormState, cursor?: string): TraceListParameters {
 }
 
 export function TraceListPage({ api }: { api: TraceApi }) {
+  const { t } = useI18n();
   const { projectId = "" } = useParams();
   const [search] = useSearchParams();
   const navigate = useNavigate();
@@ -62,28 +64,28 @@ export function TraceListPage({ api }: { api: TraceApi }) {
     <main id="main-content" className="page-shell">
       <section className="page-intro" aria-labelledby="trace-list-heading">
         <div>
-          <p className="breadcrumb mono">Project / {projectId}</p>
-          <h1 id="trace-list-heading">Trace signals</h1>
-          <p>Find the execution that failed, then follow its time path.</p>
+          <p className="breadcrumb mono">{t("list.project")} / {projectId}</p>
+          <h1 id="trace-list-heading">{t("list.title")}</h1>
+          <p>{t("list.subtitle")}</p>
         </div>
         <div className="window-stamp">
-          <span>Default window</span>
-          <strong>Last 24 hours</strong>
+          <span>{t("list.windowLabel")}</span>
+          <strong>{t("list.windowValue")}</strong>
         </div>
       </section>
 
-      <form className="filter-panel" onSubmit={apply} aria-label="Trace filters">
-        <label>From UTC<input name="from" type="text" placeholder="2026-07-20T00:00:00Z" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} /></label>
-        <label>To UTC<input name="to" type="text" placeholder="Now" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} /></label>
-        <label>Status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="">Any status</option><option>ERROR</option><option>OK</option><option>UNSET</option></select></label>
-        <label>Environment<input value={form.environment} onChange={(e) => setForm({ ...form, environment: e.target.value })} /></label>
-        <label>Service<input value={form.serviceName} onChange={(e) => setForm({ ...form, serviceName: e.target.value })} /></label>
-        <label>Agent<input value={form.agent} onChange={(e) => setForm({ ...form, agent: e.target.value })} /></label>
-        <label>Model<input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></label>
-        <label>Tool<input value={form.tool} onChange={(e) => setForm({ ...form, tool: e.target.value })} /></label>
-        <label>Minimum latency<input type="number" min="0" value={form.minDurationMs} onChange={(e) => setForm({ ...form, minDurationMs: e.target.value })} /><span className="input-unit">ms</span></label>
-        <label>Trace ID<input className="mono" value={form.traceId} onChange={(e) => setForm({ ...form, traceId: e.target.value })} /></label>
-        <button className="primary-action" type="submit">Apply filters</button>
+      <form className="filter-panel" onSubmit={apply} aria-label={t("filters.label")}>
+        <label>{t("filters.from")}<input name="from" type="text" placeholder="2026-07-20T00:00:00Z" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} /></label>
+        <label>{t("filters.to")}<input name="to" type="text" placeholder={t("filters.now")} value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} /></label>
+        <label>{t("filters.status")}<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="">{t("filters.anyStatus")}</option><option value="ERROR">{t("status.error")}</option><option value="OK">{t("status.ok")}</option><option value="UNSET">{t("status.unset")}</option></select></label>
+        <label>{t("filters.environment")}<input value={form.environment} onChange={(e) => setForm({ ...form, environment: e.target.value })} /></label>
+        <label>{t("filters.service")}<input value={form.serviceName} onChange={(e) => setForm({ ...form, serviceName: e.target.value })} /></label>
+        <label>{t("filters.agent")}<input value={form.agent} onChange={(e) => setForm({ ...form, agent: e.target.value })} /></label>
+        <label>{t("filters.model")}<input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></label>
+        <label>{t("filters.tool")}<input value={form.tool} onChange={(e) => setForm({ ...form, tool: e.target.value })} /></label>
+        <label>{t("filters.minimumLatency")}<input type="number" min="0" value={form.minDurationMs} onChange={(e) => setForm({ ...form, minDurationMs: e.target.value })} /><span className="input-unit">ms</span></label>
+        <label>{t("filters.traceId")}<input className="mono" value={form.traceId} onChange={(e) => setForm({ ...form, traceId: e.target.value })} /></label>
+        <button className="primary-action" type="submit">{t("filters.apply")}</button>
       </form>
 
       {query.isPending ? <LoadingRows /> : null}
@@ -91,21 +93,21 @@ export function TraceListPage({ api }: { api: TraceApi }) {
       {!query.isPending && !query.isError && items.length === 0 ? (
         <section className="empty-state">
           <span className="empty-signal" aria-hidden="true" />
-          <p className="eyebrow">No signal returned</p>
-          <h2>{filtered ? "No traces match these filters" : "No traces in this window"}</h2>
-          <p>{filtered ? "Clear a filter or widen the time window." : "Widen the time window or verify that trace ingestion is connected."}</p>
+          <p className="eyebrow">{t("empty.signal")}</p>
+          <h2>{t(filtered ? "empty.filteredTitle" : "empty.windowTitle")}</h2>
+          <p>{t(filtered ? "empty.filteredBody" : "empty.windowBody")}</p>
         </section>
       ) : null}
       {items.length > 0 ? (
-        <section className="results-panel" aria-label="Trace results">
-          <div className="result-meta"><strong>{items.length} traces</strong><span>Newest signal first</span></div>
+        <section className="results-panel" aria-label={t("results.label")}>
+          <div className="result-meta"><strong>{t("results.count", { count: items.length })}</strong><span>{t("results.order")}</span></div>
           <div className="table-scroll">
             <table>
-              <thead><tr><th>Started</th><th>Service / trace</th><th>Agent</th><th>Status</th><th>Latency</th><th>Tokens</th><th>Cost</th></tr></thead>
+              <thead><tr><th>{t("results.started")}</th><th>{t("results.serviceTrace")}</th><th>{t("results.agent")}</th><th>{t("results.status")}</th><th>{t("results.latency")}</th><th>{t("results.tokens")}</th><th>{t("results.cost")}</th></tr></thead>
               <tbody>{items.map((item) => <TraceRow key={item.traceId} item={item} projectId={projectId} />)}</tbody>
             </table>
           </div>
-          {query.hasNextPage ? <button className="next-page" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>{query.isFetchingNextPage ? "Loading…" : "Load next 50 traces"}</button> : null}
+          {query.hasNextPage ? <button className="next-page" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>{t(query.isFetchingNextPage ? "results.loadingMore" : "results.loadMore")}</button> : null}
         </section>
       ) : null}
     </main>
@@ -113,28 +115,28 @@ export function TraceListPage({ api }: { api: TraceApi }) {
 }
 
 function TraceRow({ item, projectId }: { item: TraceListItem; projectId: string }) {
+  const { formatDate, formatNumber, t } = useI18n();
   return <tr>
-    <td className="mono time-cell">{formatTime(item.startedAt)}</td>
-    <td><Link className="trace-link" to={`/projects/${encodeURIComponent(projectId)}/traces/${item.traceId}`}><strong>{item.serviceName ?? "Unknown service"}</strong><span className="mono">{item.traceId}</span></Link></td>
+    <td className="mono time-cell">{formatDate(item.startedAt)}</td>
+    <td><Link className="trace-link" to={`/projects/${encodeURIComponent(projectId)}/traces/${item.traceId}`}><strong>{item.serviceName ?? t("results.unknownService")}</strong><span className="mono">{item.traceId}</span></Link></td>
     <td>{item.agent ?? "—"}</td>
     <td><Status status={item.status} /></td>
     <td className="mono">{formatDuration(item.durationMs)}</td>
-    <td className="mono numeric">{item.tokenCount.toLocaleString("en-US")}</td>
+    <td className="mono numeric">{formatNumber(item.tokenCount)}</td>
     <td className="mono cost">{item.estimatedCost == null ? "—" : `$${item.estimatedCost.toFixed(4)}`}</td>
   </tr>;
 }
 
 function Status({ status }: { status?: string | null }) {
   const value = status ?? "UNSET";
-  return <span className={`status status-${value.toLowerCase()}`}><span aria-hidden="true" />{value}</span>;
+  const { t } = useI18n();
+  const key = value === "OK" ? "status.ok" : value === "ERROR" ? "status.error" : "status.unset";
+  return <span className={`status status-${value.toLowerCase()}`}><span aria-hidden="true" />{t(key)}</span>;
 }
 
 function LoadingRows() {
-  return <section className="loading-panel" aria-label="Loading traces" aria-busy="true"><div /><div /><div /><span className="sr-only">Loading traces</span></section>;
-}
-
-function formatTime(value: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" }).format(new Date(value));
+  const { t } = useI18n();
+  return <section className="loading-panel" aria-label={t("loading.traces")} aria-busy="true"><div /><div /><div /><span className="sr-only">{t("loading.traces")}</span></section>;
 }
 
 function formatDuration(milliseconds: number) {
