@@ -1,0 +1,13 @@
+{
+  "action": "rerequested",
+  "installation": { "id": 991 },
+  "check_run": {
+    "id": 501,
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pull_requests": [{ "number": 42 }]
+  },
+  "repository": {
+    "id": 101, "node_id": "R_repo", "name": "repo", "full_name": "octo-org/repo", "private": true
+  },
+  "sender": { "login": "octocat", "id": 7, "node_id": "U_sender" }
+}

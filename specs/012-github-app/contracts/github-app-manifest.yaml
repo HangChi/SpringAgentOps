@@ -1,0 +1,35 @@
+name: SpringAgentOps
+url: https://springagentops.example
+hook_attributes:
+  url: https://springagentops.example/api/v1/github/webhooks
+  active: true
+redirect_url: https://springagentops.example/settings/github
+public: false
+default_permissions:
+  metadata: read
+  pull_requests: read
+  checks: write
+default_events:
+  - installation
+  - installation_repositories
+  - pull_request
+  - check_run
+x-springagentops-actions:
+  installation:
+    - created
+    - new_permissions_accepted
+    - suspend
+    - unsuspend
+    - deleted
+  installation_repositories:
+    - added
+    - removed
+  pull_request:
+    - opened
+    - reopened
+    - synchronize
+    - closed
+  check_run:
+    - rerequested
+    - requested_action
+x-github-api-version: 2026-03-10

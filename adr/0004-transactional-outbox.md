@@ -41,3 +41,7 @@ Outbox 不是无限重试队列。每类任务必须定义最大尝试、退避�
 
 004 Trace Storage 已以 MySQL 8.4 Testcontainers 验证事务内 Outbox 写入、`SKIP LOCKED`
 租约领取、最大尝试/退避/死信状态以及 finalize/delete 故障恢复。
+
+012 GitHub App Foundation 复用该决策：可信 Delivery、最小 inbox 与 outbox 同事务写入，
+worker 以 Delivery ID 作为发布幂等键；Testcontainers 覆盖首次发布失败后的租约重试、
+并发重复 webhook 只产生一个事件，以及终态记录到期清理。

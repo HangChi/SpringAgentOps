@@ -48,6 +48,7 @@ SENSITIVE_RESOURCE_KEYS = {
     "refreshtoken",
 }
 MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+IGNORED_MARKDOWN_DIRECTORIES = {".git", "node_modules", "target"}
 
 
 class ContractValidationError(RuntimeError):
@@ -493,7 +494,7 @@ def validate_markdown_links(repo_root: Path) -> int:
     checked = 0
     failures: list[str] = []
     for markdown_path in sorted(repo_root.rglob("*.md")):
-        if ".git" in markdown_path.parts:
+        if IGNORED_MARKDOWN_DIRECTORIES.intersection(markdown_path.parts):
             continue
         content = markdown_path.read_text(encoding="utf-8")
         for match in MARKDOWN_LINK.finditer(content):

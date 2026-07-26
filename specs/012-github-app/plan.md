@@ -6,4 +6,15 @@
 
 TDD：invalid signature → valid installation → duplicate delivery → repository add/remove → binding/audit → secret rotation → token lifecycle → oversize/unknown event → crash recovery。回滚停用 webhook/App binding，保留 delivery audit 到期清理。
 
+## 已实施决策
+
+- `io.springagentops.github` 是独立 feature package；对外仅暴露可信摘要、仓库绑定和
+  installation token ports。
+- HTTP adapter 有界读取 raw bytes；验签前不反序列化，验签后才执行 event/action 与字段校验。
+- `github_webhook_delivery`、inbox、outbox 和 installation/repository 状态在同一
+  InnoDB 事务提交；worker 使用租约与幂等 delivery key。
+- GitHub App JWT 使用外部私钥 port 和 RS256；installation token 仅按
+  installation/repository/permission scope 缓存于进程内，到期前刷新。
+- webhook secret 支持 active/previous 双版本窗口，数据库只记录命中的 key version。
+
 官方依据：[GitHub App permissions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app)、[Webhook events](https://docs.github.com/en/webhooks/webhook-events-and-payloads)。

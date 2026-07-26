@@ -1,0 +1,10 @@
+{
+  "action": "added",
+  "installation": { "id": 991, "repository_selection": "selected" },
+  "repository_selection": "selected",
+  "repositories_added": [
+    { "id": 101, "node_id": "R_repo", "name": "repo", "full_name": "octo-org/repo", "private": true }
+  ],
+  "repositories_removed": [],
+  "sender": { "login": "octocat", "id": 7, "node_id": "U_sender" }
+}

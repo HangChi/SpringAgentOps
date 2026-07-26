@@ -13,7 +13,7 @@
 | 009 | [Built-in Evaluators](009-built-in-evaluators/spec.md) | Implemented / Merge Ready |
 | 010 | [Baseline Comparison](010-baseline-comparison/spec.md) | Implemented / Merge Ready |
 | 011 | [Quality Gate](011-quality-gate/spec.md) | Implemented / Merge Ready |
-| 012 | [GitHub App Foundation](012-github-app/spec.md) | Draft |
+| 012 | [GitHub App Foundation](012-github-app/spec.md) | Implemented / Merge Ready |
 | 013 | [Pull Request Check Run](013-pr-check-run/spec.md) | Draft |
 | 014 | [Security Hardening](014-security-hardening/spec.md) | Draft |
 | 015 | [Open-source Documentation](015-open-source-documentation/spec.md) | Draft |

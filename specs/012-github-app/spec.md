@@ -1,8 +1,8 @@
 # Feature Specification：GitHub App Foundation
 
 - Feature ID：`012-github-app`
-- 状态：Draft
-- 日期：2026-07-21
+- 状态：Implemented / Merge Ready
+- 日期：2026-07-26
 - 依赖：ADR-0004、Project authorization/audit
 
 ## 目的

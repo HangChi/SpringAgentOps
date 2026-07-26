@@ -139,6 +139,15 @@
                     <include>quality-gate-event.schema.json</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/012-github-app/contracts</directory>
+                <targetPath>contracts/012</targetPath>
+                <includes>
+                    <include>github-app.openapi.yaml</include>
+                    <include>github-app-manifest.yaml</include>
+                    <include>github-event-accepted.schema.json</include>
+                </includes>
+            </resource>
         </resources>
         <testResources>
             <testResource>
@@ -168,6 +177,10 @@
             <testResource>
                 <directory>${maven.multiModuleProjectDirectory}/specs/011-quality-gate/contracts</directory>
                 <targetPath>contracts/011</targetPath>
+            </testResource>
+            <testResource>
+                <directory>${maven.multiModuleProjectDirectory}/specs/012-github-app/contracts</directory>
+                <targetPath>contracts/012</targetPath>
             </testResource>
         </testResources>
         <plugins>
@@ -295,6 +308,32 @@
                             <apiPackage>io.springagentops.generated.qualitygate.api</apiPackage>
                             <modelPackage>io.springagentops.generated.qualitygate.model</modelPackage>
                             <invokerPackage>io.springagentops.generated.qualitygate.client</invokerPackage>
+                            <addCompileSourceRoot>false</addCompileSourceRoot>
+                            <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <skipValidateSpec>false</skipValidateSpec>
+                            <configOptions>
+                                <library>native</library>
+                                <dateLibrary>java8</dateLibrary>
+                                <sourceFolder>src/main/java</sourceFolder>
+                                <useJakartaEe>true</useJakartaEe>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-github-app-test-client</id>
+                        <phase>generate-test-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <inputSpec>${maven.multiModuleProjectDirectory}/specs/012-github-app/contracts/github-app.openapi.yaml</inputSpec>
+                            <generatorName>java</generatorName>
+                            <output>${project.build.directory}/generated-test-sources/github-app-client</output>
+                            <apiPackage>io.springagentops.generated.githubapp.api</apiPackage>
+                            <modelPackage>io.springagentops.generated.githubapp.model</modelPackage>
+                            <invokerPackage>io.springagentops.generated.githubapp.client</invokerPackage>
                             <addCompileSourceRoot>false</addCompileSourceRoot>
                             <addTestCompileSourceRoot>false</addTestCompileSourceRoot>
                             <generateApiTests>false</generateApiTests>

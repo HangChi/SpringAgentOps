@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.example/contracts/012/github-event-accepted.schema.json",
+  "title": "GitHubEventAccepted",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventType", "deliveryId", "event", "action", "installationId",
+    "repositories", "permissions", "acceptedAt"
+  ],
+  "properties": {
+    "eventType": { "const": "github.event-accepted.v1" },
+    "deliveryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "event": {
+      "enum": ["installation", "installation_repositories", "pull_request", "check_run"]
+    },
+    "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "installationId": { "type": "integer", "minimum": 1 },
+    "repositories": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/repository" },
+      "maxItems": 1000
+    },
+    "pullRequestNumber": { "type": ["integer", "null"], "minimum": 1 },
+    "headSha": { "type": ["string", "null"], "pattern": "^[0-9a-fA-F]{40,64}$" },
+    "baseSha": { "type": ["string", "null"], "pattern": "^[0-9a-fA-F]{40,64}$" },
+    "senderId": { "type": ["integer", "null"], "minimum": 1 },
+    "accountNodeId": { "type": ["string", "null"], "maxLength": 255 },
+    "accountLogin": { "type": ["string", "null"], "maxLength": 255 },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": { "enum": ["read", "write"] },
+      "propertyNames": { "pattern": "^[a-z_]+$" }
+    },
+    "repositorySelection": { "type": ["string", "null"], "enum": ["all", "selected", null] },
+    "acceptedAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeId", "databaseId", "fullName"],
+      "properties": {
+        "nodeId": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "databaseId": { "type": "integer", "minimum": 1 },
+        "fullName": { "type": "string", "pattern": "^[^/]+/[^/]+$", "maxLength": 255 }
+      }
+    }
+  }
+}

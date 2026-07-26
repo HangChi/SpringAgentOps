@@ -1,0 +1,14 @@
+{
+  "action": "synchronize",
+  "number": 42,
+  "installation": { "id": 991 },
+  "pull_request": {
+    "number": 42,
+    "head": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+    "base": { "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+  },
+  "repository": {
+    "id": 101, "node_id": "R_repo", "name": "repo", "full_name": "octo-org/repo", "private": true
+  },
+  "sender": { "login": "octocat", "id": 7, "node_id": "U_sender" }
+}

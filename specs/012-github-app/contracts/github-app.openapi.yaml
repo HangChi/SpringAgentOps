@@ -1,0 +1,154 @@
+openapi: 3.1.1
+info:
+  title: SpringAgentOps GitHub App Foundation API
+  version: 1.0.0
+paths:
+  /api/v1/github/webhooks:
+    post:
+      operationId: receiveGitHubWebhook
+      summary: Receive a raw GitHub App webhook
+      parameters:
+        - $ref: '#/components/parameters/Delivery'
+        - $ref: '#/components/parameters/Event'
+        - $ref: '#/components/parameters/Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '202':
+          description: Accepted or safely ignored
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WebhookReceipt' }
+        '200':
+          description: Duplicate delivery acknowledged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WebhookReceipt' }
+        '401':
+          $ref: '#/components/responses/Problem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /api/v1/projects/{projectId}/github/repositories/{repositoryNodeId}:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/RepositoryNodeId'
+    put:
+      operationId: bindGitHubRepository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BindRepository' }
+      responses:
+        '200':
+          description: Bound
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Binding' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+    get:
+      operationId: getGitHubRepositoryBinding
+      responses:
+        '200':
+          description: Current project binding
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Binding' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: unbindGitHubRepository
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Disabled binding
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Binding' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    Delivery:
+      name: X-GitHub-Delivery
+      in: header
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    Event:
+      name: X-GitHub-Event
+      in: header
+      required: true
+      schema: { type: string, pattern: '^[a-z_]+$' }
+    Signature:
+      name: X-Hub-Signature-256
+      in: header
+      required: true
+      schema: { type: string, pattern: '^sha256=[0-9a-fA-F]{64}$' }
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    RepositoryNodeId:
+      name: repositoryNodeId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 255 }
+  responses:
+    Problem:
+      description: Problem response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    WebhookReceipt:
+      type: object
+      additionalProperties: false
+      required: [status, deliveryId]
+      properties:
+        status: { enum: [ACCEPTED, DUPLICATE, IGNORED] }
+        deliveryId: { type: string }
+    BindRepository:
+      type: object
+      additionalProperties: false
+      required: [installationId]
+      properties:
+        installationId: { type: integer, format: int64, minimum: 1 }
+    Binding:
+      type: object
+      required:
+        [id, host, repositoryNodeId, repositoryId, installationId,
+         projectId, state, version, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        host: { const: github.com }
+        repositoryNodeId: { type: string }
+        repositoryId: { type: integer, format: int64 }
+        installationId: { type: integer, format: int64 }
+        projectId: { type: string }
+        state: { enum: [ACTIVE, DISABLED] }
+        version: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, status, code, message]
+      properties:
+        type: { type: string, format: uri }
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }

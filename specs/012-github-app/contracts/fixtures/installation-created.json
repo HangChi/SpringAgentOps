@@ -1,0 +1,11 @@
+{
+  "action": "created",
+  "installation": {
+    "id": 991,
+    "account": { "login": "octo-org", "id": 1, "node_id": "U_owner" },
+    "repository_selection": "selected",
+    "permissions": { "metadata": "read", "pull_requests": "read", "checks": "write" }
+  },
+  "repositories": [],
+  "sender": { "login": "octocat", "id": 7, "node_id": "U_sender" }
+}
