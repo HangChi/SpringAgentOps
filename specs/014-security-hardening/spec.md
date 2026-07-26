@@ -1,7 +1,7 @@
 # Feature Specification：Security Hardening
 
 - Feature ID：`014-security-hardening`
-- 状态：Draft
+- 状态：Approved
 - 日期：2026-07-21
 - 依赖：001–013、平台威胁模型
 

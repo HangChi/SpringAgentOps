@@ -1,12 +1,16 @@
 # Security Hardening 追踪矩阵
 
-| Requirements | Tasks/tests |
-|---|---|
-| FR-SH-001/002/003 | T010–020 identity/org/RBAC |
-| FR-SH-004/005 | T030–040 Project/key lifecycle |
-| FR-SH-006/007 | T050–060 policy/audit |
-| FR-SH-008/009 | T080、T100 browser/secret canary |
-| FR-SH-010 | T090 retention |
-| FR-SH-011 | T110 CI security gates |
-| FR-SH-012、NFR-SEC | T070、T120 threat/isolation evidence |
-| NFR-TEST | T010–120 unit/integration/E2E/security suite |
+| Requirements | Implementation | Verification |
+|---|---|---|
+| FR-SH-001/002 | `SecurityConfiguration`, `OidcBootstrapPolicy`, `BootstrapTokenService`, V11 identity/organization tables | `BrowserSecurityBaselineTest`, `OidcBootstrapPolicyTest`, `BootstrapTokenServiceTest` |
+| FR-SH-003 | `ProjectAuthorizationPolicy`, `ProjectAccessDecisions`, resource authorizer adapters | `ProjectAuthorizationPolicyTest`, `CrossProjectAuthorizationTest` |
+| FR-SH-004 | `ProjectManagement`, `JdbcProjectRepository`, V11 project/environment tables | `ProjectManagementTest`, `MysqlSecurityPersistenceIntegrationTest` |
+| FR-SH-005 | `ApiKeyService`, `JdbcApiKeyRepository`, external pepper port | `ApiKeyServiceTest`, `MysqlSecurityPersistenceIntegrationTest` |
+| FR-SH-006 | `CapturePolicyService`, `JdbcCapturePolicyRepository`, RE2/J rules | `CapturePolicyServiceTest`, ingestion redaction tests |
+| FR-SH-007 | append-only `AuditPort`, `JdbcSecurityAuditPort`, digest-only summaries | `AuditSummaryTest`, `MysqlSecurityPersistenceIntegrationTest` |
+| FR-SH-008 | show-once/redacted secret value objects and pre-write redaction | API key, ingestion, GitHub token, evaluator and frontend storage canary tests |
+| FR-SH-009 | strict CORS, CSRF, CSP/headers, secure cookie defaults, no forwarded-header trust | `BrowserSecurityBaselineTest`, frontend E2E |
+| FR-SH-010 | `RetentionCoordinator` and bounded trace/content/GitHub delivery cleaners | `RetentionCoordinatorTest`, `MysqlTraceStorageIntegrationTest` |
+| FR-SH-011 | `.github/workflows/security.yml`, Dependabot and policy validator | `tools/security/test_verify_security_baseline.py`, baseline validator |
+| FR-SH-012 / NFR-SH-SEC-001 | default deny, negative Project cases and TM evidence ledger | `threat-evidence.md`, cross-project/security suites |
+| NFR-SH-TEST-001 | longitudinal unit, integration, architecture, E2E and policy tests | Maven, pnpm and Python verification commands in quickstart |

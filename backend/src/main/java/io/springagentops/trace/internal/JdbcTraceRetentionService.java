@@ -9,11 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.springagentops.trace.ContentStore;
+import io.springagentops.trace.TraceRetention;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Bounded retention executor with durable per-object retry state. */
-public final class JdbcTraceRetentionService {
+public final class JdbcTraceRetentionService implements TraceRetention {
 
     private static final int MAX_BATCH = 1_000;
 
@@ -33,6 +34,7 @@ public final class JdbcTraceRetentionService {
         this.clock = clock;
     }
 
+    @Override
     public BatchResult deleteExpiredTraces(String projectId, Instant cutoff, int batchSize) {
         validate(projectId, batchSize);
         List<ContentRow> content = transactions.execute(status -> {
@@ -63,6 +65,7 @@ public final class JdbcTraceRetentionService {
         return deleteObjects(content == null ? List.of() : content);
     }
 
+    @Override
     public BatchResult deleteExpiredContent(String projectId, Instant cutoff, int batchSize) {
         validate(projectId, batchSize);
         List<ContentRow> content = transactions.execute(status -> {
@@ -149,7 +152,8 @@ public final class JdbcTraceRetentionService {
         }
     }
 
-    public record BatchResult(int selected, int deleted, int retryScheduled) {
+    public record BatchResult(int selected, int deleted, int retryScheduled)
+            implements TraceRetention.Result {
     }
 
     private record ContentRow(String reference, String stagingToken, int attempts) {
