@@ -1,8 +1,8 @@
 # Feature Specification：Quality Gate
 
 - Feature ID：`011-quality-gate`
-- 状态：Draft
-- 日期：2026-07-21
+- 状态：Implemented / Merge Ready
+- 日期：2026-07-26
 - 依赖：010、009、Project authorization/audit
 
 ## 目的

@@ -37,7 +37,7 @@
 | [008-evaluation-runner](../specs/008-evaluation-runner/spec.md) | Evaluation Suite、异步 Run、恢复、取消与 Agent endpoint 安全 | Implemented / Contract Validated |
 | [009-built-in-evaluators](../specs/009-built-in-evaluators/spec.md) | 九类确定性 Evaluator、结果契约与版本化 | Implemented / Merge Ready |
 | [010-baseline-comparison](../specs/010-baseline-comparison/spec.md) | Baseline channel、同版本比较、指标与 Case 差异 | Implemented / Merge Ready |
-| [011-quality-gate](../specs/011-quality-gate/spec.md) | 版本化质量规则、确定结论与可解释失败 | Draft / Specification review |
+| [011-quality-gate](../specs/011-quality-gate/spec.md) | 版本化质量规则、确定结论与可解释失败 | Implemented / Merge Ready |
 | [012-github-app](../specs/012-github-app/spec.md) | GitHub App 安装、仓库绑定、Webhook 验签与 Delivery 幂等 | Draft / Specification review |
 | [013-pr-check-run](../specs/013-pr-check-run/spec.md) | PR 触发、Evaluation 编排与 GitHub Check Run 结果 | Draft / Specification review |
 | [014-security-hardening](../specs/014-security-hardening/spec.md) | 身份、Project/RBAC、API Key、策略、审计与安全发布门 | Draft / Security review |

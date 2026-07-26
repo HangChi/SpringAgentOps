@@ -2,8 +2,10 @@
 
 | Requirements | Tasks/tests |
 |---|---|
-| FR-QG-001/008/009 | T010、T100 version/audit/isolation |
-| FR-QG-002 | T020–070 per-rule truth tables |
-| FR-QG-003/007 | T090 determinism/order |
-| FR-QG-004/005/006 | T080–090 result/precedence/missing |
-| NFR-TEST | T010–100 unit/property/API suite |
+| FR-QG-001/008 | `MysqlQualityGateIntegrationTest#createVersionActivateAndDisableAreImmutableAndAudited` |
+| FR-QG-002 | `QualityGateEngineTest#allSixRulesPassAtTheirInclusiveBoundaries`、`reportsEveryFailureWithoutShortCircuiting` |
+| FR-QG-003/007 | `QualityGateEngineTest#ruleOrderDoesNotChangeResultsOrDigest`、MySQL replay assertions |
+| FR-QG-004/005/006 | missing/coverage、fail-closed、precedence、disabled engine tests |
+| FR-QG-009 | MySQL management 与 REST Project scope tests |
+| T100 / contracts | `QualityGateContractTest`、`QualityGateGeneratedClientSmokeTest`、event summary assertions |
+| NFR-QG-TEST-001 | 8 个 pure engine tests、4 个 MySQL integration tests、4 个 schema/OpenAPI tests、1 个 generated-client test |

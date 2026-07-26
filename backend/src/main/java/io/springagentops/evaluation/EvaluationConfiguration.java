@@ -10,6 +10,7 @@ import io.springagentops.evaluation.internal.JdbcBaselineComparisonManagement;
 import io.springagentops.evaluation.internal.JdbcEvaluationManagement;
 import io.springagentops.evaluation.internal.JdbcEvaluationOutputStore;
 import io.springagentops.evaluation.internal.JdbcEvaluationWorker;
+import io.springagentops.evaluation.internal.JdbcQualityGateManagement;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -86,11 +87,26 @@ public class EvaluationConfiguration {
     ComparisonEngine comparisonEngine() { return new ComparisonEngine(); }
 
     @Bean
+    QualityGateEngine qualityGateEngine() { return new QualityGateEngine(); }
+
+    @Bean
+    @ConditionalOnMissingBean(QualityGateEventPort.class)
+    QualityGateEventPort qualityGateEventPort() { return summary -> { }; }
+
+    @Bean
     JdbcBaselineComparisonManagement jdbcBaselineComparisonManagement(
             JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper json, ObjectProvider<Clock> clocks,
             EvaluationAuditPort audit, ComparisonEngine engine) {
         return new JdbcBaselineComparisonManagement(jdbc, transactions, json,
                 clocks.getIfAvailable(Clock::systemUTC), audit, engine);
+    }
+
+    @Bean
+    JdbcQualityGateManagement jdbcQualityGateManagement(
+            JdbcTemplate jdbc, TransactionTemplate transactions, ObjectMapper json, ObjectProvider<Clock> clocks,
+            EvaluationAuditPort audit, QualityGateEngine engine, QualityGateEventPort events) {
+        return new JdbcQualityGateManagement(jdbc, transactions, json,
+                clocks.getIfAvailable(Clock::systemUTC), audit, engine, events);
     }
 
     @Bean

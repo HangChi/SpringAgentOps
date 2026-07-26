@@ -24,6 +24,7 @@ SpringAgentOps 不负责 Agent 编排。它关注 Agent 上线后的工程问题
 - **Evaluation Runner**：运行持久化异步评测任务，支持预算、取消、租约恢复和安全的 Agent endpoint 策略。
 - **内置 Evaluator**：提供九类确定性评估器、版本化 Registry 和可审计的结果快照。
 - **Baseline Comparison**：比较成功率、评分、成本、延迟、覆盖率和逐 Case 变化，结果不可变且可重放。
+- **Quality Gate**：用版本化封闭规则评估 Comparison，返回确定且可解释的 PASSED、FAILED 或 NOT_EVALUATED。
 - **契约优先**：以 OpenAPI、JSON Schema、测试向量和追踪矩阵约束 SDK、后端与前端的一致性。
 
 ## 快速开始
@@ -123,6 +124,7 @@ flowchart LR
     H["Dataset versions"] --> I["Evaluation Runner"]
     I --> J["Built-in evaluators"]
     J --> K["Baseline comparison"]
+    K --> L["Versioned quality gate"]
 ```
 
 | 层级 | 当前实现 |
@@ -155,10 +157,10 @@ docs/          平台文档与设计索引
 | `002` Spring Boot Starter | 已实现；Artifact 尚未公开发布 |
 | `003–005` Ingestion、Storage、Query | 后端纵向切片已实现 |
 | `006` React Trace Console | 列表、过滤、详情、执行树/瀑布和按需 Content 已实现 |
-| `007–010` Dataset、Evaluation、Evaluator、Comparison | 后端纵向切片已实现 |
-| `011–015` Quality Gate、GitHub App、PR Check、Security、Open-source packaging | Draft / 待实现 |
+| `007–011` Dataset、Evaluation、Evaluator、Comparison、Quality Gate | 后端纵向切片已实现 |
+| `012–015` GitHub App、PR Check、Security、Open-source packaging | Draft / 待实现 |
 
-当前优先级是完成 Quality Gate 与 GitHub Pull Request 回归闭环，然后补齐安全加固和开源发行包装。
+当前优先级是把 Quality Gate 接入 GitHub Pull Request 回归闭环，然后补齐安全加固和开源发行包装。
 
 ## 文档
 
@@ -171,4 +173,5 @@ docs/          平台文档与设计索引
 - [Dataset OpenAPI](specs/007-dataset-management/contracts/dataset.openapi.yaml)
 - [Evaluation Runner OpenAPI](specs/008-evaluation-runner/contracts/evaluation-runner.openapi.yaml)
 - [Baseline Comparison Quick Start](specs/010-baseline-comparison/quickstart.md)
+- [Quality Gate Quick Start](specs/011-quality-gate/quickstart.md)
 - [项目工程原则](.specify/memory/constitution.md)

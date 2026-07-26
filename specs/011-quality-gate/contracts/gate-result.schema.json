@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/contracts/011/gate-result.schema.json",
+  "title": "QualityGateEvaluation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "projectId", "gateId", "gateVersionId", "gateVersion", "comparisonId",
+    "comparisonDigest", "status", "ruleResults", "evaluatedAt", "resultDigest"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "gateId": { "type": "string", "format": "uuid" },
+    "gateVersionId": { "type": "string", "format": "uuid" },
+    "gateVersion": { "type": "integer", "minimum": 1 },
+    "comparisonId": { "type": "string", "format": "uuid" },
+    "comparisonDigest": { "$ref": "#/$defs/digest" },
+    "status": { "$ref": "#/$defs/status" },
+    "ruleResults": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ruleResult" }
+    },
+    "evaluatedAt": { "type": "string", "format": "date-time" },
+    "resultDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "enum": ["PASSED", "FAILED", "NOT_EVALUATED"] },
+    "ruleType": {
+      "enum": [
+        "SUCCESS_RATE_MAX_DROP_PERCENT",
+        "AVERAGE_SCORE_MINIMUM",
+        "AVERAGE_COST_MAX_INCREASE_PERCENT",
+        "P95_LATENCY_MAX_INCREASE_PERCENT",
+        "SECURITY_EVALUATOR_ZERO_FAILURES",
+        "CORE_CASES_MUST_PASS"
+      ]
+    },
+    "reasonCode": {
+      "enum": [
+        "THRESHOLD_MET",
+        "THRESHOLD_EXCEEDED",
+        "METRIC_UNAVAILABLE",
+        "COVERAGE_INSUFFICIENT",
+        "CORE_CASE_FAILED",
+        "SECURITY_FAILED",
+        "DISABLED"
+      ]
+    },
+    "ruleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "type", "status", "threshold", "actual", "reasonCode"],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "type": { "$ref": "#/$defs/ruleType" },
+        "status": { "$ref": "#/$defs/status" },
+        "threshold": { "type": ["number", "null"] },
+        "actual": { "type": ["number", "null"] },
+        "reasonCode": { "$ref": "#/$defs/reasonCode" }
+      }
+    }
+  }
+}

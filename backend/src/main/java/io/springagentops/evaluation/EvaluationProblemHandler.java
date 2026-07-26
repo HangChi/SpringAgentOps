@@ -9,7 +9,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(assignableTypes = {EvaluationController.class, BaselineComparisonController.class})
+@RestControllerAdvice(assignableTypes = {
+        EvaluationController.class, BaselineComparisonController.class, QualityGateController.class
+})
 public final class EvaluationProblemHandler {
     @ExceptionHandler(EvaluationException.class)
     public ResponseEntity<Problem> evaluation(EvaluationException exception) {

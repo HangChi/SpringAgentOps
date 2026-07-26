@@ -22,6 +22,9 @@ final class EvaluationArchitectureTest {
         assertThat(Arrays.stream(BaselineComparisonManagement.class.getDeclaredMethods()))
                 .allSatisfy(method -> assertThat(method.getParameterTypes()[0])
                         .as(method.getName() + " first parameter").isEqualTo(String.class));
+        assertThat(Arrays.stream(QualityGateManagement.class.getDeclaredMethods()))
+                .allSatisfy(method -> assertThat(method.getParameterTypes()[0])
+                        .as(method.getName() + " first parameter").isEqualTo(String.class));
     }
 
     @Test

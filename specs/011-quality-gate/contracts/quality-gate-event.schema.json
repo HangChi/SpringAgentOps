@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://springagentops.io/contracts/011/quality-gate-event.schema.json",
+  "title": "QualityGateEvaluatedEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventType", "evaluationId", "projectId", "gateId", "gateVersionId",
+    "comparisonId", "status", "failedRuleIds", "resultDigest", "occurredAt"],
+  "properties": {
+    "eventType": { "const": "quality-gate.evaluated.v1" },
+    "evaluationId": { "type": "string", "format": "uuid" },
+    "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "gateId": { "type": "string", "format": "uuid" },
+    "gateVersionId": { "type": "string", "format": "uuid" },
+    "comparisonId": { "type": "string", "format": "uuid" },
+    "status": { "enum": ["PASSED", "FAILED", "NOT_EVALUATED"] },
+    "failedRuleIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "maxLength": 64
+      }
+    },
+    "resultDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "occurredAt": { "type": "string", "format": "date-time" }
+  }
+}
