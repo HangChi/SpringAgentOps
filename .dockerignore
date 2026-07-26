@@ -1,0 +1,10 @@
+.git
+.idea
+.pytest_cache
+**/target
+frontend/node_modules
+frontend/dist
+.env*
+!.env.example
+data
+release-dry-run

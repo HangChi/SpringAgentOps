@@ -1,0 +1,168 @@
+name: Release
+
+"on":
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Dry-run version without publishing
+        required: true
+        default: 0.0.0-test
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    name: Build release evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Test and package Java
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      - name: Build evidence bundle
+        run: python tools/release/release_dry_run.py --version "${{ steps.version.outputs.value }}" --output release
+
+      - name: Generate full source SBOM
+        uses: anchore/sbom-action@v0.21.0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: release/source-sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Build local images
+        run: |
+          docker build --tag springagentops-app:${{ steps.version.outputs.value }} .
+          docker build --file frontend/Dockerfile --tag springagentops-console:${{ steps.version.outputs.value }} .
+
+      - name: Scan application image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: springagentops-app:${{ steps.version.outputs.value }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Upload release evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: springagentops-${{ steps.version.outputs.value }}-release-dry-run
+          path: release/
+
+  publish:
+    name: Sign and publish tagged release
+    if: github.ref_type == 'tag'
+    needs: evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v6
+
+      - name: Download verified release evidence
+        uses: actions/download-artifact@v7
+        with:
+          name: springagentops-${{ needs.evidence.outputs.version }}-release-dry-run
+          path: release
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push application image
+        id: app-image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/hangchi/springagentops/app:${{ needs.evidence.outputs.version }}
+
+      - name: Push console image
+        id: console-image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          push: true
+          tags: ghcr.io/hangchi/springagentops/console:${{ needs.evidence.outputs.version }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.2
+
+      - name: Sign archive and images with keyless identity
+        env:
+          APP_DIGEST: ${{ steps.app-image.outputs.digest }}
+          CONSOLE_DIGEST: ${{ steps.console-image.outputs.digest }}
+          VERSION: ${{ needs.evidence.outputs.version }}
+        run: |
+          cosign sign-blob --yes --bundle "release/springagentops-${VERSION}.sigstore.json" "release/springagentops-${VERSION}.tar.gz"
+          cosign sign --yes "ghcr.io/hangchi/springagentops/app@${APP_DIGEST}"
+          cosign sign --yes "ghcr.io/hangchi/springagentops/console@${CONSOLE_DIGEST}"
+
+      - name: Attest release archive
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: release/springagentops-${{ needs.evidence.outputs.version }}.tar.gz
+
+      - name: Attest application image
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-name: ghcr.io/hangchi/springagentops/app
+          subject-digest: ${{ steps.app-image.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest console image
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-name: ghcr.io/hangchi/springagentops/console
+          subject-digest: ${{ steps.console-image.outputs.digest }}
+          push-to-registry: true
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" release/* --verify-tag --notes-file release/RELEASE_NOTES.md

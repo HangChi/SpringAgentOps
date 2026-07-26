@@ -1,0 +1,146 @@
+name: springagentops
+
+services:
+  mysql:
+    image: mysql:8.4.6
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?run python tools/quickstart/init_env.py}
+      MYSQL_USER: ${MYSQL_USER:?run python tools/quickstart/init_env.py}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?run python tools/quickstart/init_env.py}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run python tools/quickstart/init_env.py}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping --host=127.0.0.1 --user="$${MYSQL_USER}" --password="$${MYSQL_PASSWORD}" --silent
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRINGAGENTOPS_LOCAL_ENABLED: "true"
+      SPRINGAGENTOPS_LOCAL_API_KEY: ${SPRINGAGENTOPS_API_KEY}
+      SPRINGAGENTOPS_LOCAL_PROJECT_ID: ${SPRINGAGENTOPS_LOCAL_PROJECT_ID}
+      SPRINGAGENTOPS_TRACE_QUERY_CURSOR_SECRET: ${SPRINGAGENTOPS_CURSOR_SECRET}
+      SPRINGAGENTOPS_TRACE_STORAGE_CONTENT_ROOT: /app/data/trace-content
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+    volumes:
+      - trace-content:/app/data/trace-content
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  console:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+
+  mock-agent:
+    image: python:3.12.11-alpine
+    profiles: ["mock"]
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SPRINGAGENTOPS_URL: http://app:8080
+      SPRINGAGENTOPS_API_KEY: ${SPRINGAGENTOPS_API_KEY}
+      SPRINGAGENTOPS_PROJECT_ID: ${SPRINGAGENTOPS_LOCAL_PROJECT_ID}
+    command: ["python", "/agent/mock_agent.py"]
+    volumes:
+      - ./deploy/agents:/agent:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  ollama:
+    image: ollama/ollama:0.11.3
+    profiles: ["ollama"]
+    volumes:
+      - ollama-data:/root/.ollama
+    expose:
+      - "11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+
+  ollama-agent:
+    image: python:3.12.11-alpine
+    profiles: ["ollama"]
+    depends_on:
+      app:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    environment:
+      SPRINGAGENTOPS_URL: http://app:8080
+      SPRINGAGENTOPS_API_KEY: ${SPRINGAGENTOPS_API_KEY}
+      SPRINGAGENTOPS_PROJECT_ID: ${SPRINGAGENTOPS_LOCAL_PROJECT_ID}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:0.5b
+    command: ["python", "/agent/ollama_agent.py"]
+    volumes:
+      - ./deploy/agents:/agent:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  mysql-data:
+  trace-content:
+  ollama-data:

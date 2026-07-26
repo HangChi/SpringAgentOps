@@ -119,10 +119,13 @@ def _validate_permissions(path: Path, scope: str, permissions: Any) -> list[str]
     if not isinstance(permissions, dict):
         return [f"{path}: {scope} permissions must be a mapping or read-all"]
     errors: list[str] = []
+    allowed_writes = {"security-events"}
+    if path.name == "release.yml" and scope == "job publish":
+        allowed_writes.update({"contents", "packages", "id-token", "attestations"})
     for name, value in permissions.items():
         if value not in ("read", "write", "none"):
             errors.append(f"{path}: {scope} permission {name} has invalid value {value}")
-        if value == "write" and name != "security-events":
+        if value == "write" and name not in allowed_writes:
             errors.append(
                 f"{path}: {scope} write permission is not allowlisted: {name}")
     return errors

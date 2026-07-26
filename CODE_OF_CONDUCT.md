@@ -49,3 +49,5 @@
 ## 来源
 
 本准则参考 Contributor Covenant 的社区行为原则，并针对 SpringAgentOps 的安全与隐私协作场景进行了调整。
+
+项目的维护者职责与回避原则见[治理文档](docs/governance.md)，非安全支持请求见[支持渠道](docs/support.md)。

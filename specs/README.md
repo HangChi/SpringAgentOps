@@ -16,6 +16,6 @@
 | 012 | [GitHub App Foundation](012-github-app/spec.md) | Implemented / Merge Ready |
 | 013 | [Pull Request Check Run](013-pr-check-run/spec.md) | Implemented |
 | 014 | [Security Hardening](014-security-hardening/spec.md) | Draft |
-| 015 | [Open-source Documentation](015-open-source-documentation/spec.md) | Draft |
+| 015 | [Open-source Documentation](015-open-source-documentation/spec.md) | Implemented / Verified |
 
 每个 Feature 独立遵循 Specification → Architecture → Contract → Implementation → Merge Ready。Draft 只表示规格已建立，不授权生产实现。

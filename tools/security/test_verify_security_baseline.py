@@ -71,6 +71,28 @@ jobs:
                 [],
             )
 
+    def test_accepts_release_writes_only_on_the_release_job(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workflows = Path(directory)
+            (workflows / "release.yml").write_text("""
+name: Release
+"on": [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  publish:
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+""", encoding="utf-8")
+
+            self.assertEqual(baseline.validate_workflows(workflows), [])
+
 
 if __name__ == "__main__":
     unittest.main()

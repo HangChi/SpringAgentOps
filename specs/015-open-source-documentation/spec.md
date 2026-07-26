@@ -1,9 +1,9 @@
 # Feature Specification：Open-source Documentation & Release Experience
 
 - Feature ID：`015-open-source-documentation`
-- 状态：Draft
-- 日期：2026-07-21
-- 依赖：001–014、维护者 License 决策
+- 状态：Implemented / Verified
+- 日期：2026-07-26
+- 依赖：001–014；License、文档语言与发布坐标已在本 Feature 澄清记录中收口
 
 ## 目的
 

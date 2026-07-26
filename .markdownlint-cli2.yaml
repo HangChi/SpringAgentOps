@@ -1,0 +1,15 @@
+config:
+  default: true
+  line-length: false
+  no-duplicate-heading:
+    siblings_only: true
+  no-inline-html: false
+globs:
+  - README.md
+  - CONTRIBUTING.md
+  - SECURITY.md
+  - CODE_OF_CONDUCT.md
+  - docs/**/*.md
+  - specs/015-open-source-documentation/**/*.md
+ignores:
+  - docs/superpowers/**

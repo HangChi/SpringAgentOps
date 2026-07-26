@@ -1,0 +1,100 @@
+name: Documentation
+
+"on":
+  push:
+    paths:
+      - "**/*.md"
+      - "compose.yaml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".env.example"
+      - "deploy/**"
+      - "tools/docs/**"
+      - "tools/quickstart/**"
+      - "tools/release/**"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "**/*.md"
+      - "compose.yaml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".env.example"
+      - "deploy/**"
+      - "tools/docs/**"
+      - "tools/quickstart/**"
+      - "tools/release/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Links, snippets, examples, Compose, and release dry-run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/contract-validation/requirements.txt
+
+      - name: Install pinned validators
+        run: python -m pip install --disable-pip-version-check --requirement tools/contract-validation/requirements.txt
+
+      - name: Test documentation tools
+        run: python -m unittest tools/docs/test_documentation_delivery.py
+
+      - name: Validate contracts and examples
+        run: python tools/contract-validation/validate_contracts.py
+
+      - name: Validate Markdown format
+        uses: DavidAnson/markdownlint-cli2-action@v22
+
+      - name: Resolve Compose configuration
+        run: |
+          python tools/quickstart/init_env.py
+          docker compose --profile mock --profile ollama config --quiet
+
+      - name: Run release dry-run
+        run: |
+          python tools/release/release_dry_run.py --version 0.0.0-ci --output release-dry-run
+          python tools/release/release_dry_run.py --verify release-dry-run
+
+  clean-room:
+    name: Clean-room mock activation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Generate local-only credentials
+        run: python tools/quickstart/init_env.py
+
+      - name: Build and verify the first MODEL trace
+        run: docker compose --profile mock up --build --abort-on-container-exit --exit-code-from mock-agent console mock-agent
+
+      - name: Preserve diagnostic logs
+        if: failure()
+        run: docker compose --profile mock logs --no-color
+
+      - name: Clean up
+        if: always()
+        run: docker compose --profile mock down --volumes --remove-orphans
