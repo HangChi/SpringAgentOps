@@ -66,6 +66,12 @@ public final class JdbcApiKeyRepository implements ApiKeyRepository {
         }
     }
 
+    @Override
+    public List<StoredApiKey> list(UUID projectId, int limit) {
+        if (limit < 1 || limit > 100) throw new IllegalArgumentException("limit must be between 1 and 100");
+        return jdbc.query("SELECT " + COLUMNS + " FROM security_api_key WHERE project_id=? ORDER BY created_at DESC,internal_id DESC LIMIT ?",(result,row)->key(result),JdbcSecurityIds.bytes(projectId),limit);
+    }
+
     private Optional<StoredApiKey> one(String sql, Object argument) {
         List<StoredApiKey> values = jdbc.query(sql, (result, row) -> key(result), argument);
         return values.stream().findFirst();

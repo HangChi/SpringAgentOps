@@ -150,8 +150,8 @@ public class SecurityModuleConfiguration {
     @Bean
     @ConditionalOnBean(ApiKeyService.class)
     @ConditionalOnMissingBean(ProjectKeyAuthenticator.class)
-    ProjectKeyAuthenticator apiKeyProjectAuthenticator(ApiKeyService apiKeys) {
-        return new ApiKeyProjectAuthenticator(apiKeys);
+    ProjectKeyAuthenticator apiKeyProjectAuthenticator(ApiKeyService apiKeys, ProjectSlugDirectory slugs) {
+        return new ApiKeyProjectAuthenticator(apiKeys, slugs);
     }
 
     @Bean

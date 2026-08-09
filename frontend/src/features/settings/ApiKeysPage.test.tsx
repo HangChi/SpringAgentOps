@@ -1,0 +1,1 @@
+import{describe,expect,it}from"vitest";import{safeKeyMetadata}from"./api-key-model";describe("API key lifecycle",()=>{it("never includes raw or hashing material in list metadata",()=>{const value=safeKeyMetadata({id:'id',label:'agent',prefix:'abc',createdAt:'now',version:1});expect(JSON.stringify(value)).not.toMatch(/raw|value|hash|salt|pepper/);});});

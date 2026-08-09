@@ -13,8 +13,15 @@ paths:
     put: { operationId: renameEnvironment, parameters: [{ $ref: '#/components/parameters/ProjectSlug' },{ $ref: '#/components/parameters/EnvironmentId' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NameCommand' } } } }, responses: { '200': { description: Renamed, content: { application/json: { schema: { $ref: '#/components/schemas/Environment' } } } } } }
   /api/v1/projects/{projectSlug}/settings/environments/{environmentId}:archive:
     post: { operationId: archiveEnvironment, parameters: [{ $ref: '#/components/parameters/ProjectSlug' },{ $ref: '#/components/parameters/EnvironmentId' }], responses: { '200': { description: Archived, content: { application/json: { schema: { $ref: '#/components/schemas/Environment' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/api-keys:
+    get: { operationId: listApiKeys, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }], responses: { '200': { description: Metadata only, content: { application/json: { schema: { $ref: '#/components/schemas/ApiKeyList' } } } } } }
+    post: { operationId: createApiKey, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateApiKey' } } } }, responses: { '201': { description: Raw key returned once, content: { application/json: { schema: { $ref: '#/components/schemas/OneTimeApiKey' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/api-keys/{keyId}:rotate:
+    post: { operationId: rotateApiKey, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }, { $ref: '#/components/parameters/KeyId' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RotateApiKey' } } } }, responses: { '200': { description: Replacement raw key returned once, content: { application/json: { schema: { $ref: '#/components/schemas/OneTimeApiKey' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/api-keys/{keyId}:revoke:
+    post: { operationId: revokeApiKey, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }, { $ref: '#/components/parameters/KeyId' }], responses: { '204': { description: Revoked } } }
 components:
-  parameters: { ProjectSlug: { name: projectSlug, in: path, required: true, schema: { type: string } }, EnvironmentId: { name: environmentId, in: path, required: true, schema: { type: string, format: uuid } } }
+  parameters: { ProjectSlug: { name: projectSlug, in: path, required: true, schema: { type: string } }, EnvironmentId: { name: environmentId, in: path, required: true, schema: { type: string, format: uuid } }, KeyId: { name: keyId, in: path, required: true, schema: { type: string, format: uuid } } }
   schemas:
     Project: { type: object, required: [id, organizationId, name, state, createdAt, updatedAt, version], properties: { id: { type: string, format: uuid }, organizationId: { type: string }, name: { type: string }, state: { type: string, enum: [ACTIVE, ARCHIVED] }, createdAt: { type: string, format: date-time }, updatedAt: { type: string, format: date-time }, version: { type: integer, format: int64 } } }
     Environment: { type: object, required: [id, projectId, name, createdAt, archived], properties: { id: { type: string, format: uuid }, projectId: { type: string, format: uuid }, name: { type: string }, createdAt: { type: string, format: date-time }, archived: { type: boolean } } }
@@ -22,4 +29,9 @@ components:
     ProjectCommand: { type: object, required: [name, expectedVersion], properties: { name: { type: string }, expectedVersion: { type: integer, format: int64 } } }
     VersionCommand: { type: object, required: [expectedVersion], properties: { expectedVersion: { type: integer, format: int64 } } }
     NameCommand: { type: object, required: [name], properties: { name: { type: string } } }
+    CreateApiKey: { type: object, required: [label], properties: { label: { type: string, minLength: 1, maxLength: 128 }, expiresAt: { type: [string, 'null'], format: date-time } } }
+    RotateApiKey: { type: object, required: [overlapSeconds], properties: { overlapSeconds: { type: integer, minimum: 0, maximum: 86400 } } }
+    ApiKeyMetadata: { type: object, required: [id, label, prefix, createdAt, version], properties: { id: { type: string, format: uuid }, label: { type: string }, prefix: { type: string }, createdAt: { type: string, format: date-time }, expiresAt: { type: [string, 'null'], format: date-time }, revokeAfter: { type: [string, 'null'], format: date-time }, revokedAt: { type: [string, 'null'], format: date-time }, lastUsedAt: { type: [string, 'null'], format: date-time }, version: { type: integer, format: int64 } } }
+    ApiKeyList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/ApiKeyMetadata' } } } }
+    OneTimeApiKey: { type: object, required: [id, label, prefix, value], properties: { id: { type: string, format: uuid }, label: { type: string }, prefix: { type: string }, value: { type: string, writeOnly: true }, expiresAt: { type: [string, 'null'], format: date-time } } }
     Problem: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string } } }

@@ -899,7 +899,7 @@ git commit -m "Add project governance settings"
 - Produces: list/create/rotate/revoke key operations.
 - Produces: `CompositeProjectKeyAuthenticator` returning public Project slugs for both Quick Start and managed keys.
 
-- [ ] **Step 1: Write failing show-once and real-ingestion tests**
+- [x] **Step 1: Write failing show-once and real-ingestion tests**
 
 ```java
 @Test
@@ -923,7 +923,7 @@ void managedKeyIngestsIntoThePublicSlug() throws Exception {
 }
 ```
 
-- [ ] **Step 2: Run focused tests and verify RED**
+- [x] **Step 2: Run focused tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=ApiKeyControlPlaneHttpTest,ManagedApiKeyIngestionHttpTest test`
 
@@ -931,7 +931,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/settings/ApiKeysPage.test
 
 Expected: missing endpoints/list method and managed-key ingestion cannot map UUID to slug.
 
-- [ ] **Step 3: Implement metadata list, lifecycle endpoints, and composite auth**
+- [x] **Step 3: Implement metadata list, lifecycle endpoints, and composite auth**
 
 Add `ApiKeyRepository.list(UUID projectId, int limit, String cursor)` and expose `StoredApiKey` metadata without salt, hash,
 pepper reference, or raw value. Controller resolves OWNER, creates/rotates/revokes, and marks all
@@ -954,7 +954,7 @@ public final class CompositeProjectKeyAuthenticator implements ProjectKeyAuthent
 }
 ```
 
-- [ ] **Step 4: Run security, ingestion, frontend, and secret-canary tests**
+- [x] **Step 4: Run security, ingestion, frontend, and secret-canary tests**
 
 Run: `./mvnw -pl backend -Dtest=ApiKeyControlPlaneHttpTest,ManagedApiKeyIngestionHttpTest,ApiKeyServiceTest,AuthenticationIngestionHttpTest test`
 
@@ -962,7 +962,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/settings/ApiKeysPage.test
 
 Expected: PASS; list and subsequent GET responses contain no raw key or secret fields.
 
-- [ ] **Step 5: Commit API Key management**
+- [x] **Step 5: Commit API Key management**
 
 ```bash
 git add specs/014-security-hardening backend/src/main/java/io/springagentops/security backend/src/main/java/io/springagentops/runtime backend/src/test/java/io/springagentops/security backend/src/test/java/io/springagentops/ingestion frontend

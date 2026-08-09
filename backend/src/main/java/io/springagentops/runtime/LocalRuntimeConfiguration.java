@@ -11,6 +11,12 @@ import io.springagentops.ingestion.IngestionProperties;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
 import io.springagentops.ingestion.RateLimitPort;
 import io.springagentops.ingestion.RedactionPolicyPort;
+import io.springagentops.security.ApiKeyPepperProvider;
+import io.springagentops.security.ApiKeyService;
+import io.springagentops.security.ApiKeyProjectAuthenticator;
+import io.springagentops.security.CompositeProjectKeyAuthenticator;
+import io.springagentops.security.Pepper;
+import io.springagentops.security.ProjectSlugDirectory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -31,10 +37,22 @@ public class LocalRuntimeConfiguration {
     @Primary
     ProjectKeyAuthenticator localProjectKeyAuthenticator(
             @Value("${springagentops.local.api-key}") String apiKey,
-            @Value("${springagentops.local.project-id}") String projectId) {
-        return candidate -> apiKey.equals(candidate)
+            @Value("${springagentops.local.project-id}") String projectId,
+            ApiKeyService apiKeys, ProjectSlugDirectory slugs) {
+        ProjectKeyAuthenticator quickStart = candidate -> apiKey.equals(candidate)
                 ? Optional.of(new ProjectKeyAuthenticator.AuthenticatedProject(projectId))
                 : Optional.empty();
+        return new CompositeProjectKeyAuthenticator(java.util.List.of(quickStart,
+                new ApiKeyProjectAuthenticator(apiKeys, slugs)));
+    }
+
+    @Bean
+    ApiKeyPepperProvider localApiKeyPepper(
+            @Value("${springagentops.security.api-key-pepper:${springagentops.local.api-key}}") String value) {
+        return new ApiKeyPepperProvider() {
+            public Pepper current() { return new Pepper("local-v1", value.toCharArray()); }
+            public char[] resolve(String reference) { return "local-v1".equals(reference) ? value.toCharArray() : null; }
+        };
     }
 
     @Bean

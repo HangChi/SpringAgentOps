@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -118,6 +119,16 @@ public class ApiKeyService {
                 "overlapSeconds", overlap.toSeconds()));
         return replacement;
     }
+
+    public List<ApiKeyMetadata> list(ProjectPrincipal actor, int limit) {
+        requireOwner(actor);
+        return keys.list(actor.projectId(), limit).stream().map(value -> new ApiKeyMetadata(value.id(),
+                value.label(), value.prefix(), value.createdAt(), value.expiresAt(), value.revokeAfter(),
+                value.revokedAt(), value.lastUsedAt(), value.version())).toList();
+    }
+
+    public record ApiKeyMetadata(UUID id,String label,String prefix,Instant createdAt,Instant expiresAt,
+                                 Instant revokeAfter,Instant revokedAt,Instant lastUsedAt,long version) { }
 
     private CreatedApiKey createForProject(UUID projectId, String label, Instant expiresAt) {
         if (label == null || label.isBlank() || label.length() > 128) {
