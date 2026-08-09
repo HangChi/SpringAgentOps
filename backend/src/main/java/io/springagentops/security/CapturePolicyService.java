@@ -30,12 +30,19 @@ public class CapturePolicyService implements RedactionPolicyPort {
     private final CapturePolicyRepository policies;
     private final AuditPort audit;
     private final Clock clock;
+    private final ProjectSlugDirectory slugs;
 
     public CapturePolicyService(
             CapturePolicyRepository policies, AuditPort audit, Clock clock) {
+        this(policies,audit,clock,new ProjectSlugDirectory(){public java.util.Optional<UUID>resolve(String slug){try{return java.util.Optional.of(UUID.fromString(slug));}catch(RuntimeException e){return java.util.Optional.empty();}}public java.util.Optional<String>slug(UUID id){return java.util.Optional.of(id.toString());}public void link(String slug,UUID id){}});
+    }
+
+    public CapturePolicyService(CapturePolicyRepository policies, AuditPort audit, Clock clock,
+                                ProjectSlugDirectory slugs) {
         this.policies = Objects.requireNonNull(policies, "policies");
         this.audit = Objects.requireNonNull(audit, "audit");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.slugs = Objects.requireNonNull(slugs, "slugs");
     }
 
     public CapturePolicyVersion publish(
@@ -73,7 +80,7 @@ public class CapturePolicyService implements RedactionPolicyPort {
     public Result redact(String projectId, JsonNode normalizedTrace) {
         UUID scope;
         try {
-            scope = UUID.fromString(projectId);
+            scope = slugs.resolve(projectId).orElseGet(() -> UUID.fromString(projectId));
         }
         catch (RuntimeException invalidProject) {
             return new Rejected("CAPTURE_POLICY_UNAVAILABLE");
@@ -87,6 +94,8 @@ public class CapturePolicyService implements RedactionPolicyPort {
         redactNode(copy, fixedKeys, compile(policy.regexes()));
         return new Redacted(copy);
     }
+
+    public List<CapturePolicyVersion> history(ProjectPrincipal actor,int limit){if(actor==null)throw new ProjectAccessDeniedException();return policies.list(actor.projectId(),limit);}
 
     private static List<Pattern> compile(List<String> regexes) {
         List<Pattern> compiled = new ArrayList<>(regexes.size());

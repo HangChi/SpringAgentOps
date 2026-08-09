@@ -1,0 +1,2 @@
+package io.springagentops.security;import java.time.Instant;import java.util.List;import java.util.UUID;
+public interface RetentionPolicyManagement{Policy get(UUID projectId);Policy update(ProjectPrincipal actor,int traceDays,int contentDays,int githubDeliveryDays,long expectedVersion);List<Run>runs(UUID projectId,int limit);record Policy(UUID projectId,int traceDays,int contentDays,int githubDeliveryDays,Instant updatedAt,String updatedBy,long version){}record Run(UUID id,String status,long selected,long deleted,long retries,Instant startedAt,Instant completedAt){}}

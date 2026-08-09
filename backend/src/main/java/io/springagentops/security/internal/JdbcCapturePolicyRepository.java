@@ -60,6 +60,8 @@ public final class JdbcCapturePolicyRepository implements CapturePolicyRepositor
         return values.stream().findFirst();
     }
 
+    @Override public List<CapturePolicyVersion> list(UUID projectId,int limit){if(limit<1||limit>100)throw new IllegalArgumentException("limit must be between 1 and 100");return jdbc.query("SELECT internal_id,project_id,version_number,capture_enabled,fixed_keys_json,regexes_json,created_at,created_by FROM security_capture_policy_version WHERE project_id=? ORDER BY version_number DESC LIMIT ?",(result,row)->policy(result),JdbcSecurityIds.bytes(projectId),limit);}
+
     private CapturePolicyVersion policy(ResultSet result) throws SQLException {
         return new CapturePolicyVersion(
                 JdbcSecurityIds.uuid(result.getBytes("internal_id")),

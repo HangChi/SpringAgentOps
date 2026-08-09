@@ -2,8 +2,6 @@ package io.springagentops.runtime;
 
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.springagentops.ingestion.IngestionEventPort;
@@ -56,12 +54,6 @@ public class LocalRuntimeConfiguration {
     }
 
     @Bean
-    @Primary
-    RedactionPolicyPort localContentDisabledPolicy() {
-        return (projectId, trace) -> new RedactionPolicyPort.Redacted(removeContent(trace));
-    }
-
-    @Bean
     RateLimitPort localRateLimit() {
         return project -> RateLimitPort.Decision.allowed();
     }
@@ -81,20 +73,4 @@ public class LocalRuntimeConfiguration {
         return new SimpleMeterRegistry();
     }
 
-    private static JsonNode removeContent(JsonNode trace) {
-        JsonNode safe = trace.deepCopy();
-        for (JsonNode span : safe.path("spans")) {
-            if (span instanceof ObjectNode object) {
-                object.set("input", notCaptured(object));
-                object.set("output", notCaptured(object));
-            }
-        }
-        return safe;
-    }
-
-    private static ObjectNode notCaptured(ObjectNode owner) {
-        ObjectNode content = owner.objectNode();
-        content.put("state", "NOT_CAPTURED");
-        return content;
-    }
 }

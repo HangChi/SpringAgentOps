@@ -1,0 +1,1 @@
+import{describe,expect,it}from"vitest";import{normalizedLines}from"./security-model";describe("security policy",()=>{it("normalizes fixed keys and removes blanks",()=>{expect(normalizedLines(' Password\n\nTOKEN ')).toEqual(['Password','TOKEN']);});});

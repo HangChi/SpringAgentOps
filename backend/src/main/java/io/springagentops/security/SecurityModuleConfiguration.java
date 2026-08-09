@@ -17,6 +17,8 @@ import io.springagentops.security.internal.JdbcProjectRepository;
 import io.springagentops.security.internal.JdbcProjectSlugDirectory;
 import io.springagentops.security.internal.JdbcSecurityAuditPort;
 import io.springagentops.security.internal.JdbcTraceRetentionCleaner;
+import io.springagentops.security.internal.JdbcRetentionPolicyManagement;
+import io.springagentops.security.internal.JdbcAuditQuery;
 import io.springagentops.trace.TraceRetention;
 import io.springagentops.trace.query.ProjectAccessAuthorizer;
 import org.springframework.beans.factory.annotation.Value;
@@ -111,9 +113,15 @@ public class SecurityModuleConfiguration {
     @Bean
     @ConditionalOnMissingBean
     CapturePolicyService capturePolicyService(
-            CapturePolicyRepository policies, AuditPort audit, Clock clock) {
-        return new CapturePolicyService(policies, audit, clock);
+            CapturePolicyRepository policies, AuditPort audit, Clock clock, ProjectSlugDirectory slugs) {
+        return new CapturePolicyService(policies, audit, clock, slugs);
     }
+
+    @Bean @ConditionalOnMissingBean
+    RetentionPolicyManagement retentionPolicyManagement(JdbcTemplate jdbc,AuditPort audit,Clock clock){return new JdbcRetentionPolicyManagement(jdbc,audit,clock);}
+
+    @Bean @ConditionalOnMissingBean
+    AuditQuery auditQuery(JdbcTemplate jdbc){return new JdbcAuditQuery(jdbc);}
 
     @Bean(initMethod = "run")
     @ConditionalOnProperty(name = "springagentops.local.enabled", havingValue = "true")

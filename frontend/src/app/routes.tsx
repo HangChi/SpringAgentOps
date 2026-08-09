@@ -24,6 +24,8 @@ const QualityGateDetailPage = lazy(() => import("../features/quality-gates/Quali
 const GitHubIntegrationPage = lazy(() => import("../features/github/GitHubIntegrationPage").then((module) => ({ default: module.GitHubIntegrationPage })));
 const ProjectSettingsPage = lazy(() => import("../features/settings/ProjectSettingsPage").then((module) => ({ default: module.ProjectSettingsPage })));
 const ApiKeysPage = lazy(() => import("../features/settings/ApiKeysPage").then((module) => ({ default: module.ApiKeysPage })));
+const SecurityPolicyPage = lazy(() => import("../features/settings/SecurityPolicyPage").then((module) => ({ default: module.SecurityPolicyPage })));
+const AuditLogPage = lazy(() => import("../features/settings/AuditLogPage").then((module) => ({ default: module.AuditLogPage })));
 
 export function AppRoutes({ api }: { api: TraceApi }) {
   return (
@@ -45,6 +47,8 @@ export function AppRoutes({ api }: { api: TraceApi }) {
         <Route path="integrations/github" element={<Suspense fallback={<PageState kind="loading" title="Loading GitHub integration" />}><GitHubIntegrationPage /></Suspense>} />
         <Route path="settings/project" element={<Suspense fallback={<PageState kind="loading" title="Loading project settings" />}><ProjectSettingsPage /></Suspense>} />
         <Route path="settings/api-keys" element={<Suspense fallback={<PageState kind="loading" title="Loading API keys" />}><ApiKeysPage /></Suspense>} />
+        <Route path="settings/security" element={<Suspense fallback={<PageState kind="loading" title="Loading security policy" />}><SecurityPolicyPage /></Suspense>} />
+        <Route path="settings/audit" element={<Suspense fallback={<PageState kind="loading" title="Loading audit log" />}><AuditLogPage /></Suspense>} />
         <Route path="*" element={<Navigate to="traces" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/projects/project-alpha/traces" replace />} />

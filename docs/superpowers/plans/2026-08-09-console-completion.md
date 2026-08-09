@@ -1000,7 +1000,7 @@ git commit -m "Add managed API key console"
 - Produces: get/update retention policy and recent-run queries.
 - Produces: read-only cursor audit query; no audit mutation route.
 
-- [ ] **Step 1: Write failing local-policy, audit pagination, and secret tests**
+- [x] **Step 1: Write failing local-policy, audit pagination, and secret tests**
 
 ```java
 @Test
@@ -1021,7 +1021,7 @@ void auditIsCursorPagedAndHasNoMutationEndpoint() throws Exception {
 }
 ```
 
-- [ ] **Step 2: Run focused backend/frontend tests and verify RED**
+- [x] **Step 2: Run focused backend/frontend tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=SecurityPolicyControlPlaneHttpTest,AuditQueryHttpTest test`
 
@@ -1029,7 +1029,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/settings/SecurityPolicyPa
 
 Expected: endpoints are absent and local ingestion still uses the hard-coded content-disabled policy.
 
-- [ ] **Step 3: Implement policy/retention/audit services and pages**
+- [x] **Step 3: Implement policy/retention/audit services and pages**
 
 Change `CapturePolicyService` to accept `ProjectSlugDirectory` and resolve slug before loading the
 current UUID-scoped policy. Remove only the local hard-coded redaction-policy override after the
@@ -1049,7 +1049,7 @@ public interface AuditQuery {
 }
 ```
 
-- [ ] **Step 4: Run policy, retention, audit, ingestion, frontend, and build checks**
+- [x] **Step 4: Run policy, retention, audit, ingestion, frontend, and build checks**
 
 Run: `./mvnw -pl backend -Dtest=SecurityPolicyControlPlaneHttpTest,AuditQueryHttpTest,CapturePolicyServiceTest,RetentionCoordinatorTest,AuthenticationIngestionHttpTest test`
 
@@ -1057,7 +1057,7 @@ Run: `cd frontend && pnpm run generate:security-api && pnpm exec vitest run src/
 
 Expected: PASS; disabled remains default, enabled policy redacts before persistence, and audit is read-only.
 
-- [ ] **Step 5: Commit security governance**
+- [x] **Step 5: Commit security governance**
 
 ```bash
 git add specs/014-security-hardening backend/src/main/java/io/springagentops/security backend/src/main/java/io/springagentops/runtime backend/src/test/java/io/springagentops/security frontend
