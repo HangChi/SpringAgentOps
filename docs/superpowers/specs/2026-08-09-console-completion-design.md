@@ -89,6 +89,7 @@ content, or URL-state behavior.
 /projects/:projectSlug/evaluation/suites/:suiteId
 /projects/:projectSlug/evaluation/runs
 /projects/:projectSlug/evaluation/runs/:runId
+/projects/:projectSlug/evaluation/comparisons
 /projects/:projectSlug/evaluation/comparisons/:comparisonId
 /projects/:projectSlug/evaluation/quality-gates
 /projects/:projectSlug/evaluation/quality-gates/:gateId
