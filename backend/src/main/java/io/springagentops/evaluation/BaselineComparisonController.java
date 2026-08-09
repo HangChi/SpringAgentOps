@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -57,6 +58,15 @@ public final class BaselineComparisonController {
         return ResponseEntity.created(URI.create("/api/v1/projects/" + projectId
                         + "/evaluation-comparisons/" + created.id()))
                 .cacheControl(CacheControl.noStore()).body(created);
+    }
+
+    @GetMapping("/evaluation-comparisons")
+    public ResponseEntity<?> listComparisons(@PathVariable String projectId,
+                                             @RequestParam(defaultValue = "50") int limit,
+                                             @RequestParam(required = false) String cursor,
+                                             Principal principal) {
+        read(principal, projectId);
+        return ok(comparisons.listComparisons(projectId, limit, cursor));
     }
 
     @GetMapping("/evaluation-comparisons/{comparisonId}")

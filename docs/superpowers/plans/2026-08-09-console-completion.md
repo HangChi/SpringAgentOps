@@ -555,7 +555,7 @@ git commit -m "Add evaluation suite and run console"
 - Produces: `GET /api/v1/projects/{projectId}/evaluation-comparisons?limit=50&cursor={cursor}`.
 - Produces: Baseline set/read UI and Comparison delta classification UI.
 
-- [ ] **Step 1: Write failing bounded-list and delta-rendering tests**
+- [x] **Step 1: Write failing bounded-list and delta-rendering tests**
 
 ```java
 @Test
@@ -578,7 +578,7 @@ it("emphasizes regressions instead of rendering two disconnected reports", async
 });
 ```
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=BaselineComparisonConsoleHttpTest test`
 
@@ -586,7 +586,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/comparisons`
 
 Expected: endpoint 405/404 and missing frontend modules.
 
-- [ ] **Step 3: Implement cursor list, Baseline controls, and Comparison pages**
+- [x] **Step 3: Implement cursor list, Baseline controls, and Comparison pages**
 
 Add a stable `(created_at DESC, internal_id DESC)` cursor with limit range 1–100. The controller
 authorizes before querying. The list page can set Baseline by Suite/channel and create a Comparison
@@ -601,7 +601,7 @@ public record ComparisonPage(List<ComparisonSummary> items, String nextCursor) {
 }
 ```
 
-- [ ] **Step 4: Run backend/frontend tests and regenerate schema**
+- [x] **Step 4: Run backend/frontend tests and regenerate schema**
 
 Run: `./mvnw -pl backend -Dtest=BaselineComparisonConsoleHttpTest,MysqlBaselineComparisonIntegrationTest,BaselineComparisonContractTest test`
 
@@ -609,7 +609,7 @@ Run: `cd frontend && pnpm run generate:comparison-api && pnpm exec vitest run sr
 
 Expected: PASS with cross-Project rows excluded and stable next-cursor behavior.
 
-- [ ] **Step 5: Commit the Comparison slice**
+- [x] **Step 5: Commit the Comparison slice**
 
 ```bash
 git add specs/010-baseline-comparison backend/src/main/java/io/springagentops/evaluation backend/src/test/java/io/springagentops/evaluation frontend

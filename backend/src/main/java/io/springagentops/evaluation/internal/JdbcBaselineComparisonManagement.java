@@ -9,6 +9,7 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -116,6 +117,33 @@ public final class JdbcBaselineComparisonManagement implements BaselineCompariso
     public Optional<Comparison> getComparison(String projectId, UUID comparisonId) {
         return jdbc.query(comparisonSelect() + " WHERE project_id=? AND internal_id=?", this::mapComparison,
                 required(projectId, "projectId", 128), bytesRequired(comparisonId)).stream().findFirst();
+    }
+
+    @Override
+    public ComparisonPage listComparisons(String projectId, int limit, String cursor) {
+        String project = required(projectId, "projectId", 128);
+        if (limit < 1 || limit > 100) throw invalid("limit must be between 1 and 100");
+        PageCursor page = decodeCursor(cursor);
+        String sql = comparisonSelect() + " WHERE project_id=?";
+        List<Object> args = new ArrayList<>();
+        args.add(project);
+        if (page != null) {
+            sql += " AND (created_at<? OR (created_at=? AND internal_id<?))";
+            args.add(timestamp(page.createdAt())); args.add(timestamp(page.createdAt())); args.add(bytes(page.id()));
+        }
+        sql += " ORDER BY created_at DESC,internal_id DESC LIMIT ?";
+        args.add(limit + 1);
+        List<Comparison> rows = jdbc.query(sql, this::mapComparison, args.toArray());
+        String next = null;
+        if (rows.size() > limit) {
+            Comparison last = rows.get(limit - 1);
+            next = encodeCursor(last.createdAt(), last.id());
+            rows = rows.subList(0, limit);
+        }
+        List<ComparisonSummary> items = rows.stream().map(value -> new ComparisonSummary(value.id(),
+                value.projectId(), value.suiteId(), value.channel(), value.baselineRunId(),
+                value.candidateRunId(), classification(value.result()), value.createdAt())).toList();
+        return new ComparisonPage(items, next);
     }
 
     private Comparison createComparison(String project, String actor, String key, CreateComparison command) {
@@ -275,5 +303,25 @@ public final class JdbcBaselineComparisonManagement implements BaselineCompariso
         long value = result.getLong(column);
         return result.wasNull() ? null : value;
     }
+    private static String classification(ComparisonEngine.Result result) {
+        if (!result.caseChanges().newFailures().isEmpty()) return "REGRESSED";
+        if (!result.caseChanges().fixed().isEmpty()) return "IMPROVED";
+        if (!result.caseChanges().incomparable().isEmpty()) return "NOT_COMPARABLE";
+        return "UNCHANGED";
+    }
+    private static String encodeCursor(Instant createdAt, UUID id) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(
+                (createdAt.toString() + "|" + id).getBytes(StandardCharsets.UTF_8));
+    }
+    private static PageCursor decodeCursor(String value) {
+        if (value == null || value.isBlank()) return null;
+        if (value.length() > 4096) throw invalid("cursor is invalid");
+        try {
+            String[] parts = new String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8).split("\\|", -1);
+            if (parts.length != 2) throw new IllegalArgumentException();
+            return new PageCursor(Instant.parse(parts[0]), UUID.fromString(parts[1]));
+        } catch (RuntimeException invalid) { throw new EvaluationException(400, "INVALID_CURSOR", "cursor is invalid"); }
+    }
+    private record PageCursor(Instant createdAt, UUID id) { }
     private record RunRow(UUID id, String projectId, UUID suiteId, UUID datasetVersionId, String status) { }
 }

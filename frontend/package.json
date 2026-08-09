@@ -15,7 +15,8 @@
     "generate:api": "openapi-typescript ../specs/005-trace-query-api/contracts/trace-query.openapi.yaml -o src/shared/api/schema.d.ts",
     "generate:overview-api": "openapi-typescript ../specs/005-trace-query-api/contracts/project-overview.openapi.yaml -o src/shared/api/generated/overview-schema.d.ts",
     "generate:dataset-api": "openapi-typescript ../specs/007-dataset-management/contracts/dataset.openapi.yaml -o src/shared/api/generated/dataset-schema.d.ts",
-    "generate:evaluation-api": "openapi-typescript ../specs/008-evaluation-runner/contracts/evaluation-runner.openapi.yaml -o src/shared/api/generated/evaluation-schema.d.ts"
+    "generate:evaluation-api": "openapi-typescript ../specs/008-evaluation-runner/contracts/evaluation-runner.openapi.yaml -o src/shared/api/generated/evaluation-schema.d.ts",
+    "generate:comparison-api": "openapi-typescript ../specs/010-baseline-comparison/contracts/baseline-comparison.openapi.yaml -o src/shared/api/generated/comparison-schema.d.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",

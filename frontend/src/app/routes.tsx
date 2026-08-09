@@ -17,6 +17,8 @@ const SuiteListPage = lazy(() => import("../features/evaluation/SuiteListPage").
 const SuiteDetailPage = lazy(() => import("../features/evaluation/SuiteDetailPage").then((module) => ({ default: module.SuiteDetailPage })));
 const RunListPage = lazy(() => import("../features/evaluation/RunListPage").then((module) => ({ default: module.RunListPage })));
 const RunDetailPage = lazy(() => import("../features/evaluation/RunDetailPage").then((module) => ({ default: module.RunDetailPage })));
+const ComparisonListPage = lazy(() => import("../features/comparisons/ComparisonListPage").then((module) => ({ default: module.ComparisonListPage })));
+const ComparisonDetailPage = lazy(() => import("../features/comparisons/ComparisonDetailPage").then((module) => ({ default: module.ComparisonDetailPage })));
 
 export function AppRoutes({ api }: { api: TraceApi }) {
   return (
@@ -31,6 +33,8 @@ export function AppRoutes({ api }: { api: TraceApi }) {
         <Route path="evaluation/suites/:suiteId" element={<Suspense fallback={<PageState kind="loading" title="Loading suite" />}><SuiteDetailPage /></Suspense>} />
         <Route path="evaluation/runs" element={<Suspense fallback={<PageState kind="loading" title="Loading runs" />}><RunListPage /></Suspense>} />
         <Route path="evaluation/runs/:runId" element={<Suspense fallback={<PageState kind="loading" title="Loading run" />}><RunDetailPage /></Suspense>} />
+        <Route path="evaluation/comparisons" element={<Suspense fallback={<PageState kind="loading" title="Loading comparisons" />}><ComparisonListPage /></Suspense>} />
+        <Route path="evaluation/comparisons/:comparisonId" element={<Suspense fallback={<PageState kind="loading" title="Loading comparison" />}><ComparisonDetailPage /></Suspense>} />
         <Route path="*" element={<Navigate to="traces" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/projects/project-alpha/traces" replace />} />

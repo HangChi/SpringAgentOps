@@ -2,6 +2,7 @@ package io.springagentops.evaluation;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 public interface BaselineComparisonManagement {
@@ -10,6 +11,7 @@ public interface BaselineComparisonManagement {
     Optional<Baseline> getBaseline(String projectId, UUID suiteId, String channel);
     Comparison compare(String projectId, String actorId, String idempotencyKey, CreateComparison command);
     Optional<Comparison> getComparison(String projectId, UUID comparisonId);
+    ComparisonPage listComparisons(String projectId, int limit, String cursor);
 
     record Baseline(String projectId, UUID suiteId, String channel, UUID runId,
                     long version, Instant updatedAt) { }
@@ -18,4 +20,10 @@ public interface BaselineComparisonManagement {
                       UUID baselineRunId, UUID candidateRunId, UUID datasetVersionId,
                       String algorithmVersion, ComparisonEngine.Result result,
                       String digest, Instant createdAt) { }
+    record ComparisonSummary(UUID id, String projectId, UUID suiteId, String channel,
+                             UUID baselineRunId, UUID candidateRunId, String classification,
+                             Instant createdAt) { }
+    record ComparisonPage(List<ComparisonSummary> items, String nextCursor) {
+        public ComparisonPage { items = List.copyOf(items); }
+    }
 }
