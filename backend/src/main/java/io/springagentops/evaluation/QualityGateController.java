@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -35,6 +36,27 @@ public final class QualityGateController {
         return ResponseEntity.created(URI.create("/api/v1/projects/" + projectId
                         + "/quality-gates/" + created.id()))
                 .cacheControl(CacheControl.noStore()).body(created);
+    }
+
+    @GetMapping("/quality-gates")
+    public ResponseEntity<?> list(@PathVariable String projectId,
+                                  @RequestParam(defaultValue = "50") int limit, Principal principal) {
+        read(principal, projectId);
+        return ok(new Items<>(gates.list(projectId, limit)));
+    }
+
+    @GetMapping("/quality-gates/{gateId}/versions")
+    public ResponseEntity<?> listVersions(@PathVariable String projectId, @PathVariable UUID gateId,
+                                          @RequestParam(defaultValue = "50") int limit, Principal principal) {
+        read(principal, projectId);
+        return ok(new Items<>(gates.listVersions(projectId, gateId, limit)));
+    }
+
+    @GetMapping("/quality-gates/{gateId}/evaluations")
+    public ResponseEntity<?> listEvaluations(@PathVariable String projectId, @PathVariable UUID gateId,
+                                             @RequestParam(defaultValue = "50") int limit, Principal principal) {
+        read(principal, projectId);
+        return ok(new Items<>(gates.listEvaluations(projectId, gateId, limit)));
     }
 
     @PutMapping("/quality-gates/{gateId}")
@@ -108,4 +130,5 @@ public final class QualityGateController {
     }
 
     public record EvaluateGate(UUID comparisonId) { }
+    public record Items<T>(java.util.List<T> items) { public Items { items = java.util.List.copyOf(items); } }
 }

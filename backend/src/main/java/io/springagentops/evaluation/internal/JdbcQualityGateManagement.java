@@ -202,6 +202,28 @@ public final class JdbcQualityGateManagement implements QualityGateManagement {
                 .stream().findFirst();
     }
 
+    @Override
+    public List<Gate> list(String projectId, int limit) {
+        String project = required(projectId, "projectId", 128); int bounded = bounded(limit);
+        return jdbc.query(gateSelect() + " WHERE project_id=? ORDER BY updated_at DESC,internal_id DESC LIMIT ?",
+                this::mapGate, project, bounded).stream()
+                .map(row -> row.view(getVersion(project, row.id(), row.activeVersion()).orElseThrow())).toList();
+    }
+
+    @Override
+    public List<GateVersion> listVersions(String projectId, UUID gateId, int limit) {
+        String project = required(projectId, "projectId", 128); requireGate(project, gateId, false);
+        return jdbc.query(versionSelect() + " WHERE project_id=? AND gate_id=? ORDER BY version_number DESC LIMIT ?",
+                this::mapVersion, project, bytes(gateId), bounded(limit));
+    }
+
+    @Override
+    public List<GateEvaluation> listEvaluations(String projectId, UUID gateId, int limit) {
+        String project = required(projectId, "projectId", 128); requireGate(project, gateId, false);
+        return jdbc.query(evaluationSelect() + " WHERE project_id=? AND gate_id=? ORDER BY evaluated_at DESC,internal_id DESC LIMIT ?",
+                this::mapEvaluation, project, bytes(gateId), bounded(limit));
+    }
+
     private GateEvaluation createEvaluation(String project, String actor, GateRow gate,
                                             GateVersion version, ComparisonRow comparison) {
         QualityGateEngine.Input input = new QualityGateEngine.Input(
@@ -392,6 +414,10 @@ public final class JdbcQualityGateManagement implements QualityGateManagement {
 
     private static EvaluationException invalid(String message) {
         return new EvaluationException(400, "INVALID_REQUEST", message);
+    }
+    private static int bounded(int limit) {
+        if (limit < 1 || limit > 100) throw invalid("limit must be between 1 and 100");
+        return limit;
     }
 
     private static EvaluationException versionConflict() {

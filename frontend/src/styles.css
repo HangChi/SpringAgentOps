@@ -2150,6 +2150,15 @@ tbody tr:last-child td {
 .change-group h2 { margin-top: 0; font-size: 16px; }
 .change-group ul { margin: 0; padding-left: 18px; }
 @media (max-width: 800px) { .comparison-workbench, .delta-grid, .change-columns { grid-template-columns: 1fr; } }
+.gate-form { display: grid; gap: 16px; min-width: min(720px, 72vw); }
+.gate-form > label, .rule-editor label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.gate-form input, .gate-form select, .gate-form textarea { min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: white; }
+.rule-list { display: grid; gap: 12px; }
+.rule-editor { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbfaff; }
+.rule-editor header { grid-column: 1/-1; display: flex; justify-content: space-between; }
+.split-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.version-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+@media(max-width:760px){.rule-editor,.split-panels{grid-template-columns:1fr}.gate-form{min-width:0}}
 
 .detail-breadcrumb {
   display: flex;

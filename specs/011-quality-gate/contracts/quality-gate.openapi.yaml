@@ -7,6 +7,11 @@ security: [{ bearerAuth: [] }]
 paths:
   /api/v1/projects/{projectId}/quality-gates:
     parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    get:
+      operationId: listQualityGates
+      parameters: [{ name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }]
+      responses:
+        '200': { description: Quality gates, content: { application/json: { schema: { $ref: '#/components/schemas/GateList' } } } }
     post:
       operationId: createQualityGate
       requestBody:
@@ -44,6 +49,13 @@ paths:
       responses:
         '200': { description: Immutable gate version, content: { application/json: { schema: { $ref: '#/components/schemas/GateVersion' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/projects/{projectId}/quality-gates/{gateId}/versions:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }, { $ref: '#/components/parameters/GateId' }]
+    get:
+      operationId: listQualityGateVersions
+      parameters: [{ name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }]
+      responses:
+        '200': { description: Immutable versions, content: { application/json: { schema: { $ref: '#/components/schemas/GateVersionList' } } } }
   /api/v1/projects/{projectId}/quality-gates/{gateId}/versions/{version}/activate:
     parameters:
       - { $ref: '#/components/parameters/ProjectId' }
@@ -67,6 +79,11 @@ paths:
         '201': { description: Immutable evaluation created or replayed, content: { application/json: { schema: { $ref: '#/components/schemas/GateEvaluation' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
+    get:
+      operationId: listQualityGateEvaluations
+      parameters: [{ name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }]
+      responses:
+        '200': { description: Recent evaluations, content: { application/json: { schema: { $ref: '#/components/schemas/GateEvaluationList' } } } }
   /api/v1/projects/{projectId}/quality-gate-evaluations/{evaluationId}:
     parameters:
       - { $ref: '#/components/parameters/ProjectId' }
@@ -158,6 +175,18 @@ components:
         version: { $ref: '#/components/schemas/GateVersion' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+    GateList:
+      type: object
+      required: [items]
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/Gate' } } }
+    GateVersionList:
+      type: object
+      required: [items]
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/GateVersion' } } }
+    GateEvaluationList:
+      type: object
+      required: [items]
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/GateEvaluation' } } }
     EvaluateGate:
       type: object
       additionalProperties: false

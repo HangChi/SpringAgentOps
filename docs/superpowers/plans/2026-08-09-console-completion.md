@@ -638,7 +638,7 @@ git commit -m "Add baseline comparison console"
 - Produces: bounded gate list, version list, and recent evaluation list endpoints.
 - Produces: rule editor for every contract rule type.
 
-- [ ] **Step 1: Write failing list/version and rule-editor tests**
+- [x] **Step 1: Write failing list/version and rule-editor tests**
 
 ```java
 @Test
@@ -663,7 +663,7 @@ it("creates all supported rule kinds as a new inactive version", async () => {
 });
 ```
 
-- [ ] **Step 2: Run focused tests and verify RED**
+- [x] **Step 2: Run focused tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=QualityGateConsoleHttpTest test`
 
@@ -671,7 +671,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/quality-gates`
 
 Expected: missing list operations and pages.
 
-- [ ] **Step 3: Implement list methods and versioned editor**
+- [x] **Step 3: Implement list methods and versioned editor**
 
 Add Project-scoped bounded queries ordered by update/evaluation time. Creating or updating writes an
 inactive immutable version; activation remains a separate confirmed call. Render rule operands with
@@ -684,7 +684,7 @@ List<GateVersion> listVersions(String projectId, UUID gateId, int limit);
 List<GateEvaluation> listEvaluations(String projectId, UUID gateId, int limit);
 ```
 
-- [ ] **Step 4: Run gate contracts, pages, and build**
+- [x] **Step 4: Run gate contracts, pages, and build**
 
 Run: `./mvnw -pl backend -Dtest=QualityGateConsoleHttpTest,MysqlQualityGateIntegrationTest,QualityGateContractTest test`
 
@@ -692,7 +692,7 @@ Run: `cd frontend && pnpm run generate:quality-gate-api && pnpm exec vitest run 
 
 Expected: PASS; editing never mutates an active version in place.
 
-- [ ] **Step 5: Commit the Quality Gate slice**
+- [x] **Step 5: Commit the Quality Gate slice**
 
 ```bash
 git add specs/011-quality-gate backend/src/main/java/io/springagentops/evaluation backend/src/test/java/io/springagentops/evaluation frontend
