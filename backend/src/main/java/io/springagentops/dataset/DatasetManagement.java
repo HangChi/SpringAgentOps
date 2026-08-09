@@ -11,7 +11,12 @@ public interface DatasetManagement {
 
     DatasetSummary create(String projectId, String actorId, CreateDataset command);
 
-    List<DatasetSummary> list(String projectId, boolean includeArchived);
+    DatasetPage list(String projectId, DatasetFilters filters);
+
+    default List<DatasetSummary> list(String projectId, boolean includeArchived) {
+        return list(projectId, new DatasetFilters(
+                null, includeArchived ? null : DatasetStatus.ACTIVE, 100, null)).items();
+    }
 
     Optional<DatasetSummary> find(String projectId, UUID datasetId);
 
@@ -68,5 +73,25 @@ public interface DatasetManagement {
             Instant publishedAt) { }
     record DatasetList(List<DatasetSummary> items) {
         public DatasetList { items = List.copyOf(items); }
+    }
+
+    record DatasetFilters(String query, DatasetStatus status, int limit, String cursor) {
+        public DatasetFilters {
+            query = query == null || query.isBlank() ? null : query.trim();
+            cursor = cursor == null || cursor.isBlank() ? null : cursor.trim();
+            if (query != null && query.length() > 256) {
+                throw new DatasetException(400, "INVALID_QUERY", "query is too long");
+            }
+            if (limit < 1 || limit > 100) {
+                throw new DatasetException(400, "INVALID_QUERY", "limit must be between 1 and 100");
+            }
+            if (cursor != null && cursor.length() > 4096) {
+                throw new DatasetException(400, "INVALID_CURSOR", "cursor is too long");
+            }
+        }
+    }
+
+    record DatasetPage(List<DatasetSummary> items, String nextCursor) {
+        public DatasetPage { items = List.copyOf(items); }
     }
 }

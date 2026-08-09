@@ -70,7 +70,7 @@ final class MysqlDatasetManagementIntegrationTest {
         Flyway flyway = Flyway.configure().dataSource(dataSource).load();
         flyway.migrate();
         jdbc = new JdbcTemplate(dataSource);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("11");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
     }
 
     @BeforeEach
@@ -127,6 +127,31 @@ final class MysqlDatasetManagementIntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(0));
         http.perform(get("/api/v1/projects/project-alpha/datasets/" + id).principal(user()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ARCHIVED"));
+    }
+
+    @Test
+    void filteredListUsesStableBoundedCursors() {
+        create("Checkout regressions A");
+        create("Checkout regressions B");
+        create("Billing regressions");
+        DatasetManagement.DatasetFilters firstFilter = new DatasetManagement.DatasetFilters(
+                "checkout", DatasetManagement.DatasetStatus.ACTIVE, 1, null);
+
+        DatasetManagement.DatasetPage first = datasets.list("project-alpha", firstFilter);
+        DatasetManagement.DatasetPage second = datasets.list("project-alpha",
+                new DatasetManagement.DatasetFilters("checkout", DatasetManagement.DatasetStatus.ACTIVE,
+                        1, first.nextCursor()));
+
+        assertThat(first.items()).singleElement();
+        assertThat(first.nextCursor()).isNotBlank();
+        assertThat(second.items()).singleElement();
+        assertThat(second.items().getFirst().id()).isNotEqualTo(first.items().getFirst().id());
+        assertThatThrownBy(() -> datasets.list("project-alpha",
+                new DatasetManagement.DatasetFilters("billing", DatasetManagement.DatasetStatus.ACTIVE,
+                        1, first.nextCursor())))
+                .isInstanceOf(DatasetException.class)
+                .extracting(error -> ((DatasetException) error).code())
+                .isEqualTo("INVALID_CURSOR");
     }
 
     @Test

@@ -7,7 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import io.springagentops.dataset.DatasetManagement.CopyDataset;
 import io.springagentops.dataset.DatasetManagement.CreateDataset;
-import io.springagentops.dataset.DatasetManagement.DatasetList;
+import io.springagentops.dataset.DatasetManagement.DatasetFilters;
+import io.springagentops.dataset.DatasetManagement.DatasetPage;
+import io.springagentops.dataset.DatasetManagement.DatasetStatus;
 import io.springagentops.dataset.DatasetManagement.UpdateDataset;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -53,13 +55,20 @@ public final class DatasetController {
     }
 
     @GetMapping
-    public ResponseEntity<DatasetList> list(
+    public ResponseEntity<DatasetPage> list(
             @PathVariable String projectId,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) DatasetStatus status,
+            @RequestParam(defaultValue = "100") int limit,
+            @RequestParam(required = false) String cursor,
             @RequestParam(defaultValue = "false") boolean includeArchived,
             Principal principal) {
         read(principal, projectId);
+        DatasetStatus effectiveStatus = status != null ? status
+                : includeArchived ? null : DatasetStatus.ACTIVE;
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new DatasetList(datasets.list(projectId, includeArchived)));
+                .body(datasets.list(projectId,
+                        new DatasetFilters(query, effectiveStatus, limit, cursor)));
     }
 
     @GetMapping("/{datasetId}")

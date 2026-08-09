@@ -12,8 +12,31 @@ paths:
     get:
       operationId: listDatasets
       parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+            maxLength: 256
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, ARCHIVED]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 4096
         - name: includeArchived
           in: query
+          deprecated: true
           schema:
             type: boolean
             default: false
@@ -344,12 +367,14 @@ components:
     DatasetList:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, nextCursor]
       properties:
         items:
           type: array
           items:
             $ref: '#/components/schemas/Dataset'
+        nextCursor:
+          type: [string, 'null']
     Version:
       type: object
       additionalProperties: false

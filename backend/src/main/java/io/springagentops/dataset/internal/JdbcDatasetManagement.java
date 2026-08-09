@@ -1,13 +1,16 @@
 package io.springagentops.dataset.internal;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
+import java.security.MessageDigest;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -72,12 +75,41 @@ public final class JdbcDatasetManagement implements DatasetManagement {
     }
 
     @Override
-    public List<DatasetSummary> list(String projectId, boolean includeArchived) {
-        String sql = "SELECT internal_id, project_id, dataset_name, description_text, status_name, "
-                + "next_version_number, created_at, updated_at FROM dataset_record WHERE project_id = ?"
-                + (includeArchived ? "" : " AND status_name = 'ACTIVE'")
-                + " ORDER BY updated_at DESC, internal_id DESC";
-        return jdbc.query(sql, (result, row) -> dataset(result), scope(projectId));
+    public DatasetPage list(String projectId, DatasetFilters filters) {
+        String project = scope(projectId);
+        DatasetFilters bounded = filters == null
+                ? new DatasetFilters(null, DatasetStatus.ACTIVE, 100, null) : filters;
+        DatasetCursor cursor = decodeCursor(bounded.cursor(), project, bounded);
+        StringBuilder sql = new StringBuilder("SELECT internal_id, project_id, dataset_name, "
+                + "description_text, status_name, next_version_number, created_at, updated_at "
+                + "FROM dataset_record WHERE project_id = ?");
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(project);
+        if (bounded.query() != null) {
+            sql.append(" AND (LOCATE(LOWER(?), LOWER(dataset_name)) > 0 "
+                    + "OR LOCATE(LOWER(?), LOWER(COALESCE(description_text, ''))) > 0)");
+            parameters.add(bounded.query());
+            parameters.add(bounded.query());
+        }
+        if (bounded.status() != null) {
+            sql.append(" AND status_name = ?");
+            parameters.add(bounded.status().name());
+        }
+        if (cursor != null) {
+            sql.append(" AND (updated_at < ? OR (updated_at = ? AND internal_id < ?))");
+            parameters.add(timestamp(cursor.updatedAt()));
+            parameters.add(timestamp(cursor.updatedAt()));
+            parameters.add(bytes(cursor.id()));
+        }
+        sql.append(" ORDER BY updated_at DESC, internal_id DESC LIMIT ?");
+        parameters.add(bounded.limit() + 1);
+        List<DatasetSummary> rows = jdbc.query(sql.toString(),
+                (result, row) -> dataset(result), parameters.toArray());
+        boolean hasNext = rows.size() > bounded.limit();
+        List<DatasetSummary> items = hasNext
+                ? List.copyOf(rows.subList(0, bounded.limit())) : List.copyOf(rows);
+        String next = hasNext ? encodeCursor(items.getLast(), project, bounded) : null;
+        return new DatasetPage(items, next);
     }
 
     @Override
@@ -499,6 +531,49 @@ public final class JdbcDatasetManagement implements DatasetManagement {
         }
     }
 
+    private static String encodeCursor(DatasetSummary item, String project, DatasetFilters filters) {
+        ByteBuffer value = ByteBuffer.allocate(36)
+                .putLong(filterFingerprint(project, filters))
+                .putLong(item.updatedAt().getEpochSecond())
+                .putInt(item.updatedAt().getNano())
+                .putLong(item.id().getMostSignificantBits())
+                .putLong(item.id().getLeastSignificantBits());
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(value.array());
+    }
+
+    private static DatasetCursor decodeCursor(String encoded, String project, DatasetFilters filters) {
+        if (encoded == null) {
+            return null;
+        }
+        try {
+            byte[] bytes = Base64.getUrlDecoder().decode(encoded);
+            if (bytes.length != 36) {
+                throw new IllegalArgumentException("invalid length");
+            }
+            ByteBuffer value = ByteBuffer.wrap(bytes);
+            if (value.getLong() != filterFingerprint(project, filters)) {
+                throw new IllegalArgumentException("cursor does not match filters");
+            }
+            Instant updatedAt = Instant.ofEpochSecond(value.getLong(), value.getInt());
+            return new DatasetCursor(updatedAt, new UUID(value.getLong(), value.getLong()));
+        }
+        catch (RuntimeException exception) {
+            throw new DatasetException(400, "INVALID_CURSOR", "cursor is invalid for this query");
+        }
+    }
+
+    private static long filterFingerprint(String project, DatasetFilters filters) {
+        String value = project + "\n" + (filters.query() == null ? "" : filters.query()) + "\n"
+                + (filters.status() == null ? "*" : filters.status().name());
+        try {
+            return ByteBuffer.wrap(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8))).getLong();
+        }
+        catch (java.security.NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     private static byte[] bytes(UUID value) {
         return ByteBuffer.allocate(16)
                 .putLong(value.getMostSignificantBits())
@@ -527,4 +602,6 @@ public final class JdbcDatasetManagement implements DatasetManagement {
             return new Version(id, owner, number, state, caseCount, createdAt, publishedAt);
         }
     }
+
+    private record DatasetCursor(Instant updatedAt, UUID id) { }
 }

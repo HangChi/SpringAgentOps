@@ -356,7 +356,7 @@ git commit -m "Add project overview dashboard"
 - Consumes: existing Dataset OpenAPI operations and `ApiProblem`.
 - Produces: cursor-bounded Dataset list/search/status filtering plus typed create/update/archive/copy/import/replace/publish/export calls.
 
-- [ ] **Step 1: Write failing Dataset workflow and page tests**
+- [x] **Step 1: Write failing Dataset workflow and page tests**
 
 ```java
 @Test
@@ -390,13 +390,13 @@ it("keeps published versions read-only and exports JSONL", async () => {
 });
 ```
 
-- [ ] **Step 2: Run focused tests and verify RED**
+- [x] **Step 2: Run focused tests and verify RED**
 
 Run: `cd frontend && pnpm exec vitest run src/features/datasets`
 
 Expected: FAIL because Dataset clients and pages do not exist.
 
-- [ ] **Step 3: Implement the typed client and both pages**
+- [x] **Step 3: Implement the typed client and both pages**
 
 Generate `dataset-schema.d.ts` from the existing contract. `dataset-api.ts` uses `openapi-fetch`,
 sets `Idempotency-Key` with `crypto.randomUUID()` for import, sends JSONL with
@@ -417,7 +417,7 @@ export const datasetKeys = {
 };
 ```
 
-- [ ] **Step 4: Run Dataset backend/frontend tests and build**
+- [x] **Step 4: Run Dataset backend/frontend tests and build**
 
 Run: `./mvnw -pl backend -Dtest=DatasetConsoleWorkflowHttpTest,DatasetContractTest test`
 
@@ -425,7 +425,7 @@ Run: `cd frontend && pnpm run generate:dataset-api && pnpm exec vitest run src/f
 
 Expected: PASS for create → import/edit → publish → export, and mutation invalidation refreshes list/detail.
 
-- [ ] **Step 5: Commit the Dataset slice**
+- [x] **Step 5: Commit the Dataset slice**
 
 ```bash
 git add backend/src/test/java/io/springagentops/dataset frontend specs/007-dataset-management/contracts/dataset.openapi.yaml
