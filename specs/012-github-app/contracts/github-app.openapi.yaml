@@ -3,6 +3,33 @@ info:
   title: SpringAgentOps GitHub App Foundation API
   version: 1.0.0
 paths:
+  /api/v1/projects/{projectId}/github/status:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    get:
+      operationId: getGitHubConsoleStatus
+      responses:
+        '200': { description: Secret-free readiness and project bindings, content: { application/json: { schema: { $ref: '#/components/schemas/ConsoleStatus' } } } }
+  /api/v1/projects/{projectId}/github/installations:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    get:
+      operationId: listGitHubInstallations
+      responses: { '200': { description: Installations, content: { application/json: { schema: { $ref: '#/components/schemas/InstallationList' } } } } }
+  /api/v1/projects/{projectId}/github/repositories:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    get:
+      operationId: listGitHubRepositories
+      responses: { '200': { description: Repositories and binding configuration, content: { application/json: { schema: { $ref: '#/components/schemas/RepositoryList' } } } } }
+  /api/v1/projects/{projectId}/github/checks:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }]
+    get:
+      operationId: listGitHubChecks
+      responses: { '200': { description: Recent PR checks, content: { application/json: { schema: { $ref: '#/components/schemas/CheckList' } } } } }
+  /api/v1/projects/{projectId}/github/repositories/{repositoryNodeId}/configuration:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }, { $ref: '#/components/parameters/RepositoryNodeId' }]
+    put:
+      operationId: configureGitHubRepository
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PrCheckConfigurationCommand' } } } }
+      responses: { '200': { description: Binding configured, content: { application/json: { schema: { $ref: '#/components/schemas/PrCheckConfiguration' } } } } }
   /api/v1/github/webhooks:
     post:
       operationId: receiveGitHubWebhook
@@ -114,6 +141,49 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    InstallationSummary:
+      type: object
+      required: [installationId, state, updatedAt]
+      properties: { installationId: { type: integer, format: int64 }, accountLogin: { type: [string, 'null'] }, state: { type: string }, updatedAt: { type: string, format: date-time } }
+    RepositorySummary:
+      type: object
+      required: [repositoryNodeId, repositoryId, installationId, fullName, state]
+      properties:
+        repositoryNodeId: { type: string }
+        repositoryId: { type: integer, format: int64 }
+        installationId: { type: integer, format: int64 }
+        fullName: { type: string }
+        state: { type: string }
+        bindingState: { type: [string, 'null'] }
+        bindingVersion: { type: [integer, 'null'], format: int64 }
+        suiteId: { type: [string, 'null'], format: uuid }
+        suiteName: { type: [string, 'null'] }
+        baselineChannel: { type: [string, 'null'] }
+        gateId: { type: [string, 'null'], format: uuid }
+        gateVersion: { type: [integer, 'null'], format: int64 }
+        enabled: { type: [boolean, 'null'] }
+        configVersion: { type: [integer, 'null'], format: int64 }
+    CheckSummary:
+      type: object
+      required: [id, repositoryFullName, pullRequestNumber, status, updatedAt]
+      properties: { id: { type: string, format: uuid }, repositoryFullName: { type: string }, pullRequestNumber: { type: integer, format: int64 }, status: { type: string }, conclusion: { type: [string, 'null'] }, updatedAt: { type: string, format: date-time } }
+    ConsoleStatus:
+      type: object
+      required: [appConfigured, webhookConfigured, installations, repositories, recentChecks]
+      properties: { appConfigured: { type: boolean }, webhookConfigured: { type: boolean }, installations: { type: array, items: { $ref: '#/components/schemas/InstallationSummary' } }, repositories: { type: array, items: { $ref: '#/components/schemas/RepositorySummary' } }, recentChecks: { type: array, items: { $ref: '#/components/schemas/CheckSummary' } } }
+    InstallationList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/InstallationSummary' } } } }
+    RepositoryList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/RepositorySummary' } } } }
+    CheckList: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/CheckSummary' } } } }
+    PrCheckConfigurationCommand:
+      type: object
+      required: [installationId, suiteId, suiteName, baselineChannel, gateId, gateVersion, enabled]
+      properties: { installationId: { type: integer, format: int64 }, suiteId: { type: string, format: uuid }, suiteName: { type: string }, baseBranch: { type: string, default: main }, includePaths: { type: array, items: { type: string } }, excludePaths: { type: array, items: { type: string } }, baselineChannel: { type: string }, gateId: { type: string, format: uuid }, gateVersion: { type: integer, format: int64, minimum: 1 }, enabled: { type: boolean } }
+    PrCheckConfiguration:
+      allOf:
+        - { $ref: '#/components/schemas/PrCheckConfigurationCommand' }
+        - type: object
+          required: [id, projectId, repositoryNodeId, version]
+          properties: { id: { type: string, format: uuid }, projectId: { type: string }, repositoryNodeId: { type: string }, version: { type: integer, format: int64 } }
     WebhookReceipt:
       type: object
       additionalProperties: false

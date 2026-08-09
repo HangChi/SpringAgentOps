@@ -723,7 +723,7 @@ git commit -m "Add quality gate console"
 - Produces: `GET /api/v1/projects/{projectId}/github/status`, `GET /api/v1/projects/{projectId}/github/installations`, `GET /api/v1/projects/{projectId}/github/repositories`, and `GET /api/v1/projects/{projectId}/github/checks`.
 - Extends binding writes with Suite ID, Baseline channel, Gate ID, and enabled state through `PrCheckConfiguration`.
 
-- [ ] **Step 1: Write failing secret-free status and binding workflow tests**
+- [x] **Step 1: Write failing secret-free status and binding workflow tests**
 
 ```java
 @Test
@@ -748,7 +748,7 @@ it("binds a repository to suite, baseline channel, and gate", async () => {
 });
 ```
 
-- [ ] **Step 2: Run focused tests and verify RED**
+- [x] **Step 2: Run focused tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=GitHubConsoleHttpTest test`
 
@@ -756,7 +756,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/github`
 
 Expected: status/list endpoints and page are absent.
 
-- [ ] **Step 3: Implement bounded console queries and page**
+- [x] **Step 3: Implement bounded console queries and page**
 
 Return only IDs, host, repository owner/name/node ID, Installation ID, binding state/version,
 non-secret readiness booleans, configuration references, and recent check summaries. Use existing
@@ -772,7 +772,7 @@ public record GitHubConsoleStatus(
         List<CheckSummary> recentChecks) { }
 ```
 
-- [ ] **Step 4: Run GitHub security, contract, page, and build tests**
+- [x] **Step 4: Run GitHub security, contract, page, and build tests**
 
 Run: `./mvnw -pl backend -Dtest=GitHubConsoleHttpTest,MysqlGitHubAppIntegrationTest,GitHubAppContractTest,PrCheckVerticalIntegrationTest test`
 
@@ -780,7 +780,7 @@ Run: `cd frontend && pnpm run generate:github-api && pnpm exec vitest run src/fe
 
 Expected: PASS with Project isolation and no secret canary in responses.
 
-- [ ] **Step 5: Commit the GitHub slice**
+- [x] **Step 5: Commit the GitHub slice**
 
 ```bash
 git add specs/012-github-app backend/src/main/java/io/springagentops/github backend/src/test/java/io/springagentops/github frontend

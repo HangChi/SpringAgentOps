@@ -2159,6 +2159,7 @@ tbody tr:last-child td {
 .split-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .version-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 @media(max-width:760px){.rule-editor,.split-panels{grid-template-columns:1fr}.gate-form{min-width:0}}
+.readiness-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.readiness-grid article{display:flex;justify-content:space-between;align-items:center;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.github-binding{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}.github-binding label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:650}.github-binding input,.github-binding select{min-height:40px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:white}.github-binding .primary-action{align-self:end}@media(max-width:700px){.readiness-grid,.github-binding{grid-template-columns:1fr}}
 
 .detail-breadcrumb {
   display: flex;

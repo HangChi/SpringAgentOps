@@ -1,0 +1,2 @@
+import{describe,expect,it}from"vitest";import{bindingCommand}from"./github-model";
+describe("GitHub binding",()=>{it("binds suite, channel and gate without secrets",()=>{const value=bindingCommand({installationId:7,suiteId:"11111111-1111-1111-1111-111111111111",suiteName:"Checkout",gateId:"22222222-2222-2222-2222-222222222222",gateVersion:2});expect(value).toMatchObject({baselineChannel:"main",enabled:true});expect(JSON.stringify(value)).not.toMatch(/secret|privateKey/);});});
