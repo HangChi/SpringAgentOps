@@ -58,6 +58,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 [role="treeitem"]:focus-visible {
   outline: 3px solid rgba(98, 91, 246, 0.35);
   outline-offset: 2px;
@@ -255,6 +256,267 @@ select:focus-visible,
   background: white;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
 }
+
+.console-body {
+  min-height: calc(100vh - 76px);
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.console-content {
+  min-width: 0;
+}
+
+.project-rail {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  align-self: start;
+  min-height: calc(100vh - 76px);
+  padding: 26px 18px 40px;
+  color: #cbd4e5;
+  background: #101b30;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rail-project {
+  position: relative;
+  margin: 0 6px 28px;
+  padding: 0 0 20px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rail-project::before {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 22px;
+  width: 2px;
+  content: "";
+  background: linear-gradient(180deg, #70d8da, rgba(112, 216, 218, 0.08));
+}
+
+.rail-project-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #7f8da8;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rail-project strong {
+  display: block;
+  overflow: hidden;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-group {
+  margin: 0 0 22px;
+}
+
+.rail-group > p {
+  margin: 0 12px 7px;
+  color: #71809c;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rail-link {
+  position: relative;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 11px;
+  color: #acb8cd;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 520;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.rail-link:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.rail-signal {
+  width: 14px;
+  height: 1px;
+  flex: 0 0 auto;
+  background: #52607a;
+}
+
+.rail-signal::after {
+  width: 4px;
+  height: 4px;
+  display: block;
+  margin: -1.5px 0 0 10px;
+  content: "";
+  border-radius: 50%;
+  background: #52607a;
+}
+
+.rail-link.active {
+  color: white;
+  background: linear-gradient(90deg, rgba(22, 166, 182, 0.14), transparent 82%);
+}
+
+.rail-link.active .rail-signal,
+.rail-link.active .rail-signal::after {
+  background: #70d8da;
+  box-shadow: 0 0 8px rgba(112, 216, 218, 0.52);
+}
+
+.navigation-toggle,
+.rail-scrim {
+  display: none;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 18, 34, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-panel {
+  width: min(520px, 100%);
+  padding: 28px;
+  color: var(--ink);
+  background: var(--paper);
+  border-top: 3px solid var(--cyan);
+  box-shadow: var(--shadow-md);
+}
+
+.dialog-panel h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  letter-spacing: -0.025em;
+}
+
+.dialog-panel > p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.dialog-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field > label {
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.field-hint,
+.field-error {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-hint {
+  color: var(--muted);
+}
+
+.field-error {
+  color: #b82f49;
+}
+
+.data-table-scroll {
+  overflow-x: auto;
+}
+
+.data-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.page-state {
+  min-height: 230px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 34px;
+  text-align: center;
+  background: var(--paper);
+  border-top: 2px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.page-state h2,
+.page-state p {
+  margin: 0;
+}
+
+.page-state p {
+  max-width: 540px;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.page-state-action {
+  margin-top: 20px;
+}
+
+.state-signal {
+  width: 42px;
+  height: 12px;
+  margin-bottom: 18px;
+  border-top: 2px solid var(--cyan);
+  border-bottom: 1px solid var(--line);
+}
+
+.page-state-error {
+  border-top-color: var(--rose);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.status-badge > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status-badge[data-tone="success"] > span { background: var(--cyan); }
+.status-badge[data-tone="warning"] > span { background: var(--amber); }
+.status-badge[data-tone="danger"] > span { background: var(--rose); }
+.status-badge[data-tone="info"] > span { background: var(--violet); }
 
 .page-shell,
 .detail-shell {
@@ -1106,6 +1368,55 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 1050px) {
+  .console-body {
+    grid-template-columns: 1fr;
+  }
+
+  .navigation-toggle {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-content: center;
+    gap: 4px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: white;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .navigation-toggle span {
+    width: 16px;
+    height: 1px;
+    display: block;
+    background: currentColor;
+  }
+
+  .project-rail {
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    left: 0;
+    width: min(286px, calc(100vw - 46px));
+    height: 100vh;
+    overflow-y: auto;
+    transform: translateX(-102%);
+    transition: transform 180ms ease;
+    box-shadow: 18px 0 50px rgba(10, 18, 34, 0.28);
+  }
+
+  .project-rail-open {
+    transform: translateX(0);
+  }
+
+  .rail-scrim {
+    position: fixed;
+    z-index: 55;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgba(10, 18, 34, 0.46);
+  }
+
   .filter-panel {
     grid-template-columns: repeat(3, 1fr);
   }

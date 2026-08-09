@@ -178,7 +178,7 @@ git commit -m "Add project slug control-plane scope"
 - Produces: `ApiProblem` and `readApiProblem(Response): Promise<ApiProblem>`.
 - Produces: accessible shared UI primitives used by all later pages.
 
-- [ ] **Step 1: Write failing shell, Problem Details, and dialog tests**
+- [x] **Step 1: Write failing shell, Problem Details, and dialog tests**
 
 ```tsx
 it("marks the current project navigation item and preserves the slug", async () => {
@@ -199,13 +199,13 @@ it("returns request id and field violations from problem details", async () => {
 });
 ```
 
-- [ ] **Step 2: Run the focused frontend tests and verify RED**
+- [x] **Step 2: Run the focused frontend tests and verify RED**
 
 Run: `cd frontend && pnpm exec vitest run src/app/ProjectShell.test.tsx src/shared/api/problem.test.ts src/shared/ui/Dialog.test.tsx`
 
 Expected: FAIL because the shell, parser, and dialog are absent.
 
-- [ ] **Step 3: Implement the shell and shared boundaries**
+- [x] **Step 3: Implement the shell and shared boundaries**
 
 `ProjectShell` renders the existing masthead, grouped navigation, `<Outlet />`, skip link, and a
 button-controlled mobile drawer. `project-context.tsx` reads `projectSlug` from React Router and
@@ -228,13 +228,13 @@ Dialogs use native `<dialog>` semantics or `role="dialog"`, trap focus while ope
 restore focus to the trigger, and expose labelled title/description IDs. Add exact English and
 Chinese navigation/error strings to `I18nProvider.tsx`.
 
-- [ ] **Step 4: Run focused tests, existing Trace tests, and build**
+- [x] **Step 4: Run focused tests, existing Trace tests, and build**
 
 Run: `cd frontend && pnpm exec vitest run src/app src/shared src/features/trace-list src/features/trace-detail && pnpm run build`
 
 Expected: PASS; existing Trace routes render inside `ProjectShell`; TypeScript build succeeds.
 
-- [ ] **Step 5: Commit the shell**
+- [x] **Step 5: Commit the shell**
 
 ```bash
 git add frontend/src/app frontend/src/shared frontend/src/styles.css
