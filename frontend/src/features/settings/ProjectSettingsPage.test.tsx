@@ -1,0 +1,1 @@
+import{describe,expect,it}from"vitest";import{canWriteSettings}from"./settings-model";describe("project settings",()=>{it("disables writes for archived projects",()=>{expect(canWriteSettings(true,"ACTIVE")).toBe(true);expect(canWriteSettings(true,"ARCHIVED")).toBe(false);});});

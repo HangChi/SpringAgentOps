@@ -1,0 +1,25 @@
+openapi: 3.1.1
+info: { title: SpringAgentOps Security Control Plane API, version: 1.0.0 }
+paths:
+  /api/v1/projects/{projectSlug}/settings:
+    get: { operationId: getProjectSettings, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }], responses: { '200': { description: Settings, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectSettings' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/project:
+    put: { operationId: renameProject, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectCommand' } } } }, responses: { '200': { description: Renamed, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/project:archive:
+    post: { operationId: archiveProject, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/VersionCommand' } } } }, responses: { '200': { description: Archived, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/environments:
+    post: { operationId: createEnvironment, parameters: [{ $ref: '#/components/parameters/ProjectSlug' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NameCommand' } } } }, responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Environment' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/environments/{environmentId}:
+    put: { operationId: renameEnvironment, parameters: [{ $ref: '#/components/parameters/ProjectSlug' },{ $ref: '#/components/parameters/EnvironmentId' }], requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NameCommand' } } } }, responses: { '200': { description: Renamed, content: { application/json: { schema: { $ref: '#/components/schemas/Environment' } } } } } }
+  /api/v1/projects/{projectSlug}/settings/environments/{environmentId}:archive:
+    post: { operationId: archiveEnvironment, parameters: [{ $ref: '#/components/parameters/ProjectSlug' },{ $ref: '#/components/parameters/EnvironmentId' }], responses: { '200': { description: Archived, content: { application/json: { schema: { $ref: '#/components/schemas/Environment' } } } } } }
+components:
+  parameters: { ProjectSlug: { name: projectSlug, in: path, required: true, schema: { type: string } }, EnvironmentId: { name: environmentId, in: path, required: true, schema: { type: string, format: uuid } } }
+  schemas:
+    Project: { type: object, required: [id, organizationId, name, state, createdAt, updatedAt, version], properties: { id: { type: string, format: uuid }, organizationId: { type: string }, name: { type: string }, state: { type: string, enum: [ACTIVE, ARCHIVED] }, createdAt: { type: string, format: date-time }, updatedAt: { type: string, format: date-time }, version: { type: integer, format: int64 } } }
+    Environment: { type: object, required: [id, projectId, name, createdAt, archived], properties: { id: { type: string, format: uuid }, projectId: { type: string, format: uuid }, name: { type: string }, createdAt: { type: string, format: date-time }, archived: { type: boolean } } }
+    ProjectSettings: { type: object, required: [slug, project, environments, canManage], properties: { slug: { type: string }, project: { $ref: '#/components/schemas/Project' }, environments: { type: array, items: { $ref: '#/components/schemas/Environment' } }, canManage: { type: boolean } } }
+    ProjectCommand: { type: object, required: [name, expectedVersion], properties: { name: { type: string }, expectedVersion: { type: integer, format: int64 } } }
+    VersionCommand: { type: object, required: [expectedVersion], properties: { expectedVersion: { type: integer, format: int64 } } }
+    NameCommand: { type: object, required: [name], properties: { name: { type: string } } }
+    Problem: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string } } }

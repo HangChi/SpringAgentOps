@@ -22,6 +22,7 @@ const ComparisonDetailPage = lazy(() => import("../features/comparisons/Comparis
 const QualityGateListPage = lazy(() => import("../features/quality-gates/QualityGateListPage").then((module) => ({ default: module.QualityGateListPage })));
 const QualityGateDetailPage = lazy(() => import("../features/quality-gates/QualityGateDetailPage").then((module) => ({ default: module.QualityGateDetailPage })));
 const GitHubIntegrationPage = lazy(() => import("../features/github/GitHubIntegrationPage").then((module) => ({ default: module.GitHubIntegrationPage })));
+const ProjectSettingsPage = lazy(() => import("../features/settings/ProjectSettingsPage").then((module) => ({ default: module.ProjectSettingsPage })));
 
 export function AppRoutes({ api }: { api: TraceApi }) {
   return (
@@ -41,6 +42,7 @@ export function AppRoutes({ api }: { api: TraceApi }) {
         <Route path="quality-gates" element={<Suspense fallback={<PageState kind="loading" title="Loading quality gates" />}><QualityGateListPage /></Suspense>} />
         <Route path="quality-gates/:gateId" element={<Suspense fallback={<PageState kind="loading" title="Loading quality gate" />}><QualityGateDetailPage /></Suspense>} />
         <Route path="integrations/github" element={<Suspense fallback={<PageState kind="loading" title="Loading GitHub integration" />}><GitHubIntegrationPage /></Suspense>} />
+        <Route path="settings/project" element={<Suspense fallback={<PageState kind="loading" title="Loading project settings" />}><ProjectSettingsPage /></Suspense>} />
         <Route path="*" element={<Navigate to="traces" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/projects/project-alpha/traces" replace />} />

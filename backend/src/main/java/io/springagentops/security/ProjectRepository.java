@@ -2,6 +2,7 @@ package io.springagentops.security;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 /** Every lookup and mutation is explicitly Project-scoped. */
 public interface ProjectRepository {
@@ -16,4 +17,7 @@ public interface ProjectRepository {
         return Optional.empty();
     }
     ProjectEnvironment updateEnvironment(ProjectEnvironment environment);
+    default List<ProjectEnvironment> listEnvironments(UUID projectId, int limit) {
+        return List.of();
+    }
 }

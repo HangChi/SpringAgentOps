@@ -808,7 +808,7 @@ git commit -m "Add GitHub integration console"
 - Produces: get/rename/archive Project and list/create/rename/archive Environment operations under `/api/v1/projects/{projectSlug}/settings`.
 - Produces: `ProjectManagement.settings(ProjectPrincipal, String, int): ProjectSettingsView`.
 
-- [ ] **Step 1: Write failing authorization and settings tests**
+- [x] **Step 1: Write failing authorization and settings tests**
 
 ```java
 @Test
@@ -832,7 +832,7 @@ it("renames an environment and confirms project archival", async () => {
 });
 ```
 
-- [ ] **Step 2: Run focused tests and verify RED**
+- [x] **Step 2: Run focused tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=ProjectControlPlaneHttpTest test`
 
@@ -840,7 +840,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/settings/ProjectSettingsP
 
 Expected: endpoints and page are absent.
 
-- [ ] **Step 3: Implement Project/Environment contract and page**
+- [x] **Step 3: Implement Project/Environment contract and page**
 
 Resolve slug to `ProjectPrincipal` in the controller, then call existing `ProjectManagement`
 authorization. Add `ProjectRepository.listEnvironments(UUID)` ordered by creation time. Treat slug
@@ -858,7 +858,7 @@ ProjectSettingsView settings(@PathVariable String projectSlug, Principal princip
 }
 ```
 
-- [ ] **Step 4: Run security and page tests**
+- [x] **Step 4: Run security and page tests**
 
 Run: `./mvnw -pl backend -Dtest=ProjectControlPlaneHttpTest,ProjectManagementTest,CrossProjectAuthorizationTest test`
 
@@ -866,7 +866,7 @@ Run: `cd frontend && pnpm run generate:security-api && pnpm exec vitest run src/
 
 Expected: PASS; archived state is visible and writes are rejected server-side.
 
-- [ ] **Step 5: Commit Project settings**
+- [x] **Step 5: Commit Project settings**
 
 ```bash
 git add specs/014-security-hardening/contracts/security-control-plane.openapi.yaml backend/src/main/java/io/springagentops/security backend/src/test/java/io/springagentops/security frontend

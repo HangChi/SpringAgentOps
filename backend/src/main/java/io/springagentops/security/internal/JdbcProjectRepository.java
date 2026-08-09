@@ -171,6 +171,13 @@ public final class JdbcProjectRepository
         return environment;
     }
 
+    @Override
+    public List<ProjectEnvironment> listEnvironments(UUID projectId, int limit) {
+        if (limit < 1 || limit > 100) throw new IllegalArgumentException("limit must be between 1 and 100");
+        return jdbc.query("SELECT internal_id,project_id,environment_name,archived,created_at FROM security_project_environment WHERE project_id=? ORDER BY created_at ASC,internal_id ASC LIMIT ?",
+                (result,row)->new ProjectEnvironment(JdbcSecurityIds.uuid(result.getBytes("internal_id")),JdbcSecurityIds.uuid(result.getBytes("project_id")),result.getString("environment_name"),JdbcSecurityIds.instant(result.getObject("created_at",LocalDateTime.class)),result.getBoolean("archived")),JdbcSecurityIds.bytes(projectId),limit);
+    }
+
     private static Project project(ResultSet result) throws SQLException {
         return new Project(
                 JdbcSecurityIds.uuid(result.getBytes("internal_id")),

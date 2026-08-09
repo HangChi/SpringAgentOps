@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -120,6 +121,18 @@ public class ProjectManagement {
         append(actor.userId(), projectId, "ENVIRONMENT_ARCHIVED", environmentId.toString(),
                 Map.of("archived", true));
         return updated;
+    }
+
+    public ProjectSettingsView settings(ProjectPrincipal actor, String slug, int limit) {
+        Project project = scoped(actor, actor == null ? null : actor.projectId());
+        require(actor, ProjectPermission.PROJECT_READ, project);
+        return new ProjectSettingsView(slug, project, projects.listEnvironments(project.id(), limit),
+                actor.role() == ProjectRole.OWNER && project.state() == Project.State.ACTIVE);
+    }
+
+    public record ProjectSettingsView(String slug, Project project,
+                                      List<ProjectEnvironment> environments, boolean canManage) {
+        public ProjectSettingsView { environments = List.copyOf(environments); }
     }
 
     private ProjectEnvironment environment(UUID projectId, UUID environmentId) {

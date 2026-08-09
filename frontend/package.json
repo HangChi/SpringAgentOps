@@ -18,7 +18,8 @@
     "generate:evaluation-api": "openapi-typescript ../specs/008-evaluation-runner/contracts/evaluation-runner.openapi.yaml -o src/shared/api/generated/evaluation-schema.d.ts",
     "generate:comparison-api": "openapi-typescript ../specs/010-baseline-comparison/contracts/baseline-comparison.openapi.yaml -o src/shared/api/generated/comparison-schema.d.ts",
     "generate:quality-gate-api": "openapi-typescript ../specs/011-quality-gate/contracts/quality-gate.openapi.yaml -o src/shared/api/generated/quality-gate-schema.d.ts",
-    "generate:github-api": "openapi-typescript ../specs/012-github-app/contracts/github-app.openapi.yaml -o src/shared/api/generated/github-schema.d.ts"
+    "generate:github-api": "openapi-typescript ../specs/012-github-app/contracts/github-app.openapi.yaml -o src/shared/api/generated/github-schema.d.ts",
+    "generate:security-api": "openapi-typescript ../specs/014-security-hardening/contracts/security-control-plane.openapi.yaml -o src/shared/api/generated/security-schema.d.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",
