@@ -27,6 +27,14 @@ class DocumentationDeliveryTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("documentation validation passed", result.stdout)
 
+    def test_console_guide_covers_governance_and_show_once_keys(self) -> None:
+        guide = (REPOSITORY / "docs/guides/console.md").read_text(encoding="utf-8")
+        for topic in ("Overview", "Dataset", "Evaluation Suite", "Baseline", "Quality Gates",
+                      "GitHub", "API Key", "retention", "audit"):
+            self.assertIn(topic, guide)
+        self.assertIn("shown in raw form exactly once", guide)
+        self.assertIn("never written to local storage", guide)
+
     def test_quickstart_initializer_creates_secrets_once(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             env_file = Path(temporary_directory) / ".env"

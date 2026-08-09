@@ -29,7 +29,7 @@ Backend additions are grouped by owning domain:
 
 - `security/ProjectSlugDirectory.java` and `security/internal/JdbcProjectSlugDirectory.java`: public slug ↔ internal UUID lookup.
 - `security/ProjectPrincipalResolver.java`: resolve an authenticated user and slug to an authorized control-plane principal.
-- `runtime/LocalProjectBootstrap.java`: idempotently create/link the local Project, OWNER, Environment, and disabled capture policy.
+- `security/LocalProjectBootstrap.java`: idempotently create/link the local Project, OWNER, Environment, and disabled capture policy.
 - `overview/`: bounded Dashboard read model and controller.
 - Existing `dataset/`, `evaluation/`, and `github/`: add only missing list/query methods to their current application services/controllers.
 - `security/ProjectControlPlaneController.java`, `ApiKeyController.java`, `SecurityPolicyController.java`, and `AuditController.java`: Project governance HTTP boundaries.
@@ -52,7 +52,7 @@ Frontend additions are feature-local:
 - Create: `backend/src/main/java/io/springagentops/security/ProjectSlugDirectory.java`
 - Create: `backend/src/main/java/io/springagentops/security/ProjectPrincipalResolver.java`
 - Create: `backend/src/main/java/io/springagentops/security/internal/JdbcProjectSlugDirectory.java`
-- Create: `backend/src/main/java/io/springagentops/runtime/LocalProjectBootstrap.java`
+- Create: `backend/src/main/java/io/springagentops/security/LocalProjectBootstrap.java`
 - Modify: `backend/src/main/java/io/springagentops/security/SecurityModuleConfiguration.java`
 - Modify: `backend/src/main/java/io/springagentops/security/ProjectAccessDecisions.java`
 - Modify: `backend/src/main/java/io/springagentops/runtime/LocalWebConfiguration.java`
@@ -1085,7 +1085,7 @@ git commit -m "Add security policy and audit console"
 - Consumes: every completed console route and API.
 - Produces: one reproducible full workflow and documented local operation.
 
-- [ ] **Step 1: Write the failing cross-feature Playwright and documentation checks**
+- [x] **Step 1: Write the failing cross-feature Playwright and documentation checks**
 
 ```ts
 test("project owner completes the evaluation and governance workflow", async ({ page }) => {
@@ -1102,7 +1102,7 @@ test("project owner completes the evaluation and governance workflow", async ({ 
 Add documentation assertions for every new top-level route and the statement that raw API Keys are
 shown once and never stored by the browser.
 
-- [ ] **Step 2: Run E2E/documentation checks and verify RED**
+- [x] **Step 2: Run E2E/documentation checks and verify RED**
 
 Run: `cd frontend && pnpm exec playwright test e2e/console-workflow.spec.ts e2e/console-accessibility.spec.ts`
 
@@ -1110,7 +1110,7 @@ Run: `python tools/docs/test_documentation_delivery.py`
 
 Expected: workflow helpers/routes and documentation references are missing.
 
-- [ ] **Step 3: Complete fixtures, responsive states, docs, and bundle budgets**
+- [x] **Step 3: Complete fixtures, responsive states, docs, and bundle budgets**
 
 Use isolated API-backed fixtures or the repository's existing deterministic local services; do not
 replace domain APIs with page-level mocks. Test desktop and mobile navigation, keyboard dialogs,
@@ -1126,7 +1126,7 @@ const limits = {
 };
 ```
 
-- [ ] **Step 4: Run the complete verification matrix**
+- [x] **Step 4: Run the complete verification matrix**
 
 Run: `./mvnw test`
 
@@ -1139,7 +1139,7 @@ Run: `cd frontend && pnpm test && pnpm run build && pnpm run check:bundle && pnp
 Expected: all commands exit 0; generated contracts are clean; no serious/critical accessibility
 violations; existing and new visual snapshots match.
 
-- [ ] **Step 5: Commit final verification and documentation**
+- [x] **Step 5: Commit final verification and documentation**
 
 ```bash
 git add frontend/e2e frontend/scripts README.md docs tools/docs
@@ -1148,13 +1148,13 @@ git commit -m "Complete console workflow verification"
 
 ## Final Acceptance Checklist
 
-- [ ] Every route in the approved design renders inside `ProjectShell` in both locales.
-- [ ] Every displayed resource originates from a real authorized backend API.
-- [ ] Dataset → Run → Baseline → Comparison → Gate → GitHub primary workflow passes.
-- [ ] API Key creation/rotation is show-once and managed keys ingest into the public Project slug.
-- [ ] Local capture remains disabled by default and an enabled published policy is effective.
-- [ ] Project archive and cross-Project negative tests reject writes.
-- [ ] Audit is cursor-paged, secret-free, append-only, and has no mutation endpoint.
-- [ ] Existing Trace behavior and visual snapshots remain valid inside the new shell.
-- [ ] Backend tests, frontend tests, OpenAPI validation, documentation validation, production build,
+- [x] Every route in the approved design renders inside `ProjectShell` in both locales.
+- [x] Every displayed resource originates from a real authorized backend API.
+- [x] Dataset → Run → Baseline → Comparison → Gate → GitHub primary workflow passes.
+- [x] API Key creation/rotation is show-once and managed keys ingest into the public Project slug.
+- [x] Local capture remains disabled by default and an enabled published policy is effective.
+- [x] Project archive and cross-Project negative tests reject writes.
+- [x] Audit is cursor-paged, secret-free, append-only, and has no mutation endpoint.
+- [x] Existing Trace behavior and visual snapshots remain valid inside the new shell.
+- [x] Backend tests, frontend tests, OpenAPI validation, documentation validation, production build,
       bundle check, accessibility checks, and Playwright suite all pass.

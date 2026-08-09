@@ -1,5 +1,6 @@
 package io.springagentops.runtime;
 
+import java.util.ArrayList;
 import java.util.Optional;
 
 import io.micrometer.core.instrument.MeterRegistry;
@@ -17,6 +18,7 @@ import io.springagentops.security.Pepper;
 import io.springagentops.security.ProjectSlugDirectory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -36,12 +38,19 @@ public class LocalRuntimeConfiguration {
     ProjectKeyAuthenticator localProjectKeyAuthenticator(
             @Value("${springagentops.local.api-key}") String apiKey,
             @Value("${springagentops.local.project-id}") String projectId,
-            ApiKeyService apiKeys, ProjectSlugDirectory slugs) {
+            ObjectProvider<ApiKeyService> apiKeys,
+            ObjectProvider<ProjectSlugDirectory> slugs) {
         ProjectKeyAuthenticator quickStart = candidate -> apiKey.equals(candidate)
                 ? Optional.of(new ProjectKeyAuthenticator.AuthenticatedProject(projectId))
                 : Optional.empty();
-        return new CompositeProjectKeyAuthenticator(java.util.List.of(quickStart,
-                new ApiKeyProjectAuthenticator(apiKeys, slugs)));
+        var delegates = new ArrayList<ProjectKeyAuthenticator>();
+        delegates.add(quickStart);
+        ApiKeyService managedKeys = apiKeys.getIfAvailable();
+        ProjectSlugDirectory slugDirectory = slugs.getIfAvailable();
+        if (managedKeys != null && slugDirectory != null) {
+            delegates.add(new ApiKeyProjectAuthenticator(managedKeys, slugDirectory));
+        }
+        return new CompositeProjectKeyAuthenticator(delegates);
     }
 
     @Bean

@@ -9,7 +9,6 @@ import io.springagentops.dataset.DatasetProjectAuthorizer;
 import io.springagentops.evaluation.EvaluationProjectAuthorizer;
 import io.springagentops.github.GitHubProjectAuthorizer;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
-import io.springagentops.runtime.LocalProjectBootstrap;
 import io.springagentops.security.internal.JdbcApiKeyRepository;
 import io.springagentops.security.internal.JdbcCapturePolicyRepository;
 import io.springagentops.security.internal.JdbcGitHubDeliveryRetentionCleaner;

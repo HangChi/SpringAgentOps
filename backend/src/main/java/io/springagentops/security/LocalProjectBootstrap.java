@@ -1,16 +1,8 @@
-package io.springagentops.runtime;
+package io.springagentops.security;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
-import io.springagentops.security.CapturePolicyRepository;
-import io.springagentops.security.CapturePolicyService;
-import io.springagentops.security.ProjectManagement;
-import io.springagentops.security.ProjectPrincipal;
-import io.springagentops.security.ProjectRepository;
-import io.springagentops.security.ProjectRole;
-import io.springagentops.security.ProjectSlugDirectory;
 
 /** Idempotently establishes the local Quick Start control-plane scope. */
 public final class LocalProjectBootstrap {

@@ -42,8 +42,8 @@ export function AppRoutes({ api }: { api: TraceApi }) {
         <Route path="evaluation/runs/:runId" element={<Suspense fallback={<PageState kind="loading" title="Loading run" />}><RunDetailPage /></Suspense>} />
         <Route path="evaluation/comparisons" element={<Suspense fallback={<PageState kind="loading" title="Loading comparisons" />}><ComparisonListPage /></Suspense>} />
         <Route path="evaluation/comparisons/:comparisonId" element={<Suspense fallback={<PageState kind="loading" title="Loading comparison" />}><ComparisonDetailPage /></Suspense>} />
-        <Route path="quality-gates" element={<Suspense fallback={<PageState kind="loading" title="Loading quality gates" />}><QualityGateListPage /></Suspense>} />
-        <Route path="quality-gates/:gateId" element={<Suspense fallback={<PageState kind="loading" title="Loading quality gate" />}><QualityGateDetailPage /></Suspense>} />
+        <Route path="evaluation/quality-gates" element={<Suspense fallback={<PageState kind="loading" title="Loading quality gates" />}><QualityGateListPage /></Suspense>} />
+        <Route path="evaluation/quality-gates/:gateId" element={<Suspense fallback={<PageState kind="loading" title="Loading quality gate" />}><QualityGateDetailPage /></Suspense>} />
         <Route path="integrations/github" element={<Suspense fallback={<PageState kind="loading" title="Loading GitHub integration" />}><GitHubIntegrationPage /></Suspense>} />
         <Route path="settings/project" element={<Suspense fallback={<PageState kind="loading" title="Loading project settings" />}><ProjectSettingsPage /></Suspense>} />
         <Route path="settings/api-keys" element={<Suspense fallback={<PageState kind="loading" title="Loading API keys" />}><ApiKeysPage /></Suspense>} />

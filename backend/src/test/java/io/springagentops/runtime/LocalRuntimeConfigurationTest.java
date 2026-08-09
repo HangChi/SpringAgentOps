@@ -1,9 +1,7 @@
 package io.springagentops.runtime;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
 import io.springagentops.ingestion.RedactionPolicyPort;
-import io.springagentops.ingestion.RedactionPolicyPort.Redacted;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -31,27 +29,9 @@ final class LocalRuntimeConfigurationTest {
     }
 
     @Test
-    void localIngestionStillRemovesCapturedModelContentByDefault() {
+    void localRuntimeDefersCapturePolicyToTheSecurityControlPlane() {
         context.run(application -> {
-            RedactionPolicyPort policy = application.getBean(RedactionPolicyPort.class);
-            ObjectMapper json = new ObjectMapper();
-            Redacted result = (Redacted) policy.redact(
-                    "00000000-0000-0000-0000-000000000001",
-                    json.readTree("""
-                            {
-                              "spans": [{
-                                "input": {"state": "CAPTURED", "text": "private prompt"},
-                                "output": {"state": "CAPTURED", "text": "private answer"}
-                              }]
-                            }
-                            """));
-
-            assertThat(result.trace().at("/spans/0/input/state").asText())
-                    .isEqualTo("NOT_CAPTURED");
-            assertThat(result.trace().at("/spans/0/input").size()).isEqualTo(1);
-            assertThat(result.trace().at("/spans/0/output/state").asText())
-                    .isEqualTo("NOT_CAPTURED");
-            assertThat(result.trace().at("/spans/0/output").size()).isEqualTo(1);
+            assertThat(application.getBeansOfType(RedactionPolicyPort.class)).isEmpty();
         });
     }
 }

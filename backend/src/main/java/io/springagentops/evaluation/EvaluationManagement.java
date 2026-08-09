@@ -88,14 +88,16 @@ public interface EvaluationManagement {
         public SuiteFilters {
             query = query == null || query.isBlank() ? null : query.trim();
             cursor = cursor == null || cursor.isBlank() ? null : cursor.trim();
-            if (query != null && query.length() > 256) throw invalidQuery("query is too long");
-            validatePage(limit, cursor);
+            if (query != null && query.length() > 256) {
+                throw EvaluationQueryValidation.invalidQuery("query is too long");
+            }
+            EvaluationQueryValidation.validatePage(limit, cursor);
         }
     }
     record RunFilters(UUID suiteId, RunStatus status, int limit, String cursor) {
         public RunFilters {
             cursor = cursor == null || cursor.isBlank() ? null : cursor.trim();
-            validatePage(limit, cursor);
+            EvaluationQueryValidation.validatePage(limit, cursor);
         }
     }
     record SuitePage(List<Suite> items, String nextCursor) {
@@ -103,12 +105,5 @@ public interface EvaluationManagement {
     }
     record RunPage(List<Run> items, String nextCursor) {
         public RunPage { items = List.copyOf(items); }
-    }
-    private static void validatePage(int limit, String cursor) {
-        if (limit < 1 || limit > 100) throw invalidQuery("limit must be between 1 and 100");
-        if (cursor != null && cursor.length() > 4096) throw invalidQuery("cursor is too long");
-    }
-    private static EvaluationException invalidQuery(String message) {
-        return new EvaluationException(400, "INVALID_QUERY", message);
     }
 }

@@ -14,6 +14,7 @@ import io.springagentops.security.AuditEvent;
 import io.springagentops.security.CapturePolicyRepository;
 import io.springagentops.security.CapturePolicyService;
 import io.springagentops.security.CapturePolicyVersion;
+import io.springagentops.security.LocalProjectBootstrap;
 import io.springagentops.security.Project;
 import io.springagentops.security.ProjectAuthorizationPolicy;
 import io.springagentops.security.ProjectEnvironment;

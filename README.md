@@ -1,5 +1,7 @@
 <h1 align="center">SpringAgentOps</h1>
 
+> Project console: open `http://127.0.0.1:8080/projects/project-alpha/overview`. Local mode maps the local user to Project `OWNER` without OIDC. All Dataset, Evaluation, Baseline, Quality Gate, GitHub, API Key, security policy, retention, and audit screens use authorized backend APIs. Raw managed API Keys are displayed once and are never stored by the browser. See the [Project console guide](docs/guides/console.md).
+
 <div align="center">
 
 <strong>面向 Spring AI 应用的开源、自托管 Agent 可观测、评测与回归检查平台</strong>
