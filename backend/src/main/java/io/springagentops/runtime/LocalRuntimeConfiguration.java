@@ -6,15 +6,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import io.springagentops.dataset.DatasetProjectAuthorizer;
-import io.springagentops.evaluation.EvaluationProjectAuthorizer;
-import io.springagentops.github.GitHubProjectAuthorizer;
 import io.springagentops.ingestion.IngestionEventPort;
 import io.springagentops.ingestion.IngestionProperties;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
 import io.springagentops.ingestion.RateLimitPort;
 import io.springagentops.ingestion.RedactionPolicyPort;
-import io.springagentops.trace.query.ProjectAccessAuthorizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -39,64 +35,6 @@ public class LocalRuntimeConfiguration {
         return candidate -> apiKey.equals(candidate)
                 ? Optional.of(new ProjectKeyAuthenticator.AuthenticatedProject(projectId))
                 : Optional.empty();
-    }
-
-    @Bean
-    @Primary
-    ProjectAccessAuthorizer localTraceQueryAuthorizer(
-            @Value("${springagentops.local.project-id}") String projectId) {
-        return (principal, requestedProjectId) -> projectId.equals(requestedProjectId);
-    }
-
-    @Bean
-    @Primary
-    DatasetProjectAuthorizer localDatasetAuthorizer(
-            @Value("${springagentops.local.project-id}") String projectId) {
-        return new DatasetProjectAuthorizer() {
-            @Override
-            public boolean canRead(java.security.Principal principal, String requestedProjectId) {
-                return projectId.equals(requestedProjectId);
-            }
-
-            @Override
-            public boolean canWrite(java.security.Principal principal, String requestedProjectId) {
-                return projectId.equals(requestedProjectId);
-            }
-        };
-    }
-
-    @Bean
-    @Primary
-    EvaluationProjectAuthorizer localEvaluationAuthorizer(
-            @Value("${springagentops.local.project-id}") String projectId) {
-        return new EvaluationProjectAuthorizer() {
-            @Override
-            public boolean canRead(java.security.Principal principal, String requestedProjectId) {
-                return projectId.equals(requestedProjectId);
-            }
-
-            @Override
-            public boolean canWrite(java.security.Principal principal, String requestedProjectId) {
-                return projectId.equals(requestedProjectId);
-            }
-        };
-    }
-
-    @Bean
-    @Primary
-    GitHubProjectAuthorizer localGitHubAuthorizer(
-            @Value("${springagentops.local.project-id}") String projectId) {
-        return new GitHubProjectAuthorizer() {
-            @Override
-            public boolean canRead(java.security.Principal principal, String requestedProjectId) {
-                return projectId.equals(requestedProjectId);
-            }
-
-            @Override
-            public boolean canWrite(java.security.Principal principal, String requestedProjectId) {
-                return projectId.equals(requestedProjectId);
-            }
-        };
     }
 
     @Bean

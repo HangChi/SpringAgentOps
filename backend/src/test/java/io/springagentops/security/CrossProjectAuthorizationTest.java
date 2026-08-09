@@ -23,6 +23,28 @@ final class CrossProjectAuthorizationTest {
 
     @BeforeEach
     void setUp() {
+        ProjectSlugDirectory slugs = new ProjectSlugDirectory() {
+            @Override
+            public Optional<UUID> resolve(String slug) {
+                return Optional.ofNullable(Map.of(
+                        "project-alpha", PROJECT_A,
+                        "project-beta", PROJECT_B)
+                        .get(slug));
+            }
+
+            @Override
+            public Optional<String> slug(UUID projectId) {
+                return Optional.ofNullable(Map.of(
+                        PROJECT_A, "project-alpha",
+                        PROJECT_B, "project-beta")
+                        .get(projectId));
+            }
+
+            @Override
+            public void link(String slug, UUID projectId) {
+                throw new UnsupportedOperationException();
+            }
+        };
         ProjectMembershipLookup memberships = new ProjectMembershipLookup() {
             @Override
             public Optional<ProjectRole> role(UUID projectId, String userId) {
@@ -37,7 +59,8 @@ final class CrossProjectAuthorizationTest {
                 return false;
             }
         };
-        decisions = new ProjectAccessDecisions(memberships, new ProjectAuthorizationPolicy());
+        decisions = new ProjectAccessDecisions(
+                memberships, new ProjectAuthorizationPolicy(), slugs);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -46,9 +69,9 @@ final class CrossProjectAuthorizationTest {
             String resource, AuthorizerFactory factory) {
         BiPredicate<Principal, String> authorizer = factory.create(decisions);
 
-        assertThat(authorizer.test(ALICE, PROJECT_A.toString())).as(resource).isTrue();
-        assertThat(authorizer.test(ALICE, PROJECT_B.toString())).as(resource).isFalse();
-        assertThat(authorizer.test(null, PROJECT_A.toString())).as(resource).isFalse();
+        assertThat(authorizer.test(ALICE, "project-alpha")).as(resource).isTrue();
+        assertThat(authorizer.test(ALICE, "project-beta")).as(resource).isFalse();
+        assertThat(authorizer.test(null, "project-alpha")).as(resource).isFalse();
     }
 
     @ParameterizedTest(name = "{0}")
@@ -57,10 +80,10 @@ final class CrossProjectAuthorizationTest {
             String resource, AuthorizerFactory factory, boolean maintainerAllowed) {
         BiPredicate<Principal, String> authorizer = factory.create(decisions);
 
-        assertThat(authorizer.test(ALICE, PROJECT_A.toString()))
+        assertThat(authorizer.test(ALICE, "project-alpha"))
                 .as(resource)
                 .isEqualTo(maintainerAllowed);
-        assertThat(authorizer.test(ALICE, PROJECT_B.toString())).as(resource).isFalse();
+        assertThat(authorizer.test(ALICE, "project-beta")).as(resource).isFalse();
     }
 
     private static Stream<Arguments> readAuthorizers() {

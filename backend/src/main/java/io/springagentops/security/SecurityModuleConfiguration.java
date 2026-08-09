@@ -9,16 +9,20 @@ import io.springagentops.dataset.DatasetProjectAuthorizer;
 import io.springagentops.evaluation.EvaluationProjectAuthorizer;
 import io.springagentops.github.GitHubProjectAuthorizer;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
+import io.springagentops.runtime.LocalProjectBootstrap;
 import io.springagentops.security.internal.JdbcApiKeyRepository;
 import io.springagentops.security.internal.JdbcCapturePolicyRepository;
 import io.springagentops.security.internal.JdbcGitHubDeliveryRetentionCleaner;
 import io.springagentops.security.internal.JdbcProjectRepository;
+import io.springagentops.security.internal.JdbcProjectSlugDirectory;
 import io.springagentops.security.internal.JdbcSecurityAuditPort;
 import io.springagentops.security.internal.JdbcTraceRetentionCleaner;
 import io.springagentops.trace.TraceRetention;
 import io.springagentops.trace.query.ProjectAccessAuthorizer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -55,6 +59,12 @@ public class SecurityModuleConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    ProjectSlugDirectory projectSlugDirectory(JdbcTemplate jdbc) {
+        return new JdbcProjectSlugDirectory(jdbc);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
     ApiKeyRepository apiKeyRepository(JdbcTemplate jdbc) {
         return new JdbcApiKeyRepository(jdbc);
     }
@@ -76,8 +86,16 @@ public class SecurityModuleConfiguration {
     @ConditionalOnMissingBean
     ProjectAccessDecisions projectAccessDecisions(
             ProjectMembershipLookup memberships,
-            ProjectAuthorizationPolicy authorization) {
-        return new ProjectAccessDecisions(memberships, authorization);
+            ProjectAuthorizationPolicy authorization,
+            ProjectSlugDirectory slugs) {
+        return new ProjectAccessDecisions(memberships, authorization, slugs);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    ProjectPrincipalResolver projectPrincipalResolver(
+            ProjectSlugDirectory slugs, ProjectMembershipLookup memberships) {
+        return new ProjectPrincipalResolver(slugs, memberships);
     }
 
     @Bean
@@ -95,6 +113,26 @@ public class SecurityModuleConfiguration {
     CapturePolicyService capturePolicyService(
             CapturePolicyRepository policies, AuditPort audit, Clock clock) {
         return new CapturePolicyService(policies, audit, clock);
+    }
+
+    @Bean(initMethod = "run")
+    @ConditionalOnProperty(name = "springagentops.local.enabled", havingValue = "true")
+    LocalProjectBootstrap localProjectBootstrap(
+            ProjectManagement projectManagement,
+            ProjectRepository projects,
+            ProjectSlugDirectory slugs,
+            CapturePolicyRepository policies,
+            CapturePolicyService capturePolicyService,
+            @Value("${springagentops.local.project-id}") String projectSlug,
+            @Value("${springagentops.local.environment:development}") String environment) {
+        return new LocalProjectBootstrap(
+                projectManagement,
+                projects,
+                slugs,
+                policies,
+                capturePolicyService,
+                projectSlug,
+                environment);
     }
 
     @Bean

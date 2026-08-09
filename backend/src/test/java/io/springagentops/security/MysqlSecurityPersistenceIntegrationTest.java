@@ -46,7 +46,7 @@ final class MysqlSecurityPersistenceIntegrationTest {
                 MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
         Flyway flyway = Flyway.configure().dataSource(dataSource).load();
         flyway.migrate();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("11");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
         jdbc = new JdbcTemplate(dataSource);
     }
 

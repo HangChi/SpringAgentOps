@@ -12,5 +12,8 @@ public interface ProjectRepository {
     Optional<ProjectRole> role(UUID projectId, String userId);
     ProjectEnvironment insertEnvironment(ProjectEnvironment environment);
     Optional<ProjectEnvironment> findEnvironment(UUID projectId, UUID environmentId);
+    default Optional<ProjectEnvironment> findEnvironmentByName(UUID projectId, String name) {
+        return Optional.empty();
+    }
     ProjectEnvironment updateEnvironment(ProjectEnvironment environment);
 }

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
 import io.springagentops.ingestion.RedactionPolicyPort;
 import io.springagentops.ingestion.RedactionPolicyPort.Redacted;
-import io.springagentops.trace.query.ProjectAccessAuthorizer;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -23,16 +22,11 @@ final class LocalRuntimeConfigurationTest {
     void localCredentialsAreScopedToTheConfiguredProject() {
         context.run(application -> {
             ProjectKeyAuthenticator keys = application.getBean(ProjectKeyAuthenticator.class);
-            ProjectAccessAuthorizer reads = application.getBean(ProjectAccessAuthorizer.class);
-
             assertThat(keys.authenticate("wrong-key")).isEmpty();
             assertThat(keys.authenticate("local-test-key"))
                     .get()
                     .extracting(ProjectKeyAuthenticator.AuthenticatedProject::projectId)
                     .isEqualTo("00000000-0000-0000-0000-000000000001");
-            assertThat(reads.canRead(null, "00000000-0000-0000-0000-000000000001"))
-                    .isTrue();
-            assertThat(reads.canRead(null, "another-project")).isFalse();
         });
     }
 

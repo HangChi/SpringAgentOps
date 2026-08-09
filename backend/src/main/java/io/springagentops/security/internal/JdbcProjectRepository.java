@@ -138,6 +138,24 @@ public final class JdbcProjectRepository
     }
 
     @Override
+    public Optional<ProjectEnvironment> findEnvironmentByName(UUID projectId, String name) {
+        List<ProjectEnvironment> values = jdbc.query(
+                "SELECT internal_id, project_id, environment_name, archived, created_at "
+                        + "FROM security_project_environment "
+                        + "WHERE project_id = ? AND environment_name = ?",
+                (result, row) -> new ProjectEnvironment(
+                        JdbcSecurityIds.uuid(result.getBytes("internal_id")),
+                        JdbcSecurityIds.uuid(result.getBytes("project_id")),
+                        result.getString("environment_name"),
+                        JdbcSecurityIds.instant(
+                                result.getObject("created_at", LocalDateTime.class)),
+                        result.getBoolean("archived")),
+                JdbcSecurityIds.bytes(projectId),
+                name);
+        return values.stream().findFirst();
+    }
+
+    @Override
     public ProjectEnvironment updateEnvironment(ProjectEnvironment environment) {
         int updated = jdbc.update(
                 "UPDATE security_project_environment "

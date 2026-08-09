@@ -66,7 +66,7 @@ Frontend additions are feature-local:
 - Produces: a local startup invariant that the configured slug is linked to one security Project.
 - Produces: slug-aware authorization for Trace, Dataset, Evaluation, and GitHub resources.
 
-- [ ] **Step 1: Write failing slug-directory and bootstrap tests**
+- [x] **Step 1: Write failing slug-directory and bootstrap tests**
 
 ```java
 @Test
@@ -99,13 +99,13 @@ void slugScopedDecisionsHonorMembershipAndArchivedState() {
 }
 ```
 
-- [ ] **Step 2: Run the focused backend tests and verify RED**
+- [x] **Step 2: Run the focused backend tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=MysqlProjectSlugDirectoryIntegrationTest,LocalProjectBootstrapTest test`
 
 Expected: compilation fails because `ProjectSlugDirectory` and `LocalProjectBootstrap` do not exist.
 
-- [ ] **Step 3: Add the migration and minimal resolver/bootstrap implementation**
+- [x] **Step 3: Add the migration and minimal resolver/bootstrap implementation**
 
 Use a separate mapping table so existing `Project` records and public business-resource IDs do not
 need rewriting:
@@ -141,13 +141,13 @@ checks. Remove the local Trace/Dataset/Evaluation/GitHub authorizer overrides so
 the same authorization policy as production; retain only local identity and Quick Start secret
 wiring.
 
-- [ ] **Step 4: Run focused tests and the security module tests**
+- [x] **Step 4: Run focused tests and the security module tests**
 
 Run: `./mvnw -pl backend -Dtest=MysqlProjectSlugDirectoryIntegrationTest,LocalProjectBootstrapTest,LocalWebConfigurationTest,CrossProjectAuthorizationTest test`
 
 Expected: PASS with one Project for repeated bootstrap and 404/denial for unknown slugs.
 
-- [ ] **Step 5: Commit the foundation**
+- [x] **Step 5: Commit the foundation**
 
 ```bash
 git add backend/src/main/resources/db/migration/V12__project_slug_directory.sql backend/src/main/java/io/springagentops/security backend/src/main/java/io/springagentops/runtime backend/src/test/java/io/springagentops/security backend/src/test/java/io/springagentops/runtime
