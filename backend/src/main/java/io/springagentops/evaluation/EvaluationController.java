@@ -40,9 +40,14 @@ public final class EvaluationController {
     }
 
     @GetMapping("/evaluation-suites")
-    public ResponseEntity<?> listSuites(@PathVariable String projectId, Principal principal) {
+    public ResponseEntity<?> listSuites(@PathVariable String projectId,
+                                        @org.springframework.web.bind.annotation.RequestParam(required = false) String query,
+                                        @org.springframework.web.bind.annotation.RequestParam(defaultValue = "100") int limit,
+                                        @org.springframework.web.bind.annotation.RequestParam(required = false) String cursor,
+                                        Principal principal) {
         read(principal, projectId);
-        return ok(Map.of("items", evaluations.listSuites(projectId)));
+        return ok(evaluations.listSuites(projectId,
+                new EvaluationManagement.SuiteFilters(query, limit, cursor)));
     }
 
     @GetMapping("/evaluation-suites/{suiteId}")
@@ -74,9 +79,15 @@ public final class EvaluationController {
     }
 
     @GetMapping("/evaluation-runs")
-    public ResponseEntity<?> listRuns(@PathVariable String projectId, Principal principal) {
+    public ResponseEntity<?> listRuns(@PathVariable String projectId,
+                                      @org.springframework.web.bind.annotation.RequestParam(required = false) UUID suiteId,
+                                      @org.springframework.web.bind.annotation.RequestParam(required = false) EvaluationManagement.RunStatus status,
+                                      @org.springframework.web.bind.annotation.RequestParam(defaultValue = "100") int limit,
+                                      @org.springframework.web.bind.annotation.RequestParam(required = false) String cursor,
+                                      Principal principal) {
         read(principal, projectId);
-        return ok(Map.of("items", evaluations.listRuns(projectId)));
+        return ok(evaluations.listRuns(projectId,
+                new EvaluationManagement.RunFilters(suiteId, status, limit, cursor)));
     }
 
     @GetMapping("/evaluation-runs/{runId}")

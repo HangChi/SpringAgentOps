@@ -1,11 +1,15 @@
 package io.springagentops.evaluation.internal;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -100,9 +104,23 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     }
 
     @Override
-    public List<Suite> listSuites(String projectId) {
-        return jdbc.query(suiteSelect() + " WHERE project_id=? ORDER BY updated_at DESC, internal_id DESC",
-                this::mapSuite, required(projectId, "projectId", 128));
+    public SuitePage listSuites(String projectId, SuiteFilters filters) {
+        String project = required(projectId, "projectId", 128);
+        SuiteFilters bounded = filters == null ? new SuiteFilters(null, 100, null) : filters;
+        PageCursor cursor = decodeCursor(bounded.cursor(), "suite", project + "\n" + bounded.query());
+        StringBuilder sql = new StringBuilder(suiteSelect() + " WHERE project_id=?");
+        List<Object> parameters = new ArrayList<>(); parameters.add(project);
+        if (bounded.query() != null) {
+            sql.append(" AND (LOCATE(LOWER(?),LOWER(suite_name))>0 OR LOCATE(LOWER(?),LOWER(endpoint_uri))>0)");
+            parameters.add(bounded.query()); parameters.add(bounded.query());
+        }
+        page(sql, parameters, "updated_at", cursor);
+        sql.append(" ORDER BY updated_at DESC,internal_id DESC LIMIT ?"); parameters.add(bounded.limit() + 1);
+        List<Suite> rows = jdbc.query(sql.toString(), this::mapSuite, parameters.toArray());
+        boolean more = rows.size() > bounded.limit();
+        List<Suite> items = more ? List.copyOf(rows.subList(0, bounded.limit())) : List.copyOf(rows);
+        return new SuitePage(items, more ? encodeCursor("suite", project + "\n" + bounded.query(),
+                items.getLast().updatedAt(), items.getLast().id()) : null);
     }
 
     @Override
@@ -151,9 +169,22 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     }
 
     @Override
-    public List<Run> listRuns(String projectId) {
-        return jdbc.query(runSelect() + " WHERE project_id=? ORDER BY created_at DESC, internal_id DESC",
-                this::mapRun, required(projectId, "projectId", 128));
+    public RunPage listRuns(String projectId, RunFilters filters) {
+        String project = required(projectId, "projectId", 128);
+        RunFilters bounded = filters == null ? new RunFilters(null, null, 100, null) : filters;
+        String binding = project + "\n" + bounded.suiteId() + "\n" + bounded.status();
+        PageCursor cursor = decodeCursor(bounded.cursor(), "run", binding);
+        StringBuilder sql = new StringBuilder(runSelect() + " WHERE project_id=?");
+        List<Object> parameters = new ArrayList<>(); parameters.add(project);
+        if (bounded.suiteId() != null) { sql.append(" AND suite_id=?"); parameters.add(bytes(bounded.suiteId())); }
+        if (bounded.status() != null) { sql.append(" AND status_name=?"); parameters.add(bounded.status().name()); }
+        page(sql, parameters, "created_at", cursor);
+        sql.append(" ORDER BY created_at DESC,internal_id DESC LIMIT ?"); parameters.add(bounded.limit() + 1);
+        List<Run> rows = jdbc.query(sql.toString(), this::mapRun, parameters.toArray());
+        boolean more = rows.size() > bounded.limit();
+        List<Run> items = more ? List.copyOf(rows.subList(0, bounded.limit())) : List.copyOf(rows);
+        return new RunPage(items, more ? encodeCursor("run", binding,
+                items.getLast().createdAt(), items.getLast().id()) : null);
     }
 
     @Override
@@ -409,6 +440,46 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
     private static EvaluationException invalid(String message) { return new EvaluationException(400, "INVALID_REQUEST", message); }
     private static EvaluationException notFound(String message) { return new EvaluationException(404, "RESOURCE_NOT_FOUND", message); }
     private static String summary(String key, Object value) { return "{\"" + key + "\":" + (value instanceof String ? "\"" + value + "\"" : value) + "}"; }
+    private static void page(StringBuilder sql, List<Object> parameters, String timeColumn,
+                             PageCursor cursor) {
+        if (cursor == null) return;
+        sql.append(" AND (").append(timeColumn).append("<? OR (").append(timeColumn)
+                .append("=? AND internal_id<?))");
+        parameters.add(timestamp(cursor.time()));
+        parameters.add(timestamp(cursor.time()));
+        parameters.add(bytes(cursor.id()));
+    }
+    private static String encodeCursor(String kind, String binding, Instant time, UUID id) {
+        ByteBuffer value = ByteBuffer.allocate(36).putLong(fingerprint(kind + "\n" + binding))
+                .putLong(time.getEpochSecond()).putInt(time.getNano())
+                .putLong(id.getMostSignificantBits()).putLong(id.getLeastSignificantBits());
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(value.array());
+    }
+    private static PageCursor decodeCursor(String encoded, String kind, String binding) {
+        if (encoded == null) return null;
+        try {
+            byte[] bytes = Base64.getUrlDecoder().decode(encoded);
+            if (bytes.length != 36) throw new IllegalArgumentException("invalid cursor length");
+            ByteBuffer value = ByteBuffer.wrap(bytes);
+            if (value.getLong() != fingerprint(kind + "\n" + binding)) {
+                throw new IllegalArgumentException("cursor binding mismatch");
+            }
+            return new PageCursor(Instant.ofEpochSecond(value.getLong(), value.getInt()),
+                    new UUID(value.getLong(), value.getLong()));
+        }
+        catch (RuntimeException exception) {
+            throw new EvaluationException(400, "INVALID_CURSOR", "cursor is invalid for this query");
+        }
+    }
+    private static long fingerprint(String value) {
+        try {
+            return ByteBuffer.wrap(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8))).getLong();
+        }
+        catch (java.security.NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
     private static byte[] bytes(UUID value) { return ByteBuffer.allocate(16).putLong(value.getMostSignificantBits()).putLong(value.getLeastSignificantBits()).array(); }
     private static UUID uuid(ResultSet result, String column) throws SQLException { ByteBuffer value = ByteBuffer.wrap(result.getBytes(column)); return new UUID(value.getLong(), value.getLong()); }
     private static Timestamp timestamp(Instant value) { return value == null ? null : Timestamp.from(value); }
@@ -417,6 +488,7 @@ public final class JdbcEvaluationManagement implements EvaluationManagement {
 
     private record ValidSuite(String name, UUID datasetVersionId, String endpoint, String secretRef,
                               List<String> evaluatorRefs, Limits limits, List<EvaluatorDefinition> evaluators) { }
+    private record PageCursor(Instant time, UUID id) { }
     private record SuiteRow(UUID id, String projectId, ValidSuite valid, int revision,
                             Instant createdAt, Instant updatedAt) {
         String name() { return valid.name(); }

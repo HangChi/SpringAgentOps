@@ -458,7 +458,7 @@ git commit -m "Add dataset management console"
 - Consumes: Evaluation Runner OpenAPI and Dataset published-version client.
 - Produces: bounded Suite/Run lists, Suite CRUD, Run create/detail/cases/cancel, and `evaluationKeys`.
 
-- [ ] **Step 1: Write failing Suite form and Run polling tests**
+- [x] **Step 1: Write failing Suite form and Run polling tests**
 
 ```java
 @Test
@@ -494,13 +494,13 @@ it("polls an active run and stops after it completes", async () => {
 });
 ```
 
-- [ ] **Step 2: Run focused tests and verify RED**
+- [x] **Step 2: Run focused tests and verify RED**
 
 Run: `cd frontend && pnpm exec vitest run src/features/evaluation`
 
 Expected: FAIL because Suite/Run pages and polling model are absent.
 
-- [ ] **Step 3: Implement Suite and Run pages**
+- [x] **Step 3: Implement Suite and Run pages**
 
 Generate the evaluation schema. Suite forms serialize evaluator definitions exactly as the
 contract defines and only offer published Dataset Versions. Run creation sends a random
@@ -519,7 +519,7 @@ export function runRefetchInterval(query: { state: { data?: EvaluationRun } }): 
 }
 ```
 
-- [ ] **Step 4: Run Evaluation contracts, frontend tests, and build**
+- [x] **Step 4: Run Evaluation contracts, frontend tests, and build**
 
 Run: `./mvnw -pl backend -Dtest=EvaluationContractTest,MysqlEvaluationRunnerIntegrationTest test`
 
@@ -527,7 +527,7 @@ Run: `cd frontend && pnpm run generate:evaluation-api && pnpm exec vitest run sr
 
 Expected: PASS; polling stops at terminal state and on unmount.
 
-- [ ] **Step 5: Commit the Evaluation slice**
+- [x] **Step 5: Commit the Evaluation slice**
 
 ```bash
 git add frontend specs/008-evaluation-runner/contracts/evaluation-runner.openapi.yaml

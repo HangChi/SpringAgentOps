@@ -13,6 +13,10 @@ const DatasetListPage = lazy(() => import("../features/datasets/DatasetListPage"
   .then((module) => ({ default: module.DatasetListPage })));
 const DatasetDetailPage = lazy(() => import("../features/datasets/DatasetDetailPage")
   .then((module) => ({ default: module.DatasetDetailPage })));
+const SuiteListPage = lazy(() => import("../features/evaluation/SuiteListPage").then((module) => ({ default: module.SuiteListPage })));
+const SuiteDetailPage = lazy(() => import("../features/evaluation/SuiteDetailPage").then((module) => ({ default: module.SuiteDetailPage })));
+const RunListPage = lazy(() => import("../features/evaluation/RunListPage").then((module) => ({ default: module.RunListPage })));
+const RunDetailPage = lazy(() => import("../features/evaluation/RunDetailPage").then((module) => ({ default: module.RunDetailPage })));
 
 export function AppRoutes({ api }: { api: TraceApi }) {
   return (
@@ -23,6 +27,10 @@ export function AppRoutes({ api }: { api: TraceApi }) {
         <Route path="traces/:traceId" element={<TraceDetailPage api={api} />} />
         <Route path="datasets" element={<Suspense fallback={<PageState kind="loading" title="Loading datasets" />}><DatasetListPage /></Suspense>} />
         <Route path="datasets/:datasetId" element={<Suspense fallback={<PageState kind="loading" title="Loading dataset" />}><DatasetDetailPage /></Suspense>} />
+        <Route path="evaluation/suites" element={<Suspense fallback={<PageState kind="loading" title="Loading suites" />}><SuiteListPage /></Suspense>} />
+        <Route path="evaluation/suites/:suiteId" element={<Suspense fallback={<PageState kind="loading" title="Loading suite" />}><SuiteDetailPage /></Suspense>} />
+        <Route path="evaluation/runs" element={<Suspense fallback={<PageState kind="loading" title="Loading runs" />}><RunListPage /></Suspense>} />
+        <Route path="evaluation/runs/:runId" element={<Suspense fallback={<PageState kind="loading" title="Loading run" />}><RunDetailPage /></Suspense>} />
         <Route path="*" element={<Navigate to="traces" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/projects/project-alpha/traces" replace />} />

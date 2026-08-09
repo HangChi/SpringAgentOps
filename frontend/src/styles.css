@@ -2033,6 +2033,99 @@ tbody tr:last-child td {
   resize: vertical;
 }
 
+.success-banner {
+  padding: 12px 16px;
+  border: 1px solid #a7d8c2;
+  border-radius: 12px;
+  color: #176244;
+  background: #eefaf4;
+  font-weight: 650;
+}
+
+.suite-form {
+  width: min(680px, 76vw);
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.limits-grid legend {
+  padding: 0 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.limits-grid label,
+.dialog-field {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.limits-grid input,
+.dialog-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  background: white;
+}
+
+.form-panel,
+.run-progress {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.run-status-line,
+.progress-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-track {
+  height: 9px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--violet-soft);
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--violet), #5fc2a2);
+}
+
+.progress-counts {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 680px) {
+  .limits-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .detail-breadcrumb {
   display: flex;
   align-items: center;

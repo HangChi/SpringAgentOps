@@ -10,11 +10,17 @@ import com.fasterxml.jackson.databind.JsonNode;
 public interface EvaluationManagement {
     Suite createSuite(String projectId, String actorId, CreateSuite command);
     Suite updateSuite(String projectId, String actorId, UUID suiteId, UpdateSuite command);
-    List<Suite> listSuites(String projectId);
+    SuitePage listSuites(String projectId, SuiteFilters filters);
+    default List<Suite> listSuites(String projectId) {
+        return listSuites(projectId, new SuiteFilters(null, 100, null)).items();
+    }
     Optional<Suite> getSuite(String projectId, UUID suiteId);
     Run createRun(String projectId, String actorId, String idempotencyKey, UUID suiteId);
     Optional<Run> getRun(String projectId, UUID runId);
-    List<Run> listRuns(String projectId);
+    RunPage listRuns(String projectId, RunFilters filters);
+    default List<Run> listRuns(String projectId) {
+        return listRuns(projectId, new RunFilters(null, null, 100, null)).items();
+    }
     List<CaseResult> listCases(String projectId, UUID runId);
     Run cancel(String projectId, String actorId, UUID runId);
 
@@ -76,5 +82,33 @@ public interface EvaluationManagement {
             this(caseId, status, attempts, outputReference, traceId, durationMs, tokens, costMicros,
                     null, null, errorCode, evaluatorResults);
         }
+    }
+
+    record SuiteFilters(String query, int limit, String cursor) {
+        public SuiteFilters {
+            query = query == null || query.isBlank() ? null : query.trim();
+            cursor = cursor == null || cursor.isBlank() ? null : cursor.trim();
+            if (query != null && query.length() > 256) throw invalidQuery("query is too long");
+            validatePage(limit, cursor);
+        }
+    }
+    record RunFilters(UUID suiteId, RunStatus status, int limit, String cursor) {
+        public RunFilters {
+            cursor = cursor == null || cursor.isBlank() ? null : cursor.trim();
+            validatePage(limit, cursor);
+        }
+    }
+    record SuitePage(List<Suite> items, String nextCursor) {
+        public SuitePage { items = List.copyOf(items); }
+    }
+    record RunPage(List<Run> items, String nextCursor) {
+        public RunPage { items = List.copyOf(items); }
+    }
+    private static void validatePage(int limit, String cursor) {
+        if (limit < 1 || limit > 100) throw invalidQuery("limit must be between 1 and 100");
+        if (cursor != null && cursor.length() > 4096) throw invalidQuery("cursor is too long");
+    }
+    private static EvaluationException invalidQuery(String message) {
+        return new EvaluationException(400, "INVALID_QUERY", message);
     }
 }
