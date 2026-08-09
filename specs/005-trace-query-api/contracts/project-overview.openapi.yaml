@@ -1,0 +1,121 @@
+openapi: 3.1.1
+info:
+  title: SpringAgentOps Project Overview API
+  version: 1.0.0
+  description: A bounded, project-scoped console overview without captured content or secrets.
+security:
+  - projectSession: []
+paths:
+  /api/v1/projects/{projectSlug}/overview:
+    get:
+      operationId: getProjectOverview
+      summary: Read current project signals
+      parameters:
+        - name: projectSlug
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+        - name: window
+          in: query
+          schema: { type: string, default: PT24H, examples: [PT24H, P7D] }
+      responses:
+        '200':
+          description: Bounded overview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectOverview' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    projectSession: { type: http, scheme: bearer }
+  responses:
+    Problem:
+      description: Problem Details response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    ProjectOverview:
+      type: object
+      required: [window, traceMetrics, recentRuns, baselines, activeGates, github]
+      properties:
+        window: { type: string }
+        traceMetrics: { $ref: '#/components/schemas/TraceMetrics' }
+        recentRuns:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/RecentRun' }
+        baselines:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/CurrentBaseline' }
+        activeGates:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/ActiveGate' }
+        github: { $ref: '#/components/schemas/GitHubStatus' }
+    TraceMetrics:
+      type: object
+      required: [traceCount, successfulCount, errorCount, successRate, p95DurationMs, tokenCount, estimatedCost]
+      properties:
+        traceCount: { type: integer, format: int64, minimum: 0 }
+        successfulCount: { type: integer, format: int64, minimum: 0 }
+        errorCount: { type: integer, format: int64, minimum: 0 }
+        successRate: { type: [number, 'null'], minimum: 0, maximum: 100 }
+        p95DurationMs: { type: [integer, 'null'], format: int64, minimum: 0 }
+        tokenCount: { type: integer, format: int64, minimum: 0 }
+        estimatedCost: { type: string, pattern: '^[0-9]+\.[0-9]{8}$' }
+    RecentRun:
+      type: object
+      required: [id, suiteId, suiteName, status, passedCount, failedCount, errorCount, totalCount, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        suiteId: { type: string, format: uuid }
+        suiteName: { type: string }
+        status: { type: string }
+        passedCount: { type: integer, minimum: 0 }
+        failedCount: { type: integer, minimum: 0 }
+        errorCount: { type: integer, minimum: 0 }
+        totalCount: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+    CurrentBaseline:
+      type: object
+      required: [suiteId, suiteName, channel, runId, updatedAt]
+      properties:
+        suiteId: { type: string, format: uuid }
+        suiteName: { type: string }
+        channel: { type: string }
+        runId: { type: string, format: uuid }
+        updatedAt: { type: string, format: date-time }
+    ActiveGate:
+      type: object
+      required: [id, name, version, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        version: { type: integer, format: int64, minimum: 1 }
+        updatedAt: { type: string, format: date-time }
+    GitHubStatus:
+      type: object
+      required: [connected, activeRepositoryCount, repositories]
+      properties:
+        connected: { type: boolean }
+        activeRepositoryCount: { type: integer, minimum: 0 }
+        repositories:
+          type: array
+          maxItems: 10
+          items: { type: string }
+    Problem:
+      type: object
+      required: [type, title, status, code, message, requestId, fields]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        fields: { type: array, items: { type: object } }

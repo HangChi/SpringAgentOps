@@ -263,7 +263,7 @@ git commit -m "Add project console shell"
 - Produces: `GET /api/v1/projects/{projectSlug}/overview?window=PT24H`.
 - Produces: `ProjectOverview` with Trace metrics, recent Runs, Baselines, active Gates, and GitHub status.
 
-- [ ] **Step 1: Write failing HTTP and page tests**
+- [x] **Step 1: Write failing HTTP and page tests**
 
 ```java
 @Test
@@ -288,7 +288,7 @@ it("shows 24-hour signals and links failed traces", async () => {
 });
 ```
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Run: `./mvnw -pl backend -Dtest=ProjectOverviewHttpTest test`
 
@@ -296,7 +296,7 @@ Run: `cd frontend && pnpm exec vitest run src/features/overview/OverviewPage.tes
 
 Expected: backend 404 and missing frontend module.
 
-- [ ] **Step 3: Implement the bounded read model and page**
+- [x] **Step 3: Implement the bounded read model and page**
 
 `JdbcProjectOverviewQuery` performs fixed aggregate SQL for a maximum 31-day requested window and
 limits every recent collection to 10. It filters every query by the public Project slug. The
@@ -316,7 +316,7 @@ public record ProjectOverview(
         GitHubStatus github) { }
 ```
 
-- [ ] **Step 4: Run contract, page, accessibility, and build checks**
+- [x] **Step 4: Run contract, page, accessibility, and build checks**
 
 Run: `./mvnw -pl backend -Dtest=ProjectOverviewHttpTest test`
 
@@ -324,7 +324,7 @@ Run: `cd frontend && pnpm run generate:overview-api && pnpm exec vitest run src/
 
 Expected: PASS and generated schema has no diff after a second generation.
 
-- [ ] **Step 5: Commit the Overview slice**
+- [x] **Step 5: Commit the Overview slice**
 
 ```bash
 git add specs/005-trace-query-api/contracts/project-overview.openapi.yaml backend/src/main/java/io/springagentops/overview backend/src/test/java/io/springagentops/overview frontend

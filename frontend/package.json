@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
-    "generate:api": "openapi-typescript ../specs/005-trace-query-api/contracts/trace-query.openapi.yaml -o src/shared/api/schema.d.ts"
+    "generate:api": "openapi-typescript ../specs/005-trace-query-api/contracts/trace-query.openapi.yaml -o src/shared/api/schema.d.ts",
+    "generate:overview-api": "openapi-typescript ../specs/005-trace-query-api/contracts/project-overview.openapi.yaml -o src/shared/api/generated/overview-schema.d.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",
