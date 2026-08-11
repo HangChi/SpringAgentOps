@@ -5,8 +5,11 @@ import java.time.Clock;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.springagentops.dataset.DatasetConfiguration.DefaultDenyingDatasetProjectAuthorizer;
 import io.springagentops.dataset.DatasetProjectAuthorizer;
+import io.springagentops.evaluation.EvaluationConfiguration.DefaultDenyingEvaluationProjectAuthorizer;
 import io.springagentops.evaluation.EvaluationProjectAuthorizer;
+import io.springagentops.github.GitHubAppConfiguration.DefaultDenyingGitHubProjectAuthorizer;
 import io.springagentops.github.GitHubProjectAuthorizer;
 import io.springagentops.ingestion.ProjectKeyAuthenticator;
 import io.springagentops.security.internal.JdbcApiKeyRepository;
@@ -20,6 +23,7 @@ import io.springagentops.security.internal.JdbcRetentionPolicyManagement;
 import io.springagentops.security.internal.JdbcAuditQuery;
 import io.springagentops.trace.TraceRetention;
 import io.springagentops.trace.query.ProjectAccessAuthorizer;
+import io.springagentops.trace.query.TraceQueryConfiguration.DefaultDenyingProjectAccessAuthorizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -31,7 +35,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** Production wiring for the persistent security application services. */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnBean(JdbcTemplate.class)
 public class SecurityModuleConfiguration {
 
     @Bean
@@ -162,25 +165,33 @@ public class SecurityModuleConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean(ProjectAccessAuthorizer.class)
+    @ConditionalOnMissingBean(
+            value = ProjectAccessAuthorizer.class,
+            ignored = DefaultDenyingProjectAccessAuthorizer.class)
     ProjectAccessAuthorizer traceQuerySecurityAuthorizer(ProjectAccessDecisions decisions) {
         return new TraceQuerySecurityAuthorizer(decisions);
     }
 
     @Bean
-    @ConditionalOnMissingBean(DatasetProjectAuthorizer.class)
+    @ConditionalOnMissingBean(
+            value = DatasetProjectAuthorizer.class,
+            ignored = DefaultDenyingDatasetProjectAuthorizer.class)
     DatasetProjectAuthorizer datasetSecurityAuthorizer(ProjectAccessDecisions decisions) {
         return new DatasetSecurityAuthorizer(decisions);
     }
 
     @Bean
-    @ConditionalOnMissingBean(EvaluationProjectAuthorizer.class)
+    @ConditionalOnMissingBean(
+            value = EvaluationProjectAuthorizer.class,
+            ignored = DefaultDenyingEvaluationProjectAuthorizer.class)
     EvaluationProjectAuthorizer evaluationSecurityAuthorizer(ProjectAccessDecisions decisions) {
         return new EvaluationSecurityAuthorizer(decisions);
     }
 
     @Bean
-    @ConditionalOnMissingBean(GitHubProjectAuthorizer.class)
+    @ConditionalOnMissingBean(
+            value = GitHubProjectAuthorizer.class,
+            ignored = DefaultDenyingGitHubProjectAuthorizer.class)
     GitHubProjectAuthorizer gitHubSecurityAuthorizer(ProjectAccessDecisions decisions) {
         return new GitHubSecurityAuthorizer(decisions);
     }

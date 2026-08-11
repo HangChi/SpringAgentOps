@@ -23,6 +23,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Fallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -65,19 +66,10 @@ public class GitHubAppConfiguration {
     }
 
     @Bean
+    @Fallback
     @ConditionalOnMissingBean(GitHubProjectAuthorizer.class)
-    GitHubProjectAuthorizer defaultDenyingGitHubProjectAuthorizer() {
-        return new GitHubProjectAuthorizer() {
-            @Override
-            public boolean canRead(java.security.Principal principal, String projectId) {
-                return false;
-            }
-
-            @Override
-            public boolean canWrite(java.security.Principal principal, String projectId) {
-                return false;
-            }
-        };
+    DefaultDenyingGitHubProjectAuthorizer defaultDenyingGitHubProjectAuthorizer() {
+        return new DefaultDenyingGitHubProjectAuthorizer();
     }
 
     @Bean
@@ -188,5 +180,11 @@ public class GitHubAppConfiguration {
             ObjectProvider<Clock> clocks, GitHubAppProperties properties) {
         return new PrCheckJobPump(store, orchestrator,
                 clocks.getIfAvailable(Clock::systemUTC), properties.prCheckRecoveryBatch());
+    }
+
+    @Fallback
+    public static final class DefaultDenyingGitHubProjectAuthorizer implements GitHubProjectAuthorizer {
+        @Override public boolean canRead(java.security.Principal principal, String projectId) { return false; }
+        @Override public boolean canWrite(java.security.Principal principal, String projectId) { return false; }
     }
 }

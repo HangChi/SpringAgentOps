@@ -31,6 +31,29 @@ final class CapturePolicyServiceTest {
     }
 
     @Test
+    void disabledPolicyAcceptsMetadataOnlyAndRejectsCapturedContent() throws Exception {
+        MemoryPolicies policies = new MemoryPolicies();
+        CapturePolicyService service = service(policies);
+        UUID projectId = UUID.randomUUID();
+        ProjectPrincipal owner = new ProjectPrincipal("owner", projectId, ProjectRole.OWNER);
+        service.publish(owner, false, List.of(), List.of());
+
+        JsonNode metadataOnly = json.readTree("""
+                {"spans":[{"input":{"state":"NOT_CAPTURED"},
+                "output":{"state":"NOT_CAPTURED"}}]}
+                """);
+        JsonNode captured = json.readTree("""
+                {"spans":[{"input":{"state":"CAPTURED","mediaType":"text/plain",
+                "value":"secret"},"output":{"state":"NOT_CAPTURED"}}]}
+                """);
+
+        assertThat(service.redact(projectId.toString(), metadataOnly))
+                .isInstanceOf(RedactionPolicyPort.Redacted.class);
+        assertThat(service.redact(projectId.toString(), captured))
+                .isInstanceOf(RedactionPolicyPort.Rejected.class);
+    }
+
+    @Test
     void versionedPolicyRedactsFixedKeysAndSafeRegexBeforeReturningTrace() throws Exception {
         MemoryPolicies policies = new MemoryPolicies();
         CapturePolicyService service = service(policies);

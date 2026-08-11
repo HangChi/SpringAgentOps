@@ -86,10 +86,13 @@ public class CapturePolicyService implements RedactionPolicyPort {
             return new Rejected("CAPTURE_POLICY_UNAVAILABLE");
         }
         CapturePolicyVersion policy = policies.current(scope).orElse(null);
-        if (policy == null || !policy.captureEnabled()) {
+        if (policy == null) {
             return new Rejected("CAPTURE_DISABLED");
         }
         JsonNode copy = normalizedTrace.deepCopy();
+        if (!policy.captureEnabled() && containsCapturedContent(copy)) {
+            return new Rejected("CAPTURE_DISABLED");
+        }
         Set<String> fixedKeys = policy.fixedKeys().stream().collect(Collectors.toUnmodifiableSet());
         redactNode(copy, fixedKeys, compile(policy.regexes()));
         return new Redacted(copy);
@@ -145,6 +148,18 @@ public class CapturePolicyService implements RedactionPolicyPort {
                 }
             }
         }
+    }
+
+    private static boolean containsCapturedContent(JsonNode node) {
+        if (node.isObject() && "CAPTURED".equals(node.path("state").asText())) {
+            return true;
+        }
+        for (JsonNode child : node) {
+            if (containsCapturedContent(child)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String redactText(String value, List<Pattern> patterns) {

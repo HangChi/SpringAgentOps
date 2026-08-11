@@ -81,7 +81,7 @@ final class MysqlTraceQueryRepositoryIntegrationTest {
         seedLegacyV2ProjectionSource();
         Flyway full = Flyway.configure().dataSource(dataSource).load();
         full.migrate();
-        assertThat(full.info().current().getVersion().getVersion()).isEqualTo("11");
+        assertThat(full.info().current().getVersion().getVersion()).isEqualTo("12");
         assertThat(jdbc.queryForMap("SELECT service_name, environment_name, agent_name, "
                 + "status_code, duration_ms, token_count FROM trace_record "
                 + "WHERE project_id = 'migration-project'"))

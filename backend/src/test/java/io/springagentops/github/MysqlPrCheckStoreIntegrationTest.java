@@ -43,7 +43,7 @@ final class MysqlPrCheckStoreIntegrationTest {
         store = new JdbcPrCheckStore(jdbc,
                 new TransactionTemplate(new DataSourceTransactionManager(dataSource)),
                 JsonMapper.builder().findAndAddModules().build());
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("11");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
     }
 
     @AfterEach

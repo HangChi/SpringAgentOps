@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Fallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @Configuration(proxyBeanMethods = false)
@@ -26,14 +27,20 @@ public class TraceQueryConfiguration {
     }
 
     @Bean
+    @Fallback
     @ConditionalOnMissingBean(ProjectAccessAuthorizer.class)
-    ProjectAccessAuthorizer defaultDenyingProjectAccessAuthorizer() {
-        return (principal, projectId) -> false;
+    DefaultDenyingProjectAccessAuthorizer defaultDenyingProjectAccessAuthorizer() {
+        return new DefaultDenyingProjectAccessAuthorizer();
     }
 
     @Bean
     @ConditionalOnMissingBean(Clock.class)
     Clock traceQueryClock() {
         return Clock.systemUTC();
+    }
+
+    @Fallback
+    public static final class DefaultDenyingProjectAccessAuthorizer implements ProjectAccessAuthorizer {
+        @Override public boolean canRead(java.security.Principal principal, String projectId) { return false; }
     }
 }

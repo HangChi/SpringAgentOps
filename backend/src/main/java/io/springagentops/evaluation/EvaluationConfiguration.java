@@ -16,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Fallback;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -36,12 +37,10 @@ public class EvaluationConfiguration {
     EvaluationAuditPort evaluationAuditPort(JdbcTemplate jdbc) { return new JdbcEvaluationAuditPort(jdbc); }
 
     @Bean
+    @Fallback
     @ConditionalOnMissingBean(EvaluationProjectAuthorizer.class)
-    EvaluationProjectAuthorizer defaultDenyingEvaluationProjectAuthorizer() {
-        return new EvaluationProjectAuthorizer() {
-            @Override public boolean canRead(java.security.Principal principal, String projectId) { return false; }
-            @Override public boolean canWrite(java.security.Principal principal, String projectId) { return false; }
-        };
+    DefaultDenyingEvaluationProjectAuthorizer defaultDenyingEvaluationProjectAuthorizer() {
+        return new DefaultDenyingEvaluationProjectAuthorizer();
     }
 
     @Bean
@@ -135,5 +134,11 @@ public class EvaluationConfiguration {
                     projectId, id, projectId, id);
             return count != null && count > 0;
         };
+    }
+
+    @Fallback
+    public static final class DefaultDenyingEvaluationProjectAuthorizer implements EvaluationProjectAuthorizer {
+        @Override public boolean canRead(java.security.Principal principal, String projectId) { return false; }
+        @Override public boolean canWrite(java.security.Principal principal, String projectId) { return false; }
     }
 }

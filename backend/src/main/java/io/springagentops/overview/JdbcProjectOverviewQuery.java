@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public final class JdbcProjectOverviewQuery implements ProjectOverviewQuery {
+public class JdbcProjectOverviewQuery implements ProjectOverviewQuery {
     private static final int COLLECTION_LIMIT = 10;
 
     private final JdbcTemplate jdbc;

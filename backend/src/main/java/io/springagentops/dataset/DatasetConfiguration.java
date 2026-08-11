@@ -11,6 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Fallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -36,16 +37,10 @@ public class DatasetConfiguration {
     }
 
     @Bean
+    @Fallback
     @ConditionalOnMissingBean(DatasetProjectAuthorizer.class)
-    DatasetProjectAuthorizer defaultDenyingDatasetProjectAuthorizer() {
-        return new DatasetProjectAuthorizer() {
-            @Override public boolean canRead(java.security.Principal principal, String projectId) {
-                return false;
-            }
-            @Override public boolean canWrite(java.security.Principal principal, String projectId) {
-                return false;
-            }
-        };
+    DefaultDenyingDatasetProjectAuthorizer defaultDenyingDatasetProjectAuthorizer() {
+        return new DefaultDenyingDatasetProjectAuthorizer();
     }
 
     @Bean
@@ -64,5 +59,11 @@ public class DatasetConfiguration {
             DatasetAuditPort audit) {
         return new JdbcDatasetManagement(
                 jdbc, transactions, json, codec, clock.getIfAvailable(Clock::systemUTC), references, audit);
+    }
+
+    @Fallback
+    public static final class DefaultDenyingDatasetProjectAuthorizer implements DatasetProjectAuthorizer {
+        @Override public boolean canRead(java.security.Principal principal, String projectId) { return false; }
+        @Override public boolean canWrite(java.security.Principal principal, String projectId) { return false; }
     }
 }
