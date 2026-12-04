@@ -60,7 +60,7 @@ jobs:
         run: python tools/contract-validation/validate_contracts.py
 
       - name: Validate Markdown format
-        uses: DavidAnson/markdownlint-cli2-action@v22
+        uses: DavidAnson/markdownlint-cli2-action@v24
 
       - name: Resolve Compose configuration
         run: |
